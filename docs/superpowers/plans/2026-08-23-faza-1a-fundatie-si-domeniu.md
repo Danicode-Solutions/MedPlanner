@@ -106,19 +106,9 @@ Nu se folosește asistentul Android Studio: directorul conține deja `.git`, `RE
 - Consumes: nimic
 - Produces: un proiect Android care se compilează. Toate task-urile următoare rulează `.\gradlew.bat`.
 
-- [ ] **Step 1: Generează wrapper-ul Gradle**
+**Ordinea contează:** fișierele de configurare se scriu **înaintea** generării wrapper-ului. Gradle 9 refuză să ruleze sarcina `wrapper` într-un director fără `settings.gradle.kts` — mesajul este `Directory does not contain a Gradle build`.
 
-Rulează din `D:\Proiecte\MedPlanner`:
-
-```powershell
-& "C:\Users\petri\.gradle\wrapper\dists\gradle-9.2.0-bin\11i5gvueggl8a5cioxuftxrik\gradle-9.2.0\bin\gradle.bat" wrapper --gradle-version 8.11.1
-```
-
-Distribuția 8.11.1 este deja în cache, deci pasul nu necesită descărcare.
-
-Dacă directorul hash `11i5gvueggl8a5cioxuftxrik` nu mai există, orice altă distribuție din `C:\Users\petri\.gradle\wrapper\dists\` funcționează la fel de bine pentru generarea wrapper-ului.
-
-- [ ] **Step 2: Scrie `local.properties`**
+- [ ] **Step 1: Scrie `local.properties`**
 
 Fișierul este în `.gitignore` și nu se urcă niciodată.
 
@@ -126,7 +116,7 @@ Fișierul este în `.gitignore` și nu se urcă niciodată.
 sdk.dir=C\:\\Users\\petri\\AppData\\Local\\Android\\Sdk
 ```
 
-- [ ] **Step 3: Scrie `gradle/libs.versions.toml`**
+- [ ] **Step 2: Scrie `gradle/libs.versions.toml`**
 
 ```toml
 [versions]
@@ -166,7 +156,7 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 **Procedură de recuperare dacă o versiune nu se rezolvă.** Gradle raportează `Could not find <grup>:<artefact>:<versiune>`. Deschide pagina artefactului pe [maven.google.com](https://maven.google.com) sau [central.sonatype.com](https://central.sonatype.com), ia cea mai recentă versiune stabilă și actualizează linia din `[versions]`. Pentru KSP, versiunea are forma `<versiune-kotlin>-<versiune-ksp>` și trebuie să corespundă exact versiunii Kotlin folosite — lista completă este la [github.com/google/ksp/releases](https://github.com/google/ksp/releases). Dacă versiunea de Kotlin se schimbă, versiunea KSP trebuie schimbată împreună cu ea.
 
-- [ ] **Step 4: Scrie `settings.gradle.kts`**
+- [ ] **Step 3: Scrie `settings.gradle.kts`**
 
 ```kotlin
 pluginManagement {
@@ -195,7 +185,7 @@ rootProject.name = "MedPlanner"
 include(":app")
 ```
 
-- [ ] **Step 5: Scrie `build.gradle.kts` (rădăcină)**
+- [ ] **Step 4: Scrie `build.gradle.kts` (rădăcină)**
 
 ```kotlin
 plugins {
@@ -206,7 +196,7 @@ plugins {
 }
 ```
 
-- [ ] **Step 6: Scrie `gradle.properties`**
+- [ ] **Step 5: Scrie `gradle.properties`**
 
 ```properties
 org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
@@ -217,7 +207,7 @@ android.nonTransitiveRClass=true
 kotlin.code.style=official
 ```
 
-- [ ] **Step 7: Scrie `app/build.gradle.kts`**
+- [ ] **Step 6: Scrie `app/build.gradle.kts`**
 
 ```kotlin
 plugins {
@@ -285,7 +275,7 @@ dependencies {
 }
 ```
 
-- [ ] **Step 8: Scrie `app/src/main/AndroidManifest.xml`**
+- [ ] **Step 7: Scrie `app/src/main/AndroidManifest.xml`**
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -301,7 +291,7 @@ dependencies {
 </manifest>
 ```
 
-- [ ] **Step 9: Scrie `app/src/main/res/values/strings.xml` și `app/proguard-rules.pro`**
+- [ ] **Step 8: Scrie `app/src/main/res/values/strings.xml` și `app/proguard-rules.pro`**
 
 `strings.xml`:
 
@@ -318,21 +308,29 @@ dependencies {
 # Reguli de ofuscare. Goale in faza 1, aplicatia se distribuie fara minificare.
 ```
 
+- [ ] **Step 9: Generează wrapper-ul Gradle**
+
+Rulează din `D:\Proiecte\MedPlanner`:
+
+```powershell
+& "C:\Users\petri\.gradle\wrapper\dists\gradle-9.2.0-bin\11i5gvueggl8a5cioxuftxrik\gradle-9.2.0\bin\gradle.bat" -p "D:\Proiecte\MedPlanner" wrapper --gradle-version 8.13
+```
+
+**8.13 este versiunea minimă cerută de AGP 8.11.1.** Perechea AGP 8.11.1 + Gradle 8.13 este verificată și funcțională.
+
+Dacă directorul hash `11i5gvueggl8a5cioxuftxrik` nu mai există, orice altă distribuție din `C:\Users\petri\.gradle\wrapper\dists\` funcționează la fel de bine pentru generarea wrapper-ului.
+
 - [ ] **Step 10: Rulează build-ul și verifică**
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
 ```
 
-Expected: `BUILD SUCCESSFUL`. Prima rulare descarcă dependențele și durează câteva minute.
+Expected: `BUILD SUCCESSFUL`. Prima rulare descarcă distribuția Gradle și dependențele; durează câteva minute. Este normal ca AGP să instaleze singur Build-Tools 35 dacă lipsesc.
 
-Dacă apare `Could not find ...`, aplică procedura de recuperare din Step 3 și reia.
+Dacă apare `Could not find ...`, aplică procedura de recuperare din Step 2 și reia.
 
-Dacă apare o eroare de compatibilitate între AGP și Gradle (`Minimum supported Gradle version is X`), regenerează wrapper-ul cu versiunea cerută:
-
-```powershell
-.\gradlew.bat wrapper --gradle-version X
-```
+Dacă apare `Minimum supported Gradle version is X`, versiunea de AGP cere un Gradle mai nou decât cel din wrapper. Nu regenera wrapper-ul cu `gradlew` — sarcina `wrapper` configurează și modulul `:app`, care aplică AGP-ul incompatibil și eșuează înainte să apuce să scrie ceva. Editează direct linia `distributionUrl` din `gradle/wrapper/gradle-wrapper.properties`, punând `gradle-X-bin.zip`, apoi reia build-ul.
 
 - [ ] **Step 11: Verifică rularea testelor**
 
@@ -342,7 +340,17 @@ Dacă apare o eroare de compatibilitate între AGP și Gradle (`Minimum supporte
 
 Expected: `BUILD SUCCESSFUL`, zero teste rulate. Confirmă că infrastructura de test funcționează înainte să existe teste.
 
-- [ ] **Step 12: Commit**
+- [ ] **Step 12: Verifică `.gitignore` și comite**
+
+Regula pentru directoarele de build trebuie să fie `build/`, nu `/build`. Varianta cu bară la început prinde doar rădăcina și lasă `app/build/` să intre în commit. Adaugă și `.kotlin/`, generat de compilatorul Kotlin.
+
+Confirmă înainte de commit că nu se strecoară artefacte:
+
+```powershell
+git status --short
+```
+
+Expected: doar fișiere sursă și de configurare. Niciun `build/`, niciun `.gradle/`, niciun `local.properties`.
 
 ```powershell
 git add -A
