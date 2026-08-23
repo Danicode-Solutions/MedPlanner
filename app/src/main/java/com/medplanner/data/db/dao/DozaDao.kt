@@ -118,6 +118,16 @@ interface DozaDao {
 
     @Query(
         """
+        SELECT * FROM doze
+        WHERE sters = 0 AND persoanaId = :persoanaId
+          AND programatLa BETWEEN :de AND :panaLa
+        ORDER BY programatLa
+        """
+    )
+    fun alePersoaneiIntre(persoanaId: String, de: Long, panaLa: Long): Flow<List<DozaEntity>>
+
+    @Query(
+        """
         SELECT tratamentId AS tratamentId, MAX(confirmatLa) AS ultima
         FROM doze
         WHERE sters = 0 AND stare = 'LUATA' AND confirmatLa IS NOT NULL

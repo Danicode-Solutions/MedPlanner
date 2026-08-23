@@ -20,6 +20,9 @@ interface PersoanaDao {
     @Query("SELECT * FROM persoane WHERE id = :id AND sters = 0")
     suspend fun dupaId(id: String): PersoanaEntity?
 
+    @Query("SELECT * FROM persoane WHERE id = :id AND sters = 0")
+    fun dupaIdFlow(id: String): Flow<PersoanaEntity?>
+
     @Query("SELECT * FROM persoane WHERE sters = 0 AND activa = 1 ORDER BY nume")
     fun active(): Flow<List<PersoanaEntity>>
 

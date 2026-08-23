@@ -15,7 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.medplanner.ui.persoane.EcranFisaPersoana
 import com.medplanner.ui.persoane.EcranPersoane
+import com.medplanner.ui.persoane.ModelFisa
 import com.medplanner.ui.persoane.ModelPersoane
 import com.medplanner.alarm.Paza
 import com.medplanner.ui.azi.RutaAzi
@@ -87,7 +91,26 @@ class ActivitatePrincipala : ComponentActivity() {
                                 },
                             )
                         }
-                        composable(Rute.FISA_PERSOANA) { Substituent("Fișa persoanei") }
+                        composable(
+                            route = Rute.FISA_PERSOANA,
+                            arguments = listOf(navArgument(Rute.ARG_ID) { type = NavType.StringType }),
+                        ) { intrare ->
+                            val model: ModelFisa = hiltViewModel()
+                            val stare by model.stare.collectAsState()
+                            val persoanaId = intrare.arguments?.getString(Rute.ARG_ID).orEmpty()
+                            EcranFisaPersoana(
+                                stare = stare,
+                                laSalvare = { model.salveaza(it) },
+                                laComutareActiv = { model.comutaActiv(it) },
+                                laStergere = { model.sterge(it) },
+                                laTratamentNou = {
+                                    navController.navigate(Rute.tratamentNou(persoanaId))
+                                },
+                                laEditareTratament = {
+                                    navController.navigate(Rute.tratamentEditare(it))
+                                },
+                            )
+                        }
                         composable(Rute.ASISTENT_NOU) { Substituent("Tratament nou") }
                         composable(Rute.ASISTENT_EDITARE) { Substituent("Editare tratament") }
                     }

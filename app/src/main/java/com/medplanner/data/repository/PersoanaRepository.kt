@@ -30,6 +30,9 @@ class PersoanaRepository @Inject constructor(
 
     suspend fun dupaId(id: String): Persoana? = dao.dupaId(id)?.spreDomeniu()
 
+    fun dupaIdFlow(id: String): Flow<Persoana?> =
+        dao.dupaIdFlow(id).map { it?.spreDomeniu() }
+
     fun active(): Flow<List<Persoana>> =
         dao.active().map { lista -> lista.map { it.spreDomeniu() } }
 

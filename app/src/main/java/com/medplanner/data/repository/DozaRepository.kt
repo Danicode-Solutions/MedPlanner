@@ -42,6 +42,10 @@ class DozaRepository @Inject constructor(
     fun restanteCuContext(acum: Instant): Flow<List<DozaCuContext>> =
         dao.restanteCuContext(acum.toEpochMilli())
 
+    fun alePersoaneiIntre(persoanaId: String, de: Instant, panaLa: Instant): Flow<List<Doza>> =
+        dao.alePersoaneiIntre(persoanaId, de.toEpochMilli(), panaLa.toEpochMilli())
+            .map { lista -> lista.map { it.spreDomeniu() } }
+
     fun ultimeleLuari(): Flow<Map<String, Instant>> =
         dao.ultimeleLuari().map { lista ->
             lista.associate { it.tratamentId to Instant.ofEpochMilli(it.ultima) }

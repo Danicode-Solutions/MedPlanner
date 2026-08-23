@@ -1,0 +1,236 @@
+package com.medplanner.ui.persoane
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.medplanner.domain.model.Persoana
+import com.medplanner.domain.model.Tratament
+import com.medplanner.domain.prezentare.descrie
+import com.medplanner.ui.comun.PastilaPersoana
+
+@Composable
+fun EcranFisaPersoana(
+    stare: StareFisa,
+    laSalvare: (Persoana) -> Unit,
+    laComutareActiv: (Tratament) -> Unit,
+    laStergere: (String) -> Unit,
+    laTratamentNou: () -> Unit,
+    laEditareTratament: (String) -> Unit,
+) {
+    val persoana = stare.persoana ?: return
+    val context = LocalContext.current
+
+    var nume by remember(persoana.id) { mutableStateOf(persoana.nume) }
+    var note by remember(persoana.id) { mutableStateOf(persoana.note) }
+    var medic by remember(persoana.id) { mutableStateOf(persoana.medicNume.orEmpty()) }
+    var telefon by remember(persoana.id) { mutableStateOf(persoana.medicTelefon.orEmpty()) }
+    var deSters by remember { mutableStateOf<Tratament?>(null) }
+
+    // Salvare la iesire din camp, nu la fiecare tasta: fiecare scriere trece
+    // prin repository si stampileaza modificatLa.
+    fun salveaza() {
+        laSalvare(
+            persoana.copy(
+                nume = nume.trim().ifBlank { persoana.nume },
+                note = note,
+                medicNume = medic.trim().ifBlank { null },
+                medicTelefon = telefon.trim().ifBlank { null },
+            )
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PastilaPersoana(persoana.initiala, persoana.culoare, persoana.nume, dimensiune = 48)
+            Text(persoana.nume, style = MaterialTheme.typography.headlineMedium)
+        }
+
+        stare.aderenta?.let {
+            Text(
+                text = "Aderență în ultimele 30 de zile: ${(it * 100).toInt()}%",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        } ?: Text(
+            text = "Aderență: încă nu există doze trecute.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+
+        OutlinedTextField(
+            value = nume,
+            onValueChange = { nume = it },
+            label = { Text("Nume") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            label = { Text("Alergii, diagnostic, observații") },
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = medic,
+            onValueChange = { medic = it },
+            label = { Text("Medic curant") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = telefon,
+                onValueChange = { telefon = it },
+                label = { Text("Telefon medic") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            if (telefon.isNotBlank()) {
+                // ACTION_DIAL, nu ACTION_CALL: nu cerem permisiunea de telefonie
+                // pentru a deschide tastatura de apelare.
+                OutlinedButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_DIAL, Uri.parse("tel:${telefon.trim()}"))
+                            )
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) { Text("Sună") }
+            }
+        }
+
+        Button(
+            onClick = ::salveaza,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp),
+        ) { Text("Salvează fișa") }
+
+        HorizontalDivider()
+
+        Text("Tratamente", style = MaterialTheme.typography.titleLarge)
+
+        stare.active.forEach { intrare ->
+            CardTratament(intrare, laComutareActiv, laEditareTratament) { deSters = intrare.tratament }
+        }
+
+        if (stare.oprite.isNotEmpty()) {
+            Text("Oprite", style = MaterialTheme.typography.titleMedium)
+            stare.oprite.forEach { intrare ->
+                CardTratament(intrare, laComutareActiv, laEditareTratament) { deSters = intrare.tratament }
+            }
+        }
+
+        if (stare.active.isEmpty() && stare.oprite.isEmpty()) {
+            Text("Niciun tratament încă.", style = MaterialTheme.typography.bodyLarge)
+        }
+
+        OutlinedButton(
+            onClick = laTratamentNou,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp),
+        ) { Text("Adaugă tratament") }
+    }
+
+    deSters?.let { tratament ->
+        AlertDialog(
+            onDismissRequest = { deSters = null },
+            title = { Text("Ștergi „${tratament.denumire}”?") },
+            text = { Text("Tratamentul și dozele lui viitoare dispar. Acțiunea nu se poate anula.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    laStergere(tratament.id)
+                    deSters = null
+                }) { Text("Șterge") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deSters = null }) { Text("Renunță") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun CardTratament(
+    intrare: TratamentInFisa,
+    laComutareActiv: (Tratament) -> Unit,
+    laEditare: (String) -> Unit,
+    laCerereStergere: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = intrare.tratament.denumire,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = intrare.tratament.activ,
+                    onCheckedChange = { laComutareActiv(intrare.tratament) },
+                )
+            }
+            Text(descrie(intrare.tratament), style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = { laEditare(intrare.tratament.id) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Modifică") }
+
+                // Un tratament cu istoric se poate doar opri: stergerea i-ar
+                // ascunde si dozele confirmate din evidenta.
+                if (intrare.poateFiSters) {
+                    TextButton(
+                        onClick = laCerereStergere,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Șterge") }
+                }
+            }
+        }
+    }
+}
