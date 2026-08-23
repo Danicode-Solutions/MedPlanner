@@ -6,12 +6,15 @@ Criteriul de succes al proiectului nu este numărul de funcționalități, ci **
 
 ## Stare
 
-În faza de design. Nu există încă cod.
+**Faza 1A livrată** — domeniu, reguli de dozare și persistență, acoperite de 89 de teste care rulează pe JVM în câteva secunde, fără emulator. Aplicația se instalează, dar nu face încă nimic vizibil: nu are nici interfață, nici alarme.
+
+Urmează faza 1B — motorul de alarme.
 
 ## Documentație
 
 - [Design — 2026-08-23](docs/superpowers/specs/2026-08-23-medplanner-design.md) — specificația completă: model de date, reguli de dozare, motorul de alarme, interfață, sincronizare.
-- [Plan Faza 1A — fundație și domeniu](docs/superpowers/plans/2026-08-23-faza-1a-fundatie-si-domeniu.md) — 15 task-uri, de la scheletul Gradle până la regeneratorul de doze, cu teste înainte de implementare.
+- [Plan Faza 1A — fundație și domeniu](docs/superpowers/plans/2026-08-23-faza-1a-fundatie-si-domeniu.md) — 15 task-uri, de la scheletul Gradle până la regeneratorul de doze. **Livrat**, 89 de teste.
+- [Plan Faza 1B — motorul de alarme](docs/superpowers/plans/2026-08-23-faza-1b-motorul-de-alarme.md) — 14 task-uri, cele cinci straturi de fiabilitate plus matricea de testare pe dispozitiv real.
 
 ## Stack
 
