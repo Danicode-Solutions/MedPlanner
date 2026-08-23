@@ -40,6 +40,9 @@ fun EcranSetari(
     laSanatate: () -> Unit,
     laAutoTest: () -> Unit,
     laReactivare: (String) -> Unit,
+    // Sectiunea intra ca lambda, nu desfacuta in parametri: asa `EcranSetari`
+    // ramane fara dependente de `Uri` sau de lansatoare de activitati.
+    sectiuneBackup: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -109,6 +112,9 @@ fun EcranSetari(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) { Text(stringResource(R.string.autotest_porneste)) }
+
+        HorizontalDivider()
+        sectiuneBackup()
 
         if (arhivate.isNotEmpty()) {
             HorizontalDivider()

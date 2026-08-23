@@ -31,7 +31,11 @@ import com.medplanner.BuildConfig
 import com.medplanner.ui.istoric.EcranIstoric
 import com.medplanner.ui.istoric.ModelIstoric
 import com.medplanner.ui.setari.EcranSetari
+import com.medplanner.ui.setari.ModelBackup
 import com.medplanner.ui.setari.ModelSetari
+import com.medplanner.ui.setari.SectiuneBackup
+import com.medplanner.ui.setari.numeArhiva
+import androidx.compose.ui.platform.LocalContext
 import java.time.LocalDate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,6 +135,24 @@ class ActivitatePrincipala : ComponentActivity() {
                                 },
                                 laAutoTest = { model.porneșteAutoTest() },
                                 laReactivare = { model.reactiveaza(it) },
+                                sectiuneBackup = {
+                                    val modelBackup: ModelBackup = hiltViewModel()
+                                    val stareBackup by modelBackup.stare.collectAsState()
+                                    val context = LocalContext.current
+                                    SectiuneBackup(
+                                        stare = stareBackup,
+                                        numeFisier = numeArhiva(LocalDate.now()),
+                                        laExport = { uri ->
+                                            context.contentResolver.openOutputStream(uri)
+                                                ?.let(modelBackup::exporta)
+                                        },
+                                        laRestaurare = { uri ->
+                                            context.contentResolver.openInputStream(uri)
+                                                ?.let(modelBackup::restaureaza)
+                                        },
+                                        laInchidereMesaj = modelBackup::inchideMesajul,
+                                    )
+                                },
                             )
                         }
                         composable(

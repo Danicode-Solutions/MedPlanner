@@ -70,4 +70,14 @@
     <string name="istoric_toate_persoanele">Toate</string>
     <string name="istoric_interval">Ultimele %1$d zile</string>
     <string name="istoric_vezi">Vezi istoricul</string>
+
+    <string name="backup_titlu">Backup</string>
+    <string name="backup_explicatie">Salvează toate datele într-un fișier pe care îl ții unde vrei tu. MedPlanner nu trimite nimic în cloud.</string>
+    <string name="backup_salveaza">Salvează datele într-un fișier</string>
+    <string name="backup_restaureaza">Restaurează dintr-un fișier</string>
+    <string name="backup_avertisment_titlu">Restaurarea înlocuiește tot</string>
+    <string name="backup_avertisment">Tot ce e acum în aplicație — persoane, tratamente, istoric — se înlocuiește cu ce e în fișier. Acțiunea nu se poate anula.</string>
+    <string name="backup_confirma">Înlocuiește</string>
+    <string name="backup_in_lucru">Lucrez…</string>
+    <string name="backup_am_inteles">Am înțeles</string>
 </resources>
