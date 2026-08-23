@@ -28,6 +28,7 @@
         android:name=".MedPlannerApp"
         android:allowBackup="false"
         android:label="@string/nume_aplicatie"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="false"
         android:theme="@android:style/Theme.Material.Light">
 

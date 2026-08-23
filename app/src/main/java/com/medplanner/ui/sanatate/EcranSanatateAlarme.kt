@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.alarm.RezumatSanatate
 import com.medplanner.data.db.entitate.TipEvenimentAlarma
+import com.medplanner.ui.comun.BaraCuInapoi
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -31,18 +32,22 @@ private val FORMAT_MOMENT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.M
 fun EcranSanatateAlarme(
     stare: StareSanatate,
     laConfigurare: () -> Unit,
+    laInapoi: () -> Unit,
 ) {
     val zona = ZoneId.systemDefault()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.sanatate_titlu), style = MaterialTheme.typography.headlineMedium)
+        BaraCuInapoi(titlu = stringResource(R.string.sanatate_titlu), laInapoi = laInapoi)
 
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         val rezumat = stare.rezumat
         if (rezumat != null) {
             Text(verdict(rezumat), style = MaterialTheme.typography.bodyLarge)
@@ -113,6 +118,7 @@ fun EcranSanatateAlarme(
                 },
                 style = MaterialTheme.typography.bodySmall,
             )
+        }
         }
     }
 }

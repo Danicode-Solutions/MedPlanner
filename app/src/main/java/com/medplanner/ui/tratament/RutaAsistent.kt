@@ -27,5 +27,6 @@ fun RutaAsistent(
         laInainte = model::inainte,
         laInapoi = model::inapoi,
         laSalvare = { model.salveaza { navController.popBackStack() } },
+        laInchidere = { navController.popBackStack() },
     )
 }

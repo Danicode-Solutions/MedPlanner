@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Aplicatia exista doar in romana. Declararea explicita a limbii face ca
+    selectoarele de data si ora din Material3 sa fie tot in romana, chiar daca
+    telefonul e setat pe alta limba — altfel utilizatorul primeste „Select date"
+    si „January" intr-o aplicatie altfel romaneasca.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ro" />
+</locale-config>

@@ -34,7 +34,11 @@ import androidx.compose.ui.unit.dp
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Tratament
 import com.medplanner.domain.prezentare.descrie
+import com.medplanner.ui.comun.BaraCuInapoi
+import com.medplanner.ui.comun.DialogData
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.comun.dataInCuvinte
+import java.time.LocalDate
 
 @Composable
 fun EcranFisaPersoana(
@@ -44,6 +48,7 @@ fun EcranFisaPersoana(
     laStergere: (String) -> Unit,
     laTratamentNou: () -> Unit,
     laEditareTratament: (String) -> Unit,
+    laInapoi: () -> Unit,
 ) {
     val persoana = stare.persoana ?: return
     val context = LocalContext.current
@@ -52,6 +57,8 @@ fun EcranFisaPersoana(
     var note by remember(persoana.id) { mutableStateOf(persoana.note) }
     var medic by remember(persoana.id) { mutableStateOf(persoana.medicNume.orEmpty()) }
     var telefon by remember(persoana.id) { mutableStateOf(persoana.medicTelefon.orEmpty()) }
+    var dataNasterii by remember(persoana.id) { mutableStateOf(persoana.dataNasterii) }
+    var alegeData by remember { mutableStateOf(false) }
     var deSters by remember { mutableStateOf<Tratament?>(null) }
 
     // Salvare la iesire din camp, nu la fiecare tasta: fiecare scriere trece
@@ -60,6 +67,7 @@ fun EcranFisaPersoana(
         laSalvare(
             persoana.copy(
                 nume = nume.trim().ifBlank { persoana.nume },
+                dataNasterii = dataNasterii,
                 note = note,
                 medicNume = medic.trim().ifBlank { null },
                 medicTelefon = telefon.trim().ifBlank { null },
@@ -70,10 +78,15 @@ fun EcranFisaPersoana(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        BaraCuInapoi(titlu = "Fișa persoanei", laInapoi = laInapoi)
+
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -99,6 +112,21 @@ fun EcranFisaPersoana(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        // Data nasterii e optionala; butonul spune ce face, iar dialogul are
+        // „Sterge data" pentru cazul in care a fost completata din greseala.
+        OutlinedButton(
+            onClick = { alegeData = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp),
+        ) {
+            Text(
+                dataNasterii
+                    ?.let { "Data nașterii: ${dataInCuvinte(it)}" }
+                    ?: "Adaugă data nașterii"
+            )
+        }
+
         OutlinedTextField(
             value = note,
             onValueChange = { note = it },
@@ -172,6 +200,22 @@ fun EcranFisaPersoana(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp),
         ) { Text("Adaugă tratament") }
+        }
+    }
+
+    if (alegeData) {
+        DialogData(
+            initiala = dataNasterii ?: LocalDate.of(1960, 1, 1),
+            laRenuntare = { alegeData = false },
+            laAlegere = {
+                dataNasterii = it
+                alegeData = false
+            },
+            laStergere = {
+                dataNasterii = null
+                alegeData = false
+            },
+        )
     }
 
     deSters?.let { tratament ->

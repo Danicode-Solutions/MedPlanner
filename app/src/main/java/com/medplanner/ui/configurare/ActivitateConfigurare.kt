@@ -103,6 +103,7 @@ class ActivitateConfigurare : ComponentActivity() {
                         Toast.makeText(this, R.string.autotest_pornit, Toast.LENGTH_LONG).show()
                     },
                     laSanatate = { startActivity(ActivitateSanatate.intent(this)) },
+                    laInapoi = ::finish,
                 )
             }
         }
