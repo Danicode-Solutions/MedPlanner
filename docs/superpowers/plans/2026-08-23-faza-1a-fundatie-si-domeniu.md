@@ -132,8 +132,10 @@ junit = "4.13.2"
 truth = "1.4.4"
 robolectric = "4.14.1"
 coroutines = "1.10.2"
+androidxTest = "1.6.1"
 
 [libraries]
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTest" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
@@ -271,6 +273,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.truth)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
 }
 ```
@@ -394,22 +397,17 @@ class AplicatiePornesteTest {
 }
 ```
 
-- [ ] **Step 2: Adaugă dependența de test lipsă**
+- [ ] **Step 2: Fixează versiunea de SDK pe care rulează Robolectric**
 
-Robolectric are nevoie de `androidx.test:core`. Adaugă în `gradle/libs.versions.toml`:
+Obligatoriu, nu opțional: Robolectric 4.14.1 nu are imagine de sistem pentru API 36, iar fără această configurare orice test adnotat `@RunWith(RobolectricTestRunner::class)` eșuează cu `IllegalArgumentException` din `DefaultSdkPicker`, înainte să apuce să ruleze.
 
-```toml
-[versions]
-androidxTest = "1.6.1"
+`app/src/test/resources/robolectric.properties`:
 
-[libraries]
-androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTest" }
-```
-
-și în `app/build.gradle.kts`, la `dependencies`:
-
-```kotlin
-testImplementation(libs.androidx.test.core)
+```properties
+# Robolectric 4.14.1 nu are imagine de sistem pentru API 36.
+# Testele ruleaza pe API 34 — irelevant pentru domeniu, Room si java.time,
+# care se comporta identic pe tot intervalul minSdk 26 .. targetSdk 36.
+sdk=34
 ```
 
 - [ ] **Step 3: Rulează testul și verifică eșecul**
@@ -442,11 +440,7 @@ class MedPlannerApp : Application()
 
 Expected: PASS.
 
-Dacă Robolectric raportează că nu poate instanția aplicația din cauza Hilt, adaugă în `app/src/test/resources/robolectric.properties`:
-
-```properties
-application = com.medplanner.MedPlannerApp
-```
+Trecerea acestui test confirmă trei lucruri deodată: Hilt își generează clasa de bază `Hilt_MedPlannerApp`, transformarea de bytecode se aplică și pentru testele unitare, iar Robolectric pornește aplicația reală din manifest — nu una substituită.
 
 - [ ] **Step 6: Commit**
 
