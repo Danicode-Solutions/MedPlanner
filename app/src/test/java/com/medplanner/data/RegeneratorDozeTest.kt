@@ -139,6 +139,21 @@ class RegeneratorDozeTest {
     }
 
     @Test
+    fun `un tratament sters isi pierde dozele viitoare`() = runTest {
+        tratamente.salveaza(laOra20)
+        regenerator.regenereaza(laOra20.id)
+        assertThat(db.dozaDao().aleTratamentului(laOra20.id)).isNotEmpty()
+
+        tratamente.sterge(laOra20.id)
+        regenerator.regenereaza(laOra20.id)
+
+        // Regeneratorul trebuie sa vada si tratamentele sterse logic. Altfel
+        // `dupaId` returneaza null, regenerarea iese devreme, iar dozele raman
+        // in baza — adica un tratament sters continua sa sune.
+        assertThat(db.dozaDao().aleTratamentului(laOra20.id)).isEmpty()
+    }
+
+    @Test
     fun `un tratament dezactivat nu mai produce doze viitoare`() = runTest {
         tratamente.salveaza(laOra20)
         regenerator.regenereaza(laOra20.id)

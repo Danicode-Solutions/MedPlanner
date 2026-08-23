@@ -20,6 +20,14 @@ interface TratamentDao {
     @Query("SELECT * FROM tratamente WHERE id = :id AND sters = 0")
     suspend fun dupaId(id: String): TratamentEntity?
 
+    /**
+     * Include si randurile sterse logic. Necesar la regenerare: dupa stergerea
+     * unui tratament, dozele lui viitoare trebuie sterse, iar pentru asta
+     * regeneratorul are nevoie sa vada tratamentul, nu sa primeasca null.
+     */
+    @Query("SELECT * FROM tratamente WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): TratamentEntity?
+
     @Query("SELECT * FROM tratamente WHERE sters = 0 AND activ = 1")
     suspend fun toateActive(): List<TratamentEntity>
 

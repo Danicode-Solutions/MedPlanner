@@ -36,12 +36,14 @@ class RegeneratorDoze @Inject constructor(
     }
 
     suspend fun regenereaza(tratamentId: String) {
-        val tratament = tratamentDao.dupaId(tratamentId)?.spreDomeniu() ?: return
+        // Inclusiv sterse: un tratament sters trebuie sa-si piarda dozele viitoare,
+        // iar pentru asta regeneratorul are nevoie sa-l vada.
+        val tratament = tratamentDao.dupaIdInclusivSters(tratamentId)?.spreDomeniu() ?: return
         val acum = ceas.acum()
         // `LocalDate.ofInstant` exista abia din Java 9 si nu e disponibil pe API 26.
         val azi = acum.atZone(ceas.zona()).toLocalDate()
 
-        val planificate = if (tratament.activ) {
+        val planificate = if (tratament.activ && !tratament.sters) {
             GeneratorOcurente(ceas.zona()).genereaza(tratament, azi, azi.plusDays(ORIZONT_ZILE))
         } else {
             emptyList()

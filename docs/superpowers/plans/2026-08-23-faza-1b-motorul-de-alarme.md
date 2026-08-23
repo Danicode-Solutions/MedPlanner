@@ -1037,6 +1037,19 @@ Expected: PASS, 12 teste.
 
 Dacă vreunul eșuează, **nu relaxa aserțiunea.** Un eșec aici înseamnă că există un drum prin care starea se schimbă fără re-armare — adică exact defectul pe care testul are rolul să-l prindă. Găsește metoda din `ServiciiDoze` căreia îi lipsește `motor.rearmeaza(...)`.
 
+**Defect găsit de acest test la prima rulare, deja corectat în faza 1A.** Testul `dupa stergerea tratamentului nu mai exista alarma` eșua: un tratament șters continua să sune. Cauza era în `RegeneratorDoze`, care cerea tratamentul prin `TratamentDao.dupaId` — interogare ce filtrează `sters = 0` — primea `null` și ieșea înainte să șteargă dozele viitoare.
+
+Corecția, dacă reconstruiești proiectul de la zero: adaugă în `TratamentDao`
+
+```kotlin
+    @Query("SELECT * FROM tratamente WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): TratamentEntity?
+```
+
+folosește-o în `RegeneratorDoze.regenereaza`, și schimbă condiția de generare în `if (tratament.activ && !tratament.sters)`.
+
+Merită observat de ce invariantul singur nu ar fi prins defectul: cu dozele rămase în bază, „exact o alarmă armată, corespunzând primei doze scadente" era în continuare adevărat. Aserțiunea suplimentară `assertThat(programator.armata()).isNull()` e cea care a expus problema — un invariant corect nu e suficient dacă starea peste care se verifică e ea însăși greșită.
+
 - [ ] **Step 12: Commit**
 
 ```powershell
