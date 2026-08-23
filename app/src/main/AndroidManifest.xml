@@ -89,11 +89,8 @@
             android:name=".alarm.ReceptorAutoTest"
             android:exported="false" />
 
-        <!-- In faza 1C ecranul principal preia rolul de lansare, iar configurarea
-             se muta in Setari. Pana atunci, aplicatia trebuie sa poata fi
-             deschisa de undeva. -->
         <activity
-            android:name=".ui.configurare.ActivitateConfigurare"
+            android:name=".ui.ActivitatePrincipala"
             android:exported="true"
             android:label="@string/nume_aplicatie"
             android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -102,6 +99,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Ramane activitate separata, nu ruta de navigatie: are nevoie de
+             onResume ca sa reciteasca permisiunile la revenirea din setari. -->
+        <activity
+            android:name=".ui.configurare.ActivitateConfigurare"
+            android:exported="false"
+            android:label="@string/configurare_titlu"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
         <activity
             android:name=".ui.sanatate.ActivitateSanatate"

@@ -50,4 +50,8 @@
 
     <string name="sanatate_titlu">Sănătatea alarmelor</string>
     <string name="sanatate_deschide">Vezi sănătatea alarmelor</string>
+
+    <string name="nav_azi">Azi</string>
+    <string name="nav_persoane">Persoane</string>
+    <string name="nav_setari">Setări</string>
 </resources>

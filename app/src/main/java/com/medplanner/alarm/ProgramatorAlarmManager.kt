@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import com.medplanner.domain.alarma.AlarmaProgramata
 import com.medplanner.domain.alarma.ProgramatorAlarme
+import com.medplanner.ui.ActivitatePrincipala
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -32,10 +33,15 @@ class ProgramatorAlarmManager @Inject constructor(
         val operatie = pendingIntent(alarma, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
         if (poateProgramaExact()) {
-            // showIntent este null pana in Task 11, cand exista o activitate
-            // catre care pictograma de ceas poate duce utilizatorul.
+            // Apasarea pictogramei de ceas din bara de stare deschide aplicatia.
+            val afisare = PendingIntent.getActivity(
+                context,
+                COD_AFISARE,
+                Intent(context, ActivitatePrincipala::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
             alarmManager.setAlarmClock(
-                AlarmManager.AlarmClockInfo(alarma.laMomentul.toEpochMilli(), null),
+                AlarmManager.AlarmClockInfo(alarma.laMomentul.toEpochMilli(), afisare),
                 operatie,
             )
         } else {
@@ -99,5 +105,8 @@ class ProgramatorAlarmManager @Inject constructor(
     private companion object {
         /** O singura alarma armata la un moment dat, deci un singur cod de cerere. */
         const val COD_CERERE = 1
+
+        /** Cod distinct: altfel FLAG_UPDATE_CURRENT ar suprascrie intentul de declansare. */
+        const val COD_AFISARE = 2
     }
 }
