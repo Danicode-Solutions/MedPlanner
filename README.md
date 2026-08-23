@@ -6,15 +6,20 @@ Criteriul de succes al proiectului nu este numărul de funcționalități, ci **
 
 ## Stare
 
-**Faza 1A livrată** — domeniu, reguli de dozare și persistență, acoperite de 89 de teste care rulează pe JVM în câteva secunde, fără emulator. Aplicația se instalează, dar nu face încă nimic vizibil: nu are nici interfață, nici alarme.
+**Faza 1A livrată** — domeniu, reguli de dozare și persistență.
 
-Urmează faza 1B — motorul de alarme.
+**Faza 1B implementată** — motorul de alarme complet: programare pe `setAlarmClock`, declanșare, receptoare de sistem, câine de pază, serviciu de sunare pe ecran plin, acțiuni din notificare, configurare de permisiuni cu ghid per producător, auto-test și ecran de sănătate. **166 de teste**, toate pe JVM, fără emulator.
+
+Rămâne [testarea pe dispozitive reale](docs/rezultate-testare-dispozitive.md) — Doze forțat, repornire, schimbare de fus, o noapte reală. Nu poate fi automatizată.
+
+Urmează faza 1C — interfața.
 
 ## Documentație
 
 - [Design — 2026-08-23](docs/superpowers/specs/2026-08-23-medplanner-design.md) — specificația completă: model de date, reguli de dozare, motorul de alarme, interfață, sincronizare.
 - [Plan Faza 1A — fundație și domeniu](docs/superpowers/plans/2026-08-23-faza-1a-fundatie-si-domeniu.md) — 15 task-uri, de la scheletul Gradle până la regeneratorul de doze. **Livrat**, 89 de teste.
-- [Plan Faza 1B — motorul de alarme](docs/superpowers/plans/2026-08-23-faza-1b-motorul-de-alarme.md) — 14 task-uri, cele cinci straturi de fiabilitate plus matricea de testare pe dispozitiv real.
+- [Plan Faza 1B — motorul de alarme](docs/superpowers/plans/2026-08-23-faza-1b-motorul-de-alarme.md) — 14 task-uri, cele cinci straturi de fiabilitate. **Task-urile 1–13 livrate**, 166 de teste.
+- [Testare pe dispozitive reale](docs/rezultate-testare-dispozitive.md) — matricea manuală, de completat per telefon.
 
 ## Stack
 
