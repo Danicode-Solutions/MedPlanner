@@ -17,4 +17,15 @@ interface MiscareStocDao {
 
     @Query("SELECT COALESCE(SUM(delta), 0) FROM miscari_stoc WHERE sters = 0 AND tratamentId = :tratamentId")
     suspend fun soldul(tratamentId: String): Double
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insereazaToate(miscari: List<MiscareStocEntity>)
+
+    /** Pentru backup: si randurile sterse logic. `sters = 1` e stare, nu absenta. */
+    @Query("SELECT * FROM miscari_stoc")
+    suspend fun toateInclusivSterse(): List<MiscareStocEntity>
+
+    /** Numai pentru restaurare, sub tranzactie. */
+    @Query("DELETE FROM miscari_stoc")
+    suspend fun stergeTot()
 }

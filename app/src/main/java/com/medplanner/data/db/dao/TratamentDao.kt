@@ -42,4 +42,15 @@ interface TratamentDao {
 
     @Query("UPDATE tratamente SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id = :id")
     suspend fun stergeLogic(id: String, acum: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insereazaToate(tratamente: List<TratamentEntity>)
+
+    /** Pentru backup: si randurile sterse logic. `sters = 1` e stare, nu absenta. */
+    @Query("SELECT * FROM tratamente")
+    suspend fun toateInclusivSterse(): List<TratamentEntity>
+
+    /** Numai pentru restaurare, sub tranzactie. */
+    @Query("DELETE FROM tratamente")
+    suspend fun stergeTot()
 }

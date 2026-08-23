@@ -164,4 +164,12 @@ interface DozaDao {
     /** Numai pentru teste: numara inclusiv randurile sterse logic. */
     @Query("SELECT COUNT(*) FROM doze")
     suspend fun numarTotalInclusivSterse(): Int
+
+    /** Pentru backup: si randurile sterse logic. `sters = 1` e stare, nu absenta. */
+    @Query("SELECT * FROM doze")
+    suspend fun toateInclusivSterse(): List<DozaEntity>
+
+    /** Numai pentru restaurare, sub tranzactie. */
+    @Query("DELETE FROM doze")
+    suspend fun stergeTot()
 }
