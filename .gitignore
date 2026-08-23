@@ -1,0 +1,32 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Android
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+
+# Keystore — nu urca niciodata cheile de semnare
+*.jks
+*.keystore
+keystore.properties
+
+# Firebase — configurarea contine identificatori de proiect
+google-services.json
+
+# Log-uri
+*.log
