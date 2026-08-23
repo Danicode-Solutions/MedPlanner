@@ -8,7 +8,8 @@ import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.Ceas
-import com.medplanner.domain.model.Doza
+import com.medplanner.domain.istoric.DozaInIstoric
+import com.medplanner.domain.istoric.aderentaDin
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Tratament
@@ -77,19 +78,15 @@ class ModelFisa @Inject constructor(
             persoana = persoana,
             active = inFisa.filter { it.tratament.activ },
             oprite = inFisa.filterNot { it.tratament.activ },
-            aderenta = aderenta(dozeRecente),
+            // Aceeasi regula ca ecranul de istoric, dintr-un singur loc: doua
+            // definitii ale aderentei ar ajunge sa afiseze doua procente diferite
+            // pentru aceleasi doze.
+            aderenta = aderentaDin(
+                dozeRecente.map { DozaInIstoric(it.programatLa, it.stare) },
+                acum,
+            ),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, StareFisa())
-
-    /**
-     * Luate raportat la tot ce ar fi trebuit luat: confirmate, sarite si
-     * restante trecute. Dozele viitoare nu intra — inca nu au fost ratate.
-     */
-    private fun aderenta(doze: List<Doza>): Double? {
-        val trecute = doze.filter { !it.programatLa.isAfter(acum) }
-        if (trecute.isEmpty()) return null
-        return trecute.count { it.stare == StareDoza.LUATA }.toDouble() / trecute.size
-    }
 
     fun salveaza(persoana: Persoana) = viewModelScope.launch {
         servicii.salveazaPersoana(persoana.copy(initiala = persoana.nume.take(1).uppercase()))
