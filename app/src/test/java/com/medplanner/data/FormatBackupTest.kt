@@ -93,7 +93,12 @@ class FormatBackupTest {
 
     @Test
     fun `versiunea de schema se scrie in fisier`() {
-        assertThat(FormatBackup.codeaza(continut())).contains("\"versiuneSchema\":1")
+        // Fara valoare fixa: versiunea se ridica la fiecare migrare de baza, iar
+        // testul nu trebuie sa ceara o actualizare de fiecare data. Ce conteaza
+        // e ca versiunea AJUNGE in fisier — fara ea, un backup vechi n-ar putea
+        // fi recunoscut ca vechi.
+        assertThat(FormatBackup.codeaza(continut()))
+            .contains("\"versiuneSchema\":${FormatBackup.VERSIUNE_CURENTA}")
     }
 
     @Test

@@ -33,7 +33,11 @@ android {
     }
 
     sourceSets {
-        getByName("test") {
+        // Schemele exportate ajung in assets ca MigrationTestHelper sa le
+        // gaseasca. Pe „debug", nu pe „test": Robolectric citeste assets-urile
+        // variantei, nu pe cele ale sursei de test. Pe „main" ar ajunge si in
+        // APK-ul de release, unde n-au ce cauta.
+        getByName("debug") {
             assets.srcDirs(files("$projectDir/schemas"))
         }
     }
@@ -88,6 +92,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.truth)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
