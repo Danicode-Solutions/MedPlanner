@@ -10,6 +10,13 @@ import com.medplanner.domain.model.StareDoza
  * daca fiecare telefon ar alege altfel, si-ar retrimite la nesfarsit versiunea
  * proprie, iar cele doua baze n-ar converge niciodata.
  *
+ * Departajarea asta functioneaza doar pentru ca repository-urile rescriu
+ * `dispozitivOrigine` la FIECARE salvare, nu doar la creare. Daca ar ramane
+ * originea creatorului, doua editari facute pe telefoane diferite in aceeasi
+ * milisecunda ar purta amandoua acelasi identificator, n-ar mai fi ce compara,
+ * si fiecare telefon ar ramane cu versiunea lui. Cine schimba `salveaza` in
+ * repository-uri trebuie sa stie asta.
+ *
  * Functia e comutativa — `castigator(a, b) == castigator(b, a)` — si asta e
  * proprietatea de care depinde convergenta. Testul o verifica pe toate perechile.
  */

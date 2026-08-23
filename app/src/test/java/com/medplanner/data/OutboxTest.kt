@@ -99,6 +99,21 @@ class OutboxTest {
     }
 
     @Test
+    fun `un rand cu marcaj mai nou decat ceasul nu ramane blocat in outbox`() = runTest {
+        // Se intampla dupa o corectie NTP sau o schimbare de fus care da ceasul
+        // inapoi: randul a fost scris cand ceasul era inainte.
+        scriePersoana("p1", modificatLa = start.toEpochMilli() + 60_000L, sincronizatLa = null)
+        val lot = outbox.aduna()
+
+        outbox.confirma(lot)
+
+        // Marcarea la un moment de ceas ar fi lasat `sincronizatLa < modificatLa`
+        // adevarat pentru totdeauna: randul s-ar retrimite la fiecare runda, iar
+        // doua telefoane s-ar certa la nesfarsit.
+        assertThat(outbox.aduna().persoane).isEmpty()
+    }
+
+    @Test
     fun `o modificare intre adunare si confirmare nu se pierde`() = runTest {
         scriePersoana("p1", modificatLa = 100L, sincronizatLa = null)
         val lot = outbox.aduna()

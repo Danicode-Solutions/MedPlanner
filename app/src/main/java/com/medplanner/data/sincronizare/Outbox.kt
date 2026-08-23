@@ -33,25 +33,24 @@ class Outbox @Inject constructor(
     }
 
     /**
-     * Marcheaza cu momentul ADUNARII lotului, nu cu momentul confirmarii.
+     * Marcheaza fiecare rand la propria lui versiune, nu la un moment de ceas.
      *
-     * Intre cele doua, utilizatorul poate edita. `sincronizatLa = pana` lasa
-     * conditia `sincronizatLa < modificatLa` adevarata pentru acea editare,
-     * deci randul ramane in outbox si pleaca la runda urmatoare.
+     * Prima varianta marca cu momentul adunarii lotului. Asta lasa un rand al
+     * carui `modificatLa` e mai NOU decat ceasul — dupa o corectie NTP sau o
+     * schimbare de fus care da ceasul inapoi — blocat pentru totdeauna in
+     * outbox: `sincronizatLa < modificatLa` ramane adevarat la fiecare runda,
+     * randul se retrimite mereu, iar doua telefoane se cearta la nesfarsit.
+     * Testul cu doua dispozitive a prins exact asta.
+     *
+     * Conditia `modificatLa = :modificatLaTrimis` pastreaza intentia originala
+     * fara sa depinda de ceas: daca utilizatorul a editat intre adunare si
+     * confirmare, versiunea nu se mai potriveste si randul ramane de trimis.
      */
     suspend fun confirma(lot: LotSincronizare) {
-        if (lot.persoane.isNotEmpty()) {
-            persoane.marcheazaSincronizate(lot.persoane.map { it.id }, lot.pana)
-        }
-        if (lot.tratamente.isNotEmpty()) {
-            tratamente.marcheazaSincronizate(lot.tratamente.map { it.id }, lot.pana)
-        }
-        if (lot.doze.isNotEmpty()) {
-            doze.marcheazaSincronizate(lot.doze.map { it.id }, lot.pana)
-        }
-        if (lot.miscariStoc.isNotEmpty()) {
-            miscari.marcheazaSincronizate(lot.miscariStoc.map { it.id }, lot.pana)
-        }
+        lot.persoane.forEach { persoane.marcheazaSincronizat(it.id, it.modificatLa) }
+        lot.tratamente.forEach { tratamente.marcheazaSincronizat(it.id, it.modificatLa) }
+        lot.doze.forEach { doze.marcheazaSincronizat(it.id, it.modificatLa) }
+        lot.miscariStoc.forEach { miscari.marcheazaSincronizat(it.id, it.modificatLa) }
     }
 
     companion object {

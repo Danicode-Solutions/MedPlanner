@@ -59,6 +59,17 @@ interface PersoanaDao {
     @Query("SELECT * FROM persoane WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
     suspend fun deTrimis(): List<PersoanaEntity>
 
-    @Query("UPDATE persoane SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
-    suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
+    /**
+     * „Randul asta, in versiunea asta, a plecat."
+     *
+     * Conditia pe `modificatLa` face marcarea sigura fara sa depinda de ceas:
+     * daca utilizatorul a editat intre adunarea lotului si confirmarea lui,
+     * versiunea nu se mai potriveste, nimic nu se marcheaza, si randul pleaca
+     * la runda urmatoare.
+     */
+    @Query(
+        "UPDATE persoane SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

@@ -196,6 +196,10 @@ interface DozaDao {
     )
     suspend fun deTrimisInFereastra(de: Long): List<DozaEntity>
 
-    @Query("UPDATE doze SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
-    suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
+    /** Vezi `PersoanaDao.marcheazaSincronizat` pentru de ce conditia pe versiune. */
+    @Query(
+        "UPDATE doze SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

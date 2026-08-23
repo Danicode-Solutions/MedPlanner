@@ -39,6 +39,10 @@ interface MiscareStocDao {
     @Query("SELECT * FROM miscari_stoc WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
     suspend fun deTrimis(): List<MiscareStocEntity>
 
-    @Query("UPDATE miscari_stoc SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
-    suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
+    /** Vezi `PersoanaDao.marcheazaSincronizat` pentru de ce conditia pe versiune. */
+    @Query(
+        "UPDATE miscari_stoc SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

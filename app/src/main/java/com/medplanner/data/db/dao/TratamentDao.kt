@@ -63,6 +63,10 @@ interface TratamentDao {
     @Query("SELECT * FROM tratamente WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
     suspend fun deTrimis(): List<TratamentEntity>
 
-    @Query("UPDATE tratamente SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
-    suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
+    /** Vezi `PersoanaDao.marcheazaSincronizat` pentru de ce conditia pe versiune. */
+    @Query(
+        "UPDATE tratamente SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }
