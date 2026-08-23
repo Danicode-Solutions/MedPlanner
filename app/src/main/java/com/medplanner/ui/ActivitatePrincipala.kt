@@ -27,7 +27,9 @@ import com.medplanner.ui.azi.RutaAzi
 import com.medplanner.ui.configurare.ActivitateConfigurare
 import com.medplanner.ui.configurare.citestePermisiuni
 import com.medplanner.ui.sanatate.ActivitateSanatate
+import com.medplanner.BuildConfig
 import com.medplanner.ui.setari.EcranSetari
+import com.medplanner.ui.setari.ModelSetari
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -76,9 +78,16 @@ class ActivitatePrincipala : ComponentActivity() {
                             )
                         }
                         composable(Destinatie.SETARI.ruta) {
+                            val model: ModelSetari = hiltViewModel()
+                            val durata by model.durataSunare.collectAsState()
+                            val arhivate by model.arhivate.collectAsState()
                             EcranSetari(
                                 permisiuniIncomplete = !citestePermisiuni(this@ActivitatePrincipala)
                                     .totulEsteAcordat,
+                                durataSunare = durata,
+                                arhivate = arhivate,
+                                versiune = BuildConfig.VERSION_NAME,
+                                laDurataSunare = model::seteazaDurataSunare,
                                 laConfigurare = {
                                     startActivity(
                                         Intent(
@@ -90,6 +99,8 @@ class ActivitatePrincipala : ComponentActivity() {
                                 laSanatate = {
                                     startActivity(ActivitateSanatate.intent(this@ActivitatePrincipala))
                                 },
+                                laAutoTest = { model.porneșteAutoTest() },
+                                laReactivare = { model.reactiveaza(it) },
                             )
                         }
                         composable(

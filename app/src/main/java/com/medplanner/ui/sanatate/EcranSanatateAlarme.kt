@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.alarm.RezumatSanatate
+import com.medplanner.data.db.entitate.TipEvenimentAlarma
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -96,7 +97,18 @@ fun EcranSanatateAlarme(
                     append(momentul(Instant.ofEpochMilli(eveniment.actualAt), zona))
                     append(" · ")
                     append(eveniment.tip.name.lowercase().replace('_', ' '))
-                    eveniment.deltaMs?.let { append(" · ").append(it / 1000).append(" s") }
+
+                    // Intarzierea are sens doar la declansare. La armare, delta
+                    // masoara cat de departe in viitor e alarma — informatie
+                    // utila, dar nu o intarziere; afisata ca atare ar deruta.
+                    if (eveniment.tip == TipEvenimentAlarma.DECLANSATA) {
+                        eveniment.deltaMs?.let { append(" · întârziere ").append(it / 1000).append(" s") }
+                    } else {
+                        eveniment.plannedAt?.let {
+                            append(" · pentru ").append(momentul(Instant.ofEpochMilli(it), zona))
+                        }
+                    }
+
                     append(" · ").append(eveniment.sursa)
                 },
                 style = MaterialTheme.typography.bodySmall,

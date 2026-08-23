@@ -1,0 +1,177 @@
+package com.medplanner.ui
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Density
+import com.medplanner.alarm.ContinutAlarma
+import com.medplanner.data.db.entitate.DozaEntity
+import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.domain.model.RelatieMasa
+import com.medplanner.domain.model.StareDoza
+import com.medplanner.ui.alarma.EcranAlarma
+import com.medplanner.ui.azi.EcranAzi
+import com.medplanner.ui.azi.StareAzi
+import com.medplanner.ui.comun.PastilaPersoana
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+/**
+ * Utilizatorul final poate avea 75 de ani si vedere slaba.
+ *
+ * Testele randeaza ecranele la scala de font dubla si verifica prezenta
+ * elementelor esentiale: daca textul se rupe sau butoanele dispar sub marginea
+ * ecranului, nodurile nu mai sunt gasite.
+ */
+@RunWith(RobolectricTestRunner::class)
+class AccesibilitateTest {
+
+    @get:Rule val compose = createComposeRule()
+
+    private fun dozaContext(id: String, ora: Int) = DozaCuContext(
+        doza = DozaEntity(
+            id = id,
+            gospodarieId = "g",
+            tratamentId = "t",
+            persoanaId = "p",
+            programatLa = 0L,
+            programatLocal = LocalDateTime.of(2026, 9, 1, ora, 0),
+            stare = StareDoza.IN_ASTEPTARE,
+            amanatPanaLa = null,
+            numarAmanari = 0,
+            declansatLa = null,
+            confirmatLa = null,
+            nota = null,
+            creatLa = 0L,
+            modificatLa = 0L,
+            dispozitivOrigine = "d",
+            sters = false,
+            sincronizatLa = null,
+        ),
+        denumire = "Nolpaza",
+        dozaText = "1 pastilă",
+        relatieMasa = RelatieMasa.DUPA_MASA,
+        numePersoana = "Maria",
+        initiala = "M",
+        culoare = 0xFF1B6CA8.toInt(),
+    )
+
+    private fun laScalaDubla(continut: @androidx.compose.runtime.Composable () -> Unit) {
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1f, fontScale = 2f)
+            ) {
+                TemaMedPlanner { continut() }
+            }
+        }
+    }
+
+    @Test
+    fun `ecranul Azi ramane utilizabil la scala de font dubla`() {
+        laScalaDubla {
+            EcranAzi(
+                stare = StareAzi(
+                    aziDupaOra = listOf(LocalTime.of(14, 0) to listOf(dozaContext("d1", 14)))
+                ),
+                oraCurenta = LocalTime.of(12, 0),
+                laApasareDoza = {},
+                laFiltrare = {},
+                laMarcheazaToate = {},
+            )
+        }
+
+        compose.onNodeWithText("Nolpaza").assertIsDisplayed()
+        compose.onNodeWithText("14:00").assertIsDisplayed()
+    }
+
+    @Test
+    fun `restantele si actiunea in masa raman vizibile la scala dubla`() {
+        laScalaDubla {
+            EcranAzi(
+                stare = StareAzi(restante = listOf(dozaContext("d1", 8))),
+                oraCurenta = LocalTime.of(12, 0),
+                laApasareDoza = {},
+                laFiltrare = {},
+                laMarcheazaToate = {},
+            )
+        }
+
+        compose.onNodeWithText("1 restanță").assertIsDisplayed()
+        compose.onNodeWithText("Marchează toate ca sărite").assertIsDisplayed()
+    }
+
+    @Test
+    fun `ecranul de alarma pastreaza butoanele la scala dubla`() {
+        laScalaDubla {
+            EcranAlarma(
+                continut = ContinutAlarma(
+                    dozaIds = listOf("d1"),
+                    titlu = "Este ora medicamentului",
+                    randuri = listOf("Maria — Nolpaza, 1 pastilă · După masă"),
+                ),
+                amanari = listOf(15, 30),
+                laAmLuatTot = {},
+                laAmanare = {},
+                laSarPeste = {},
+                laConfirmareIndividuala = {},
+            )
+        }
+
+        compose.onAllNodesWithText("Am luat").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("Amână 15 min").assertIsDisplayed()
+        compose.onNodeWithText("Sar peste").assertIsDisplayed()
+    }
+
+    @Test
+    fun `starea unei doze e transmisa prin text, nu doar prin culoare`() {
+        laScalaDubla {
+            EcranAzi(
+                stare = StareAzi(
+                    aziDupaOra = listOf(LocalTime.of(14, 0) to listOf(dozaContext("d1", 14)))
+                ),
+                oraCurenta = LocalTime.of(12, 0),
+                laApasareDoza = {},
+                laFiltrare = {},
+                laMarcheazaToate = {},
+            )
+        }
+
+        // Regula din spec, sectiunea 8.7: nicio informatie doar prin culoare.
+        compose.onNodeWithText("● În așteptare").assertIsDisplayed()
+    }
+
+    @Test
+    fun `pastila persoanei are descriere pentru cititorul de ecran`() {
+        laScalaDubla {
+            PastilaPersoana(initiala = "M", culoare = 0xFF1B6CA8.toInt(), nume = "Maria")
+        }
+
+        compose.onNodeWithContentDescription("Maria").assertIsDisplayed()
+    }
+
+    @Test
+    fun `eticheta de masa ramane vizibila, nu se pierde la spatiu putin`() {
+        laScalaDubla {
+            EcranAzi(
+                stare = StareAzi(
+                    aziDupaOra = listOf(LocalTime.of(14, 0) to listOf(dozaContext("d1", 14)))
+                ),
+                oraCurenta = LocalTime.of(12, 0),
+                laApasareDoza = {},
+                laFiltrare = {},
+                laMarcheazaToate = {},
+            )
+        }
+
+        compose.onNodeWithText("1 pastilă · După masă").assertIsDisplayed()
+    }
+}
