@@ -1,5 +1,6 @@
 package com.medplanner.ui
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,7 +13,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.medplanner.alarm.Paza
 import com.medplanner.ui.azi.RutaAzi
+import com.medplanner.ui.configurare.ActivitateConfigurare
+import com.medplanner.ui.configurare.citestePermisiuni
+import com.medplanner.ui.sanatate.ActivitateSanatate
+import com.medplanner.ui.setari.EcranSetari
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,6 +37,11 @@ class ActivitatePrincipala : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Si aici, nu doar in ReceptorSistem: la o instalare curata, fara
+        // repornire, cainele de paza nu s-ar programa niciodata.
+        runCatching { Paza.programeaza(this) }
+
         setContent {
             TemaMedPlanner {
                 val navController = rememberNavController()
@@ -45,7 +56,23 @@ class ActivitatePrincipala : ComponentActivity() {
                         composable(Destinatie.AZI.ruta) { RutaAzi() }
                         // Restul ecranelor se completeaza in task-urile urmatoare.
                         composable(Destinatie.PERSOANE.ruta) { Substituent("Persoane") }
-                        composable(Destinatie.SETARI.ruta) { Substituent("Setări") }
+                        composable(Destinatie.SETARI.ruta) {
+                            EcranSetari(
+                                permisiuniIncomplete = !citestePermisiuni(this@ActivitatePrincipala)
+                                    .totulEsteAcordat,
+                                laConfigurare = {
+                                    startActivity(
+                                        Intent(
+                                            this@ActivitatePrincipala,
+                                            ActivitateConfigurare::class.java,
+                                        )
+                                    )
+                                },
+                                laSanatate = {
+                                    startActivity(ActivitateSanatate.intent(this@ActivitatePrincipala))
+                                },
+                            )
+                        }
                         composable(Rute.FISA_PERSOANA) { Substituent("Fișa persoanei") }
                         composable(Rute.ASISTENT_NOU) { Substituent("Tratament nou") }
                         composable(Rute.ASISTENT_EDITARE) { Substituent("Editare tratament") }

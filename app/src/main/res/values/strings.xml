@@ -20,7 +20,10 @@
     <string name="autostart_oppo">Setări → Baterie → Optimizare baterie → MedPlanner → Nu optimiza. Apoi Manager telefon → Pornire automată → activează MedPlanner.</string>
     <string name="autostart_vivo">iManager → Manager aplicații → Pornire automată → activează MedPlanner. Apoi Baterie → Consum mare de energie în fundal → permite MedPlanner.</string>
     <string name="autostart_samsung">Setări → Baterie → Limite utilizare în fundal → Aplicații inactive → scoate MedPlanner din listă.</string>
-    <string name="autostart_generic">Caută în setările telefonului „pornire automată", „aplicații protejate" sau „optimizare baterie" și permite MedPlanner să ruleze în fundal.</string>
+    <!-- Ghilimelele de inchidere sunt „ … ” tipografice, nu ". Un " neescapat
+         e consumat de Android ca marcaj de pastrare a spatiilor si dispare din
+         textul afisat. -->
+    <string name="autostart_generic">Caută în setările telefonului „pornire automată”, „aplicații protejate” sau „optimizare baterie” și permite MedPlanner să ruleze în fundal.</string>
 
     <string name="configurare_titlu">Ca alarmele să sune</string>
     <string name="configurare_intro">Android oprește aplicațiile care nu cer explicit permisiunea să ruleze. Parcurge toți pașii — altfel o alarmă poate să nu sune exact când contează.</string>
@@ -34,7 +37,7 @@
     <string name="pas_notificari_explicatie">Alarma se afișează ca notificare. Fără permisiune, nu vezi nimic.</string>
     <string name="pas_ecran_plin">Ecran plin</string>
     <string name="pas_ecran_plin_explicatie">Permite aprinderea ecranului peste ecranul blocat, ca la un ceas deșteptător.</string>
-    <string name="pas_nu_deranja">Trece peste „Nu deranjați"</string>
+    <string name="pas_nu_deranja">Trece peste „Nu deranjați”</string>
     <string name="pas_nu_deranja_explicatie">Ca alarma să sune și când telefonul e pe silențios.</string>
     <string name="pas_baterie">Fără optimizare de baterie</string>
     <string name="pas_baterie_explicatie">Împiedică sistemul să oprească aplicația ca să economisească baterie.</string>
@@ -59,4 +62,6 @@
     <string name="confirmare_ora_in_viitor">Ora aleasă e în viitor. Alege o oră care a trecut.</string>
     <string name="confirmare_alege">Alege</string>
     <string name="confirmare_renunta">Renunță</string>
+
+    <string name="setari_avertisment_permisiuni">Unele permisiuni lipsesc. Fără ele, o alarmă poate să nu sune exact când contează.</string>
 </resources>
