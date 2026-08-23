@@ -24,7 +24,18 @@ class ActivitateSanatate : ComponentActivity() {
 
                 LaunchedEffect(Unit) { model.reincarca() }
 
-                EcranSanatateAlarme(stare = stare, laConfigurare = ::finish)
+                EcranSanatateAlarme(
+                    stare = stare,
+                    laConfigurare = {
+                        startActivity(
+                            Intent(
+                                this@ActivitateSanatate,
+                                com.medplanner.ui.configurare.ActivitateConfigurare::class.java,
+                            )
+                        )
+                    },
+                    laInapoi = ::finish,
+                )
             }
         }
     }

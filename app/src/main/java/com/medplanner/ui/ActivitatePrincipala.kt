@@ -121,6 +121,7 @@ class ActivitatePrincipala : ComponentActivity() {
                                 laEditareTratament = {
                                     navController.navigate(Rute.tratamentEditare(it))
                                 },
+                                laInapoi = { navController.popBackStack() },
                             )
                         }
                         composable(

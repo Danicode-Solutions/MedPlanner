@@ -186,6 +186,30 @@ class ModelFisaTest {
     }
 
     @Test
+    fun `data nasterii se salveaza si se citeste inapoi`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        val model = creeazaModel()
+
+        model.salveaza(
+            model.stare.value.persoana!!.copy(dataNasterii = LocalDate.of(1951, 3, 14))
+        )
+
+        assertThat(db.persoanaDao().dupaId("pers-1")?.dataNasterii)
+            .isEqualTo(LocalDate.of(1951, 3, 14))
+    }
+
+    @Test
+    fun `data nasterii poate fi stearsa inapoi la necompletat`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria").copy(dataNasterii = LocalDate.of(1951, 3, 14)))
+        val model = creeazaModel()
+
+        // Completata din greseala: dialogul are „Sterge data", iar campul e optional.
+        model.salveaza(model.stare.value.persoana!!.copy(dataNasterii = null))
+
+        assertThat(db.persoanaDao().dupaId("pers-1")?.dataNasterii).isNull()
+    }
+
+    @Test
     fun `salvarea fisei recalculeaza initiala din nume`() = runTest {
         persoane.salveaza(persoana(nume = "Maria"))
         val model = creeazaModel()

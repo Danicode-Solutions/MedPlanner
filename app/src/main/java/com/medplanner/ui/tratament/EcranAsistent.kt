@@ -39,12 +39,12 @@ import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.TiparZile
 import com.medplanner.domain.prezentare.descrie
+import com.medplanner.ui.comun.BaraCuInapoi
+import com.medplanner.ui.comun.DialogData
+import com.medplanner.ui.comun.dataInCuvinte
 import com.medplanner.ui.comun.oraScurta
 import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneOffset
 
 @Composable
 fun EcranAsistent(
@@ -58,14 +58,23 @@ fun EcranAsistent(
     laInainte: () -> Unit,
     laInapoi: () -> Unit,
     laSalvare: () -> Unit,
+    laInchidere: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        BaraCuInapoi(
+            titlu = if (stare.idExistent != null) "Modifică tratamentul" else "Tratament nou",
+            laInapoi = laInchidere,
+        )
+
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         LinearProgressIndicator(
             progress = { (stare.pasCurent.ordinal + 1) / PasAsistent.entries.size.toFloat() },
             modifier = Modifier.fillMaxWidth(),
@@ -112,6 +121,7 @@ fun EcranAsistent(
                     Text(if (stare.pasCurent == PasAsistent.STOC) "Sar peste" else "Continuă")
                 }
             }
+        }
         }
     }
 }
@@ -339,7 +349,7 @@ private fun PasPerioada(
     OutlinedButton(
         onClick = { alegeStart = true },
         modifier = Modifier.heightIn(min = 56.dp),
-    ) { Text("Începe pe ${stare.dataStart}") }
+    ) { Text("Începe pe ${dataInCuvinte(stare.dataStart)}") }
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AlegereTerminare.entries.forEach { alegere ->
@@ -357,7 +367,7 @@ private fun PasPerioada(
         AlegereTerminare.LA_DATA -> OutlinedButton(
             onClick = { alegeStop = true },
             modifier = Modifier.heightIn(min = 56.dp),
-        ) { Text(stare.dataStop?.let { "Până pe $it" } ?: "Alege data de sfârșit") }
+        ) { Text(stare.dataStop?.let { "Până pe ${dataInCuvinte(it)}" } ?: "Alege data de sfârșit") }
 
         AlegereTerminare.DUPA_N_ZILE -> CampNumeric(
             eticheta = "Câte zile",
@@ -524,26 +534,6 @@ private fun DialogOra(initiala: LocalTime, laRenuntare: () -> Unit, laAlegere: (
         },
         dismissButton = { TextButton(onClick = laRenuntare) { Text("Renunță") } },
         text = { TimePicker(state = stare) },
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DialogData(initiala: LocalDate, laRenuntare: () -> Unit, laAlegere: (LocalDate) -> Unit) {
-    val stare = rememberDatePickerState(
-        initialSelectedDateMillis = initiala.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    )
-    AlertDialog(
-        onDismissRequest = laRenuntare,
-        confirmButton = {
-            TextButton(onClick = {
-                stare.selectedDateMillis?.let {
-                    laAlegere(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                }
-            }) { Text("Alege") }
-        },
-        dismissButton = { TextButton(onClick = laRenuntare) { Text("Renunță") } },
-        text = { DatePicker(state = stare) },
     )
 }
 

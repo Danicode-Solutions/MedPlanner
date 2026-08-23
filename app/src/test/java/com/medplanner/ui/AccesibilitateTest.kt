@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import com.medplanner.alarm.ContinutAlarma
 import com.medplanner.data.db.entitate.DozaEntity
@@ -147,6 +148,21 @@ class AccesibilitateTest {
 
         // Regula din spec, sectiunea 8.7: nicio informatie doar prin culoare.
         compose.onNodeWithText("● În așteptare").assertIsDisplayed()
+    }
+
+    @Test
+    fun `bara de sus ofera un drum inapoi vizibil si descris`() {
+        var inapoi = false
+        laScalaDubla {
+            com.medplanner.ui.comun.BaraCuInapoi(titlu = "Fișa persoanei") { inapoi = true }
+        }
+
+        compose.onNodeWithText("Fișa persoanei").assertIsDisplayed()
+        // Sageata e text; cititorul de ecran are nevoie de descriere.
+        compose.onNodeWithContentDescription("Înapoi").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Înapoi").performClick()
+        org.junit.Assert.assertTrue(inapoi)
     }
 
     @Test

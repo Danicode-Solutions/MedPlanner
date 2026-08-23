@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
+import com.medplanner.ui.comun.BaraCuInapoi
 
 /**
  * Un pas de configurare.
@@ -43,15 +44,20 @@ fun EcranConfigurare(
     autoTestPornit: Boolean,
     laAutoTest: () -> Unit,
     laSanatate: () -> Unit,
+    laInapoi: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.configurare_titlu), style = MaterialTheme.typography.headlineMedium)
+        BaraCuInapoi(titlu = stringResource(R.string.configurare_titlu), laInapoi = laInapoi)
+
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         Text(stringResource(R.string.configurare_intro), style = MaterialTheme.typography.bodyLarge)
 
         pasi.forEach { pas ->
@@ -128,6 +134,7 @@ fun EcranConfigurare(
                 .heightIn(min = 48.dp),
         ) {
             Text(stringResource(R.string.sanatate_deschide))
+        }
         }
     }
 }

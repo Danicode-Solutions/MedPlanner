@@ -1,6 +1,7 @@
 package com.medplanner.ui
 
 import com.google.common.truth.Truth.assertThat
+import com.medplanner.ui.comun.dataInCuvinte
 import com.medplanner.ui.comun.durataPanaLa
 import com.medplanner.ui.comun.oraScurta
 import com.medplanner.ui.comun.ziRelativa
@@ -56,6 +57,13 @@ class FormatareTest {
     @Test
     fun `durata mixta are si ore si minute`() {
         assertThat(durataPanaLa(90)).isEqualTo("peste 1 h 30 min")
+    }
+
+    @Test
+    fun `data se scrie in cuvinte, nu ISO`() {
+        // „23 august 2026", nu „2026-08-23": data nasterii bunicii nu se citeste
+        // in format de baza de date.
+        assertThat(dataInCuvinte(LocalDate.of(2026, 8, 23))).isEqualTo("23 august 2026")
     }
 
     @Test
