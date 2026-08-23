@@ -1,5 +1,6 @@
 package com.medplanner.fixturi
 
+import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.Program
@@ -17,6 +18,19 @@ import java.time.ZoneId
 const val GOSPODARIE = "gosp-test"
 const val DISPOZITIV = "disp-test"
 val ZONA_RO: ZoneId = ZoneId.of("Europe/Bucharest")
+
+/** Ceas controlabil din teste. Faza 1B depinde de el ca sa nu astepte ore reale. */
+class CeasFix(
+    private var moment: Instant,
+    private val zona: ZoneId = ZONA_RO,
+) : Ceas {
+    override fun acum(): Instant = moment
+    override fun zona(): ZoneId = zona
+
+    fun avanseaza(secunde: Long) {
+        moment = moment.plusSeconds(secunde)
+    }
+}
 
 fun tratamentProgramat(
     id: String = "tr-1",

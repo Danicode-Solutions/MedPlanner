@@ -1,0 +1,59 @@
+package com.medplanner.data.repository
+
+import com.medplanner.data.db.dao.DozaDao
+import com.medplanner.data.mapper.spreDomeniu
+import com.medplanner.data.mapper.spreEntitate
+import com.medplanner.domain.Ceas
+import com.medplanner.domain.model.Doza
+import com.medplanner.domain.model.StareDoza
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.time.Instant
+import javax.inject.Inject
+
+class DozaRepository @Inject constructor(
+    private val dao: DozaDao,
+    private val ceas: Ceas,
+) {
+
+    suspend fun urmatoareaScadenta(): Doza? =
+        dao.urmatoareaScadenta(ceas.acum().toEpochMilli())?.spreDomeniu()
+
+    suspend fun ratateNedeclansate(): List<Doza> =
+        dao.ratateNedeclansate(ceas.acum().toEpochMilli()).map { it.spreDomeniu() }
+
+    fun restante(): Flow<List<Doza>> =
+        dao.restante(ceas.acum().toEpochMilli()).map { lista -> lista.map { it.spreDomeniu() } }
+
+    fun intreMomente(de: Instant, panaLa: Instant): Flow<List<Doza>> =
+        dao.intreMomente(de.toEpochMilli(), panaLa.toEpochMilli())
+            .map { lista -> lista.map { it.spreDomeniu() } }
+
+    /** Confirmarea accepta un moment explicit, pentru bifarea retroactiva onesta. */
+    suspend fun confirma(dozaId: String, laMomentul: Instant = ceas.acum()) {
+        actualizeaza(dozaId) {
+            it.copy(stare = StareDoza.LUATA, confirmatLa = laMomentul, amanatPanaLa = null)
+        }
+    }
+
+    suspend fun sari(dozaId: String) {
+        actualizeaza(dozaId) { it.copy(stare = StareDoza.SARITA, amanatPanaLa = null) }
+    }
+
+    suspend fun amana(dozaId: String, panaLa: Instant) {
+        actualizeaza(dozaId) { it.copy(amanatPanaLa = panaLa, numarAmanari = it.numarAmanari + 1) }
+    }
+
+    suspend fun marcheazaDeclansata(dozaId: String, laMomentul: Instant = ceas.acum()) {
+        actualizeaza(dozaId) { it.copy(declansatLa = laMomentul) }
+    }
+
+    private suspend fun actualizeaza(dozaId: String, transformare: (Doza) -> Doza) {
+        val curenta = dao.dupaId(dozaId)?.spreDomeniu() ?: return
+        val noua = transformare(curenta).copy(
+            modificatLa = ceas.acum().toEpochMilli(),
+            sincronizatLa = null,
+        )
+        dao.actualizeaza(noua.spreEntitate())
+    }
+}
