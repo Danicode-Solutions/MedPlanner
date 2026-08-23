@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.medplanner.data.db.entitate.DozaEntity
+import com.medplanner.data.db.proiectie.DozaCuContext
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -78,6 +79,41 @@ interface DozaDao {
         """
     )
     fun restante(acum: Long): Flow<List<DozaEntity>>
+
+    /**
+     * Cronologia unei zile, cu numele persoanei si al medicamentului.
+     *
+     * JOIN-urile poarta `sters = 0` pe ambele tabele: fara asta, stergerea unei
+     * persoane ar lasa dozele ei orfane vizibile pe ecran.
+     */
+    @Query(
+        """
+        SELECT d.*, t.denumire AS denumire, t.doza AS dozaText, t.relatieMasa AS relatieMasa,
+               p.nume AS numePersoana, p.initiala AS initiala, p.culoare AS culoare
+        FROM doze d
+        JOIN tratamente t ON t.id = d.tratamentId AND t.sters = 0
+        JOIN persoane p ON p.id = d.persoanaId AND p.sters = 0
+        WHERE d.sters = 0
+          AND COALESCE(d.amanatPanaLa, d.programatLa) BETWEEN :de AND :panaLa
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa)
+        """
+    )
+    fun cuContextIntre(de: Long, panaLa: Long): Flow<List<DozaCuContext>>
+
+    @Query(
+        """
+        SELECT d.*, t.denumire AS denumire, t.doza AS dozaText, t.relatieMasa AS relatieMasa,
+               p.nume AS numePersoana, p.initiala AS initiala, p.culoare AS culoare
+        FROM doze d
+        JOIN tratamente t ON t.id = d.tratamentId AND t.sters = 0
+        JOIN persoane p ON p.id = d.persoanaId AND p.sters = 0
+        WHERE d.sters = 0
+          AND d.stare = 'IN_ASTEPTARE'
+          AND COALESCE(d.amanatPanaLa, d.programatLa) <= :acum
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa) DESC
+        """
+    )
+    fun restanteCuContext(acum: Long): Flow<List<DozaCuContext>>
 
     @Query("UPDATE doze SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id IN (:ids)")
     suspend fun stergeLogic(ids: List<String>, acum: Long)

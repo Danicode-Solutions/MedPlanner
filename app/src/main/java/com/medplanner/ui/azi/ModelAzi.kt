@@ -1,0 +1,92 @@
+package com.medplanner.ui.azi
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.medplanner.alarm.SetariAlarme
+import com.medplanner.aplicatie.ServiciiDoze
+import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.data.repository.DozaRepository
+import com.medplanner.data.repository.PersoanaRepository
+import com.medplanner.data.repository.TratamentRepository
+import com.medplanner.domain.Ceas
+import com.medplanner.domain.model.Persoana
+import com.medplanner.domain.model.Program
+import com.medplanner.domain.model.Tratament
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+import javax.inject.Inject
+
+data class StareAzi(
+    val restante: List<DozaCuContext> = emptyList(),
+    val aziDupaOra: List<Pair<LocalTime, List<DozaCuContext>>> = emptyList(),
+    val laNevoie: List<Tratament> = emptyList(),
+    val persoane: List<Persoana> = emptyList(),
+    val persoanaFiltrata: String? = null,
+)
+
+/**
+ * Toate scrierile deleaga lui [ServiciiDoze]. Un apel direct la repository
+ * pentru scriere ar sari peste regenerare si peste re-armarea alarmei.
+ */
+@HiltViewModel
+class ModelAzi @Inject constructor(
+    doze: DozaRepository,
+    tratamente: TratamentRepository,
+    persoane: PersoanaRepository,
+    private val servicii: ServiciiDoze,
+    private val ceas: Ceas,
+    val setari: SetariAlarme,
+) : ViewModel() {
+
+    private val filtru = MutableStateFlow<String?>(null)
+
+    private val azi: LocalDate = ceas.acum().atZone(ceas.zona()).toLocalDate()
+    private val inceputulZilei = azi.atStartOfDay(ceas.zona()).toInstant()
+    private val sfarsitulZilei = azi.plusDays(1).atStartOfDay(ceas.zona()).toInstant().minusMillis(1)
+
+    val stare: StateFlow<StareAzi> = combine(
+        doze.restanteCuContext(ceas.acum()),
+        doze.cuContextIntre(inceputulZilei, sfarsitulZilei),
+        tratamente.activeFlow(),
+        persoane.active(),
+        filtru,
+    ) { restante, aleZilei, toateTratamentele, toatePersoanele, persoanaFiltrata ->
+        val potrivite: (String) -> Boolean = { persoanaFiltrata == null || it == persoanaFiltrata }
+
+        StareAzi(
+            restante = restante.filter { potrivite(it.doza.persoanaId) },
+            aziDupaOra = aleZilei
+                .filter { potrivite(it.doza.persoanaId) }
+                .groupBy { it.doza.programatLocal.toLocalTime() }
+                .toList()
+                .sortedBy { it.first },
+            laNevoie = toateTratamentele
+                .filter { it.program is Program.LaNevoie && potrivite(it.persoanaId) },
+            persoane = toatePersoanele,
+            persoanaFiltrata = persoanaFiltrata,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, StareAzi())
+
+    fun filtreazaPersoana(id: String?) {
+        filtru.value = id
+    }
+
+    fun confirma(dozaId: String) = viewModelScope.launch {
+        servicii.confirma(dozaId)
+    }
+
+    fun sari(dozaId: String) = viewModelScope.launch {
+        servicii.sari(dozaId)
+    }
+
+    fun amana(dozaId: String, minute: Long) = viewModelScope.launch {
+        servicii.amana(dozaId, minute)
+    }
+}

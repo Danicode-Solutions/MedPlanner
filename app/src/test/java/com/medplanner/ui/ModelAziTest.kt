@@ -1,0 +1,208 @@
+package com.medplanner.ui
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.medplanner.alarm.JurnalAlarme
+import com.medplanner.alarm.MotorAlarme
+import com.medplanner.alarm.ProgramatorFals
+import com.medplanner.alarm.SetariAlarme
+import com.medplanner.aplicatie.ServiciiDoze
+import com.medplanner.data.IdentitateDispozitiv
+import com.medplanner.data.RegeneratorDoze
+import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.repository.DozaRepository
+import com.medplanner.data.repository.PersoanaRepository
+import com.medplanner.data.repository.TratamentRepository
+import com.medplanner.domain.model.Program
+import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.ReguliDispatcherPrincipal
+import com.medplanner.fixturi.ZONA_RO
+import com.medplanner.fixturi.persoana
+import com.medplanner.fixturi.tratamentProgramat
+import com.medplanner.ui.azi.ModelAzi
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.util.concurrent.Executor
+
+@RunWith(RobolectricTestRunner::class)
+class ModelAziTest {
+
+    @get:Rule val dispatcherPrincipal = ReguliDispatcherPrincipal()
+
+    private lateinit var db: MedPlannerDatabase
+    private lateinit var servicii: ServiciiDoze
+    private lateinit var doze: DozaRepository
+    private lateinit var tratamente: TratamentRepository
+    private lateinit var persoane: PersoanaRepository
+    private lateinit var programator: ProgramatorFals
+    private lateinit var context: Context
+
+    /** Marti, 1 septembrie 2026, ora 06:00 — inainte de prima doza. */
+    private val start: Instant = LocalDateTime.of(2026, 9, 1, 6, 0).atZone(ZONA_RO).toInstant()
+    private val ceas = CeasFix(start)
+
+    private val identitate = object : IdentitateDispozitiv {
+        override val dispozitivId = "disp"
+        override val gospodarieId = "gosp"
+    }
+
+    private val tratament = tratamentProgramat(
+        ore = listOf(LocalTime.of(8, 0), LocalTime.of(14, 0), LocalTime.of(20, 0)),
+        dataStart = LocalDate.of(2026, 9, 1),
+    )
+
+    @Before
+    fun pregateste() {
+        context = ApplicationProvider.getApplicationContext()
+        // Executori sincroni: altfel invalidarea Room ajunge dupa aserttiune si
+        // Flow-urile par ca nu reactioneaza la scrieri.
+        val direct = Executor { it.run() }
+        db = Room.inMemoryDatabaseBuilder(context, MedPlannerDatabase::class.java)
+            .allowMainThreadQueries()
+            .setQueryExecutor(direct)
+            .setTransactionExecutor(direct)
+            .build()
+
+        programator = ProgramatorFals()
+        doze = DozaRepository(db.dozaDao(), ceas)
+        tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate)
+        persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate)
+        servicii = ServiciiDoze(
+            doze = doze,
+            tratamente = tratamente,
+            regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
+            motor = MotorAlarme(doze, programator, JurnalAlarme(db.evenimentAlarmaDao(), ceas), ceas),
+            ceas = ceas,
+        )
+    }
+
+    @After
+    fun inchide() = db.close()
+
+    /**
+     * Modelul citeste ceasul la construire, deci se creeaza DUPA ce datele exista
+     * si dupa ce timpul a avansat.
+     */
+    private fun creeazaModel() =
+        ModelAzi(doze, tratamente, persoane, servicii, ceas, SetariAlarme(context))
+
+    /** Tratamentul se creeaza la 06:00, apoi timpul trece la 12:00. */
+    private suspend fun pregatesteDate() {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(tratament)
+        ceas.avanseaza(6 * 3600)
+    }
+
+    @Test
+    fun `fara date starea e goala, nu nula`() = runTest {
+        val stare = creeazaModel().stare.value
+        assertThat(stare.restante).isEmpty()
+        assertThat(stare.aziDupaOra).isEmpty()
+    }
+
+    @Test
+    fun `cronologia zilei grupeaza dozele pe ora`() = runTest {
+        pregatesteDate()
+
+        val stare = creeazaModel().stare.value
+        assertThat(stare.aziDupaOra.map { it.first })
+            .containsExactly(LocalTime.of(8, 0), LocalTime.of(14, 0), LocalTime.of(20, 0))
+            .inOrder()
+    }
+
+    @Test
+    fun `randurile poarta numele persoanei si al medicamentului`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(tratament.copy(denumire = "Nolpaza", doza = "1 pastila"))
+
+        val rand = creeazaModel().stare.value.aziDupaOra.first().second.first()
+        assertThat(rand.numePersoana).isEqualTo("Maria")
+        assertThat(rand.denumire).isEqualTo("Nolpaza")
+        assertThat(rand.dozaText).isEqualTo("1 pastila")
+    }
+
+    @Test
+    fun `doza de la 08 apare ca restanta la ora 12`() = runTest {
+        pregatesteDate()
+
+        val restante = creeazaModel().stare.value.restante
+        assertThat(restante).hasSize(1)
+        assertThat(restante.single().doza.programatLocal.toLocalTime()).isEqualTo(LocalTime.of(8, 0))
+    }
+
+    @Test
+    fun `o doza confirmata dispare din restante fara reincarcare manuala`() = runTest {
+        pregatesteDate()
+        val model = creeazaModel()
+        val restanta = model.stare.value.restante.single().doza.id
+
+        servicii.confirma(restanta)
+
+        assertThat(model.stare.value.restante).isEmpty()
+    }
+
+    @Test
+    fun `dozele unei persoane sterse nu apar pe ecran`() = runTest {
+        pregatesteDate()
+        val model = creeazaModel()
+        assertThat(model.stare.value.aziDupaOra).isNotEmpty()
+
+        persoane.sterge("pers-1")
+
+        assertThat(model.stare.value.aziDupaOra).isEmpty()
+        assertThat(model.stare.value.restante).isEmpty()
+    }
+
+    @Test
+    fun `filtrul pe persoana restrange si cronologia si restantele`() = runTest {
+        pregatesteDate()
+        persoane.salveaza(persoana(id = "pers-2", nume = "Ion"))
+        val model = creeazaModel()
+
+        model.filtreazaPersoana("pers-2")
+        assertThat(model.stare.value.aziDupaOra).isEmpty()
+        assertThat(model.stare.value.restante).isEmpty()
+
+        model.filtreazaPersoana(null)
+        assertThat(model.stare.value.aziDupaOra).isNotEmpty()
+    }
+
+    @Test
+    fun `tratamentele la nevoie apar separat, nu in cronologie`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(
+            tratament.copy(
+                id = "tr-nevoie",
+                denumire = "Antialgic",
+                program = Program.LaNevoie(intervalMinimMinute = 240, maximZilnic = 4),
+            )
+        )
+
+        val stare = creeazaModel().stare.value
+        assertThat(stare.laNevoie.map { it.denumire }).containsExactly("Antialgic")
+        assertThat(stare.aziDupaOra).isEmpty()
+    }
+
+    @Test
+    fun `confirmarea prin ViewModel re-armeaza alarma`() = runTest {
+        pregatesteDate()
+        val model = creeazaModel()
+        val armariInainte = programator.armari.size
+
+        model.confirma(model.stare.value.restante.single().doza.id)
+
+        // Interfata nu are voie sa ocoleasca motorul: orice scriere re-armeaza.
+        assertThat(programator.armari.size).isGreaterThan(armariInainte)
+    }
+}

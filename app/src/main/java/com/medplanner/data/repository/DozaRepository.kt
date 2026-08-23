@@ -1,6 +1,7 @@
 package com.medplanner.data.repository
 
 import com.medplanner.data.db.dao.DozaDao
+import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.data.mapper.spreDomeniu
 import com.medplanner.data.mapper.spreEntitate
 import com.medplanner.domain.Ceas
@@ -22,6 +23,17 @@ class DozaRepository @Inject constructor(
 
     suspend fun ratateNedeclansate(): List<Doza> =
         dao.ratateNedeclansate(ceas.acum().toEpochMilli()).map { it.spreDomeniu() }
+
+    /**
+     * Proiectiile pentru ecranul Azi se expun ca atare, fara mapare spre domeniu:
+     * sunt forme de afisare, nu concepte de domeniu, iar un al doilea tip
+     * identic ar fi duplicare fara castig.
+     */
+    fun cuContextIntre(de: Instant, panaLa: Instant): Flow<List<DozaCuContext>> =
+        dao.cuContextIntre(de.toEpochMilli(), panaLa.toEpochMilli())
+
+    fun restanteCuContext(acum: Instant): Flow<List<DozaCuContext>> =
+        dao.restanteCuContext(acum.toEpochMilli())
 
     fun restante(): Flow<List<Doza>> =
         dao.restante(ceas.acum().toEpochMilli()).map { lista -> lista.map { it.spreDomeniu() } }

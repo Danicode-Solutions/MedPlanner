@@ -31,6 +31,9 @@ interface TratamentDao {
     @Query("SELECT * FROM tratamente WHERE sters = 0 AND activ = 1")
     suspend fun toateActive(): List<TratamentEntity>
 
+    @Query("SELECT * FROM tratamente WHERE sters = 0 AND activ = 1 ORDER BY denumire")
+    fun activeFlow(): Flow<List<TratamentEntity>>
+
     @Query("SELECT * FROM tratamente WHERE sters = 0 AND persoanaId = :persoanaId ORDER BY activ DESC, denumire")
     fun alePersoanei(persoanaId: String): Flow<List<TratamentEntity>>
 
