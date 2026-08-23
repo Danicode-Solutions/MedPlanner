@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.medplanner.data.backup.SerializatorLocalDateTime
 import com.medplanner.domain.model.StareDoza
+import com.medplanner.domain.sincronizare.DozaSincronizabila
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.time.LocalDateTime
@@ -21,22 +22,22 @@ import java.time.LocalDateTime
     ],
 )
 data class DozaEntity(
-    @PrimaryKey val id: String,
+    @PrimaryKey override val id: String,
     val gospodarieId: String,
     val tratamentId: String,
     val persoanaId: String,
     /** Milisecunde epocale. Coloana e Long direct, nu Instant, ca sa poata fi comparata in SQL. */
     val programatLa: Long,
     val programatLocal: LocalDateTime,
-    val stare: StareDoza,
+    override val stare: StareDoza,
     val amanatPanaLa: Long?,
     val numarAmanari: Int,
     val declansatLa: Long?,
-    val confirmatLa: Long?,
+    override val confirmatLa: Long?,
     val nota: String?,
     val creatLa: Long,
-    val modificatLa: Long,
-    val dispozitivOrigine: String,
+    override val modificatLa: Long,
+    override val dispozitivOrigine: String,
     val sters: Boolean,
     val sincronizatLa: Long?,
-)
+) : DozaSincronizabila
