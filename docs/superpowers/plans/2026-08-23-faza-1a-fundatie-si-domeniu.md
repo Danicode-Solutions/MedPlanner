@@ -2275,7 +2275,10 @@ class Convertoare {
     @TypeConverter fun spreLocalDate(valoare: Long?): LocalDate? = valoare?.let(LocalDate::ofEpochDay)
 
     @TypeConverter fun dinLocalTime(valoare: LocalTime?): Int? = valoare?.toSecondOfDay()
-    @TypeConverter fun spreLocalTime(valoare: Int?): LocalTime? = valoare?.let(LocalTime::ofSecondOfDay)
+
+    // `ofSecondOfDay` primeste Long, nu Int — referinta de metoda nu se potriveste aici.
+    @TypeConverter fun spreLocalTime(valoare: Int?): LocalTime? =
+        valoare?.let { LocalTime.ofSecondOfDay(it.toLong()) }
 
     @TypeConverter fun dinLocalDateTime(valoare: LocalDateTime?): String? = valoare?.toString()
     @TypeConverter fun spreLocalDateTime(valoare: String?): LocalDateTime? = valoare?.let(LocalDateTime::parse)
