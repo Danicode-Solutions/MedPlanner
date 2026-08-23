@@ -9,6 +9,7 @@ import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.Ceas
+import com.medplanner.domain.dozare.RezultatGarda
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Program
 import com.medplanner.domain.model.Tratament
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
@@ -28,10 +30,15 @@ sealed interface RezultatConfirmare {
     data object OraInViitor : RezultatConfirmare
 }
 
+data class TratamentLaNevoie(
+    val tratament: Tratament,
+    val ultimaLuare: Instant?,
+)
+
 data class StareAzi(
     val restante: List<DozaCuContext> = emptyList(),
     val aziDupaOra: List<Pair<LocalTime, List<DozaCuContext>>> = emptyList(),
-    val laNevoie: List<Tratament> = emptyList(),
+    val laNevoie: List<TratamentLaNevoie> = emptyList(),
     val persoane: List<Persoana> = emptyList(),
     val persoanaFiltrata: String? = null,
 )
@@ -56,13 +63,25 @@ class ModelAzi @Inject constructor(
     private val inceputulZilei = azi.atStartOfDay(ceas.zona()).toInstant()
     private val sfarsitulZilei = azi.plusDays(1).atStartOfDay(ceas.zona()).toInstant().minusMillis(1)
 
+    /**
+     * Pre-combinat, ca interogarea principala sa ramana la cinci fluxuri —
+     * `combine` tipizat nu accepta mai multe.
+     */
+    private val tratamenteLaNevoie = combine(
+        tratamente.activeFlow(),
+        doze.ultimeleLuari(),
+    ) { toate, ultime ->
+        toate.filter { it.program is Program.LaNevoie }
+            .map { TratamentLaNevoie(it, ultime[it.id]) }
+    }
+
     val stare: StateFlow<StareAzi> = combine(
         doze.restanteCuContext(ceas.acum()),
         doze.cuContextIntre(inceputulZilei, sfarsitulZilei),
-        tratamente.activeFlow(),
+        tratamenteLaNevoie,
         persoane.active(),
         filtru,
-    ) { restante, aleZilei, toateTratamentele, toatePersoanele, persoanaFiltrata ->
+    ) { restante, aleZilei, laNevoie, toatePersoanele, persoanaFiltrata ->
         val potrivite: (String) -> Boolean = { persoanaFiltrata == null || it == persoanaFiltrata }
 
         StareAzi(
@@ -72,8 +91,7 @@ class ModelAzi @Inject constructor(
                 .groupBy { it.doza.programatLocal.toLocalTime() }
                 .toList()
                 .sortedBy { it.first },
-            laNevoie = toateTratamentele
-                .filter { it.program is Program.LaNevoie && potrivite(it.persoanaId) },
+            laNevoie = laNevoie.filter { potrivite(it.tratament.persoanaId) },
             persoane = toatePersoanele,
             persoanaFiltrata = persoanaFiltrata,
         )
@@ -104,6 +122,22 @@ class ModelAzi @Inject constructor(
 
     fun sari(dozaId: String) = viewModelScope.launch {
         servicii.sari(dozaId)
+    }
+
+    /**
+     * Rezultatul gardii se publica pentru afisare. Doza s-a scris oricum —
+     * garda avertizeaza, nu blocheaza.
+     */
+    private val _avertismentLaNevoie = MutableStateFlow<RezultatGarda?>(null)
+    val avertismentLaNevoie: StateFlow<RezultatGarda?> = _avertismentLaNevoie
+
+    fun amLuatAcum(tratamentId: String) = viewModelScope.launch {
+        val rezultat = servicii.inregistreazaLaNevoie(tratamentId)
+        _avertismentLaNevoie.value = rezultat.takeIf { it != RezultatGarda.Permis }
+    }
+
+    fun inchideAvertismentul() {
+        _avertismentLaNevoie.value = null
     }
 
     /** Paleativul pentru restantele care se aduna: dozele nu expira automat. */

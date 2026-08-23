@@ -15,7 +15,9 @@ import com.medplanner.data.db.MedPlannerDatabase
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
+import com.medplanner.domain.dozare.RezultatGarda
 import com.medplanner.domain.model.Program
+import com.medplanner.domain.model.StareDoza
 import com.medplanner.fixturi.CeasFix
 import com.medplanner.fixturi.ReguliDispatcherPrincipal
 import com.medplanner.fixturi.ZONA_RO
@@ -192,7 +194,7 @@ class ModelAziTest {
         )
 
         val stare = creeazaModel().stare.value
-        assertThat(stare.laNevoie.map { it.denumire }).containsExactly("Antialgic")
+        assertThat(stare.laNevoie.map { it.tratament.denumire }).containsExactly("Antialgic")
         assertThat(stare.aziDupaOra).isEmpty()
     }
 
@@ -256,6 +258,93 @@ class ModelAziTest {
         model.confirma(model.stare.value.restante.single().doza.id)
 
         assertThat(db.miscareStocDao().soldul(tratament.id)).isEqualTo(0.0)
+    }
+
+    private val laNevoie = tratament.copy(
+        id = "tr-nevoie",
+        denumire = "Antialgic",
+        program = Program.LaNevoie(intervalMinimMinute = 240, maximZilnic = 2),
+    )
+
+    @Test
+    fun `am luat acum creeaza o doza deja confirmata`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(laNevoie)
+
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+
+        val doze = db.dozaDao().aleTratamentului(laNevoie.id)
+        assertThat(doze).hasSize(1)
+        assertThat(doze.single().stare).isEqualTo(StareDoza.LUATA)
+        assertThat(doze.single().confirmatLa).isEqualTo(ceas.acum().toEpochMilli())
+    }
+
+    @Test
+    fun `garda avertizeaza dar nu blocheaza`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(laNevoie)
+
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+        // Un minut mai tarziu — cu mult sub intervalul minim de patru ore.
+        // Ceasul avanseaza pentru ca indexul unic (tratamentId, programatLa) nu
+        // accepta doua doze in aceeasi milisecunda; pe un ecran real, doua
+        // atingeri nu cad niciodata la aceeasi milisecunda.
+        ceas.avanseaza(60)
+        val rezultat = servicii.inregistreazaLaNevoie(laNevoie.id)
+
+        assertThat(rezultat).isInstanceOf(RezultatGarda.PreaDevreme::class.java)
+        // Doza EXISTA: aplicatia nu stie mai bine decat omul care are durere.
+        assertThat(db.dozaDao().aleTratamentului(laNevoie.id)).hasSize(2)
+    }
+
+    @Test
+    fun `nici maximul zilnic atins nu blocheaza`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(laNevoie) // maximZilnic = 2
+
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+        ceas.avanseaza(60)
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+        ceas.avanseaza(60)
+        val rezultat = servicii.inregistreazaLaNevoie(laNevoie.id)
+
+        assertThat(rezultat).isInstanceOf(RezultatGarda.MaximAtins::class.java)
+        assertThat(db.dozaDao().aleTratamentului(laNevoie.id)).hasSize(3)
+    }
+
+    @Test
+    fun `dozele la nevoie nu produc alarme`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(laNevoie)
+
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+
+        assertThat(programator.armata()).isNull()
+    }
+
+    @Test
+    fun `o doza la nevoie scade stocul ca oricare alta`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(laNevoie.copy(stocCurent = 20.0, unitatePeDoza = 2.0))
+
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+
+        assertThat(db.miscareStocDao().soldul(laNevoie.id)).isEqualTo(-2.0)
+        assertThat(db.tratamentDao().dupaId(laNevoie.id)?.stocCurent).isEqualTo(18.0)
+    }
+
+    @Test
+    fun `ViewModel-ul publica avertismentul doar cand exista`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(laNevoie)
+        val model = creeazaModel()
+
+        model.amLuatAcum(laNevoie.id)
+        assertThat(model.avertismentLaNevoie.value).isNull()
+
+        ceas.avanseaza(60)
+        model.amLuatAcum(laNevoie.id)
+        assertThat(model.avertismentLaNevoie.value).isInstanceOf(RezultatGarda.PreaDevreme::class.java)
     }
 
     @Test

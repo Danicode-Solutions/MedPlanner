@@ -7,11 +7,15 @@ import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.Ceas
+import com.medplanner.domain.dozare.GardaLaNevoie
+import com.medplanner.domain.dozare.RezultatGarda
 import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.MotivStoc
+import com.medplanner.domain.model.Program
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Tratament
 import java.time.Instant
+import java.time.LocalDateTime
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -74,6 +78,46 @@ class ServiciiDoze @Inject constructor(
             )
         )
         tratamente.salveaza(tratament.copy(stocCurent = stoc - tratament.unitatePeDoza))
+    }
+
+    /**
+     * „Am luat acum", pentru tratamentele la nevoie.
+     *
+     * Doza se creeaza INDIFERENT de ce spune garda. Aplicatia avertizeaza, nu
+     * blocheaza: nu stie mai bine decat omul care are durere. Rezultatul gardii
+     * se intoarce pentru afisare, nu ca sa decida daca scrie sau nu.
+     */
+    suspend fun inregistreazaLaNevoie(tratamentId: String): RezultatGarda {
+        val tratament = tratamente.dupaId(tratamentId) ?: return RezultatGarda.Permis
+        val program = tratament.program as? Program.LaNevoie ?: return RezultatGarda.Permis
+
+        val acum = ceas.acum()
+        val azi = acum.atZone(ceas.zona()).toLocalDate()
+        val dozeAzi = doze.aleTratamentului(tratamentId)
+            .filter { it.programatLa.atZone(ceas.zona()).toLocalDate() == azi }
+
+        val rezultat = GardaLaNevoie.verifica(program, dozeAzi, acum)
+
+        val noua = Doza(
+            id = UUID.randomUUID().toString(),
+            gospodarieId = tratament.gospodarieId,
+            tratamentId = tratament.id,
+            persoanaId = tratament.persoanaId,
+            programatLa = acum,
+            programatLocal = LocalDateTime.ofInstant(acum, ceas.zona()),
+            stare = StareDoza.LUATA,
+            confirmatLa = acum,
+            creatLa = acum.toEpochMilli(),
+            modificatLa = acum.toEpochMilli(),
+            dispozitivOrigine = tratament.dispozitivOrigine,
+        )
+        doze.creeaza(noua)
+        scadeStoc(noua)
+
+        // Dozele la nevoie nu produc alarme, dar re-armarea ramane neconditionata:
+        // nicio mutatie nu iese din acest strat fara sa reevalueze alarma.
+        motor.rearmeaza("la nevoie")
+        return rezultat
     }
 
     suspend fun sari(dozaId: String) {

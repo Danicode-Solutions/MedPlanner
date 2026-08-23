@@ -1,5 +1,8 @@
 package com.medplanner.ui.azi
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,6 +20,7 @@ import java.time.LocalTime
 @Composable
 fun RutaAzi(model: ModelAzi = hiltViewModel()) {
     val stare by model.stare.collectAsState()
+    val avertisment by model.avertismentLaNevoie.collectAsState()
     var dozaDeschisa by remember { mutableStateOf<DozaCuContext?>(null) }
 
     EcranAzi(
@@ -25,7 +29,19 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
         laApasareDoza = { dozaDeschisa = it },
         laFiltrare = model::filtreazaPersoana,
         laMarcheazaToate = { model.marcheazaToateSarite() },
+        laAmLuatAcum = { model.amLuatAcum(it) },
     )
+
+    // Avertismentul gardii: doza s-a inregistrat deja, textul doar informeaza.
+    avertisment?.let { rezultat ->
+        AlertDialog(
+            onDismissRequest = model::inchideAvertismentul,
+            text = { Text(textAvertisment(rezultat)) },
+            confirmButton = {
+                TextButton(onClick = model::inchideAvertismentul) { Text("Am înțeles") }
+            },
+        )
+    }
 
     dozaDeschisa?.let { doza ->
         PanouConfirmare(

@@ -39,6 +39,7 @@ fun EcranAzi(
     laApasareDoza: (DozaCuContext) -> Unit,
     laFiltrare: (String?) -> Unit,
     laMarcheazaToate: () -> Unit,
+    laAmLuatAcum: (String) -> Unit = {},
 ) {
     var ceremonieMarcare by remember { mutableStateOf(false) }
 
@@ -113,7 +114,20 @@ fun EcranAzi(
             }
         }
 
-        if (stare.aziDupaOra.isEmpty() && stare.restante.isEmpty()) {
+        if (stare.laNevoie.isNotEmpty()) {
+            item {
+                Text(
+                    text = "La nevoie",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 20.dp),
+                )
+            }
+            items(stare.laNevoie, key = { it.tratament.id }) { intrare ->
+                CardLaNevoie(intrare) { laAmLuatAcum(intrare.tratament.id) }
+            }
+        }
+
+        if (stare.aziDupaOra.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty()) {
             item {
                 Text(
                     text = "Nimic de luat azi.",

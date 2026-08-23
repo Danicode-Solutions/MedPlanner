@@ -20,6 +20,11 @@ class DozaRepository @Inject constructor(
 
     suspend fun dupaId(id: String): Doza? = dao.dupaId(id)?.spreDomeniu()
 
+    suspend fun aleTratamentului(tratamentId: String): List<Doza> =
+        dao.aleTratamentului(tratamentId).map { it.spreDomeniu() }
+
+    suspend fun creeaza(doza: Doza) = dao.insereaza(listOf(doza.spreEntitate()))
+
     suspend fun urmatoareaScadenta(): Doza? =
         dao.urmatoareaScadenta(ceas.acum().toEpochMilli())?.spreDomeniu()
 
@@ -36,6 +41,11 @@ class DozaRepository @Inject constructor(
 
     fun restanteCuContext(acum: Instant): Flow<List<DozaCuContext>> =
         dao.restanteCuContext(acum.toEpochMilli())
+
+    fun ultimeleLuari(): Flow<Map<String, Instant>> =
+        dao.ultimeleLuari().map { lista ->
+            lista.associate { it.tratamentId to Instant.ofEpochMilli(it.ultima) }
+        }
 
     fun restante(): Flow<List<Doza>> =
         dao.restante(ceas.acum().toEpochMilli()).map { lista -> lista.map { it.spreDomeniu() } }

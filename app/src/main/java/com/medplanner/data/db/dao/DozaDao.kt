@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.data.db.proiectie.UltimaLuare
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -114,6 +115,16 @@ interface DozaDao {
         """
     )
     fun restanteCuContext(acum: Long): Flow<List<DozaCuContext>>
+
+    @Query(
+        """
+        SELECT tratamentId AS tratamentId, MAX(confirmatLa) AS ultima
+        FROM doze
+        WHERE sters = 0 AND stare = 'LUATA' AND confirmatLa IS NOT NULL
+        GROUP BY tratamentId
+        """
+    )
+    fun ultimeleLuari(): Flow<List<UltimaLuare>>
 
     @Query("UPDATE doze SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id IN (:ids)")
     suspend fun stergeLogic(ids: List<String>, acum: Long)
