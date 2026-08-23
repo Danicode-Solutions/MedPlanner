@@ -1,9 +1,11 @@
 package com.medplanner.fixturi
 
 import com.medplanner.data.db.entitate.DozaEntity
+import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.db.entitate.PersoanaEntity
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Doza
+import com.medplanner.domain.model.MotivStoc
 import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Program
@@ -171,6 +173,27 @@ fun dozaEntity(
     creatLa = 1L,
     modificatLa = modificatLa,
     dispozitivOrigine = dispozitivOrigine,
+    sters = false,
+    sincronizatLa = sincronizatLa,
+)
+
+fun miscareEntity(
+    id: String,
+    modificatLa: Long,
+    sincronizatLa: Long? = null,
+    tratamentId: String = "tr-1",
+    delta: Double = -1.0,
+): MiscareStocEntity = MiscareStocEntity(
+    id = id,
+    gospodarieId = GOSPODARIE,
+    tratamentId = tratamentId,
+    delta = delta,
+    motiv = MotivStoc.DOZA,
+    dozaId = null,
+    laData = modificatLa,
+    creatLa = 1L,
+    modificatLa = modificatLa,
+    dispozitivOrigine = DISPOZITIV,
     sters = false,
     sincronizatLa = sincronizatLa,
 )

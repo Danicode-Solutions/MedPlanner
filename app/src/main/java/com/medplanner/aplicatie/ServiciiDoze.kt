@@ -199,4 +199,16 @@ class ServiciiDoze @Inject constructor(
         regenerator.regenereazaTot()
         motor.rearmeaza(sursa)
     }
+
+    /**
+     * Dupa aplicarea unor modificari remote care ating dozele.
+     *
+     * Nu regenereaza: dozele se replica ele insele, nu se recalculeaza local din
+     * tratamentul venit din afara. Doar alarma trebuie reevaluata.
+     *
+     * Aceasta e intrarea in plus din spec 15.5 la lista de re-armare din 7.
+     */
+    suspend fun dupaSincronizare() {
+        motor.rearmeaza("sincronizare")
+    }
 }
