@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nume_aplicatie">MedPlanner</string>
+
+    <string name="canal_alarme">Alarme pentru doze</string>
+    <string name="canal_alarme_descriere">Sună când vine ora unui medicament. Nu dezactiva acest canal.</string>
+    <string name="canal_restante">Doze restante</string>
+    <string name="canal_restante_descriere">Rezumatul dozelor neconfirmate.</string>
+    <string name="canal_stoc">Stoc pe terminate</string>
+    <string name="canal_stoc_descriere">Avertizare când un medicament e pe terminate.</string>
 </resources>

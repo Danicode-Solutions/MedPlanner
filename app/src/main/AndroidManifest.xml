@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Alarme exacte. USE_EXACT_ALARM se acorda automat la instalare pe API 33+.
+         SCHEDULE_EXACT_ALARM ramane declarata pentru API 31-32 si ca traseu
+         de rezerva daca aplicatia ajunge vreodata pe Google Play. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Re-armarea alarmelor dupa repornire. Fara asta, o repornire noaptea
+         inseamna nicio alarma dimineata. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Sunarea: serviciu in prim-plan, ecran plin, notificari, vibratie, trezirea ecranului. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Trecerea peste „Nu deranjati" si scutirea de optimizarea bateriei.
+         Ambele se acorda de utilizator, ghidat din ecranul de configurare. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <application
         android:name=".MedPlannerApp"
         android:allowBackup="false"
