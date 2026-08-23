@@ -51,6 +51,40 @@
             </intent-filter>
         </receiver>
 
+        <!-- Actiunile de amanare poarta sufixul cu minutele, deci nu se pot
+             enumera in filtru; ele ajung la receptor pentru ca PendingIntent-ul
+             indica explicit componenta. -->
+        <receiver
+            android:name=".alarm.ReceptorActiuniAlarma"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.medplanner.AM_LUAT" />
+                <action android:name="com.medplanner.SAR" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".alarm.ServiciuAlarma"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="medication_alarm" />
+        </service>
+
+        <!-- excludeFromRecents si taskAffinity separat: ecranul de alarma nu
+             trebuie sa apara in aplicatiile recente si nu trebuie sa se amestece
+             cu activitatea principala. -->
+        <activity
+            android:name=".ui.alarma.ActivitateAlarma"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=".alarma"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
     </application>
 
 </manifest>

@@ -8,6 +8,7 @@ import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.StareDoza
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 
@@ -24,6 +25,18 @@ class DozaRepository @Inject constructor(
 
     fun restante(): Flow<List<Doza>> =
         dao.restante(ceas.acum().toEpochMilli()).map { lista -> lista.map { it.spreDomeniu() } }
+
+    /**
+     * Toate dozele in asteptare a caror ora efectiva cade in aceeasi fereastra
+     * cu doza data. Doua medicamente la 08:00 produc UN ecran de alarma, nu doua
+     * alarme suprapuse care se calca in sunet.
+     */
+    suspend fun simultaneCu(dozaId: String, toleranta: Duration): List<Doza> {
+        val referinta = dao.dupaId(dozaId)?.spreDomeniu() ?: return emptyList()
+        val centru = referinta.oraEfectiva.toEpochMilli()
+        return dao.scadenteIntre(centru - toleranta.toMillis(), centru + toleranta.toMillis())
+            .map { it.spreDomeniu() }
+    }
 
     fun intreMomente(de: Instant, panaLa: Instant): Flow<List<Doza>> =
         dao.intreMomente(de.toEpochMilli(), panaLa.toEpochMilli())

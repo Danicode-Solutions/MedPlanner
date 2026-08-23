@@ -8,4 +8,10 @@
     <string name="canal_restante_descriere">Rezumatul dozelor neconfirmate.</string>
     <string name="canal_stoc">Stoc pe terminate</string>
     <string name="canal_stoc_descriere">Avertizare când un medicament e pe terminate.</string>
+
+    <string name="alarma_titlu_generic">Este ora unui medicament</string>
+    <string name="alarma_am_luat">Am luat</string>
+    <string name="alarma_am_luat_tot">Am luat tot</string>
+    <string name="alarma_amana">Amână %1$d min</string>
+    <string name="alarma_sar_peste">Sar peste</string>
 </resources>

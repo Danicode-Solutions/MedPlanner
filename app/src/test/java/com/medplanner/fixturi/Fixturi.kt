@@ -3,6 +3,7 @@ package com.medplanner.fixturi
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.FormaMedicament
+import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Program
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Terminare
@@ -87,6 +88,21 @@ fun tratamentInterval(
     stocCurent = stocCurent,
     unitatePeDoza = unitatePeDoza,
     pragZile = pragZile,
+    creatLa = 0L,
+    modificatLa = 0L,
+    dispozitivOrigine = DISPOZITIV,
+)
+
+fun persoana(
+    id: String = "pers-1",
+    nume: String,
+    culoare: Int = 0xFF4CAF50.toInt(),
+): Persoana = Persoana(
+    id = id,
+    gospodarieId = GOSPODARIE,
+    nume = nume,
+    culoare = culoare,
+    initiala = nume.first().uppercase(),
     creatLa = 0L,
     modificatLa = 0L,
     dispozitivOrigine = DISPOZITIV,

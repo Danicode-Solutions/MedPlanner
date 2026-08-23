@@ -3,6 +3,7 @@ package com.medplanner.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,7 @@ class ReceptorAlarma : BroadcastReceiver() {
         // Sunarea porneste PRIMA. Declansarea unei alarme exacte acorda o
         // fereastra scurta de pornire din fundal; orice lucru cu baza de date
         // facut inainte risca sa o consume.
-        // TODO(Task 8): ContextCompat.startForegroundService(context, ServiciuAlarma.intentPornire(context, dozaId))
+        ContextCompat.startForegroundService(context, ServiciuAlarma.intentPornire(context, dozaId))
 
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {

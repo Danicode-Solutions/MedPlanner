@@ -52,6 +52,18 @@ interface DozaDao {
     @Query("SELECT * FROM doze WHERE sters = 0 AND tratamentId = :tratamentId ORDER BY programatLa")
     suspend fun aleTratamentului(tratamentId: String): List<DozaEntity>
 
+    /** Dozele in asteptare a caror ora efectiva cade intr-o fereastra data. */
+    @Query(
+        """
+        SELECT * FROM doze
+        WHERE sters = 0
+          AND stare = 'IN_ASTEPTARE'
+          AND COALESCE(amanatPanaLa, programatLa) BETWEEN :de AND :panaLa
+        ORDER BY persoanaId, programatLa
+        """
+    )
+    suspend fun scadenteIntre(de: Long, panaLa: Long): List<DozaEntity>
+
     @Query("SELECT * FROM doze WHERE sters = 0 AND programatLa BETWEEN :de AND :panaLa ORDER BY programatLa")
     fun intreMomente(de: Long, panaLa: Long): Flow<List<DozaEntity>>
 

@@ -1,6 +1,7 @@
 package com.medplanner.alarm
 
 import android.content.Context
+import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -41,9 +42,13 @@ class LucratorPaza(
         // Se suna doar prima doza din lista: ecranul de alarma le afiseaza oricum
         // pe toate cele simultane, iar trei servicii pornite deodata s-ar calca
         // in sunet.
-        raport.deSunatAcum.firstOrNull()?.let { _ ->
-            // TODO(Task 8): ContextCompat.startForegroundService(
-            //     applicationContext, ServiciuAlarma.intentPornire(applicationContext, dozaId))
+        raport.deSunatAcum.firstOrNull()?.let { dozaId ->
+            runCatching {
+                ContextCompat.startForegroundService(
+                    applicationContext,
+                    ServiciuAlarma.intentPornire(applicationContext, dozaId),
+                )
+            }
         }
 
         return Result.success()
