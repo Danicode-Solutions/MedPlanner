@@ -2291,15 +2291,24 @@ object Paza {
 
 Se sună doar prima doză din listă, nu toate: dacă trei doze au fost ratate în ultima jumătate de oră, ecranul de alarmă din Task 9 le afișează oricum pe toate cele simultane, iar trei servicii pornite simultan s-ar călca în sunet.
 
-- [ ] **Step 5: Programează paza la pornirea aplicației**
+- [ ] **Step 5: Programează paza — dar NU din `Application.onCreate`**
 
-În `MedPlannerApp.onCreate()`, după `creeazaCanale(this)`:
+`WorkManager` se inițializează printr-un `ContentProvider` (`androidx.startup`), iar în `Application.onCreate` nu e garantat gata. Sub Robolectric aruncă `IllegalStateException: WorkManager is not initialized properly`, ceea ce face să eșueze **fiecare** test care pornește aplicația — 75 dintr-o lovitură, la prima încercare.
+
+Programarea se face din carcasele care au deja un context viu și nu sunt instanțiate de testele unitare:
+
+În `ReceptorSistem.onReceive`, înainte de `goAsync()`:
 
 ```kotlin
-        Paza.programeaza(this)
+        // Repornirea curata si lucrarile periodice de pe unele telefoane.
+        runCatching { Paza.programeaza(context) }
 ```
 
-`ExistingPeriodicWorkPolicy.KEEP` face apelul idempotent: la fiecare pornire a procesului se verifică existența, nu se reprogramează.
+Și în `ActivitateConfigurare.onCreate` (Task 11), același apel.
+
+`ExistingPeriodicWorkPolicy.KEEP` face apelul idempotent: se verifică existența, nu se reprogramează. Consecință acceptată: până la prima deschidere a aplicației sau prima repornire, câinele de pază nu rulează — dar aplicația e oricum inutilizabilă până când utilizatorul trece prin ecranul de configurare.
+
+Adaugă în `MedPlannerApp` un comentariu care explică de ce apelul **nu** e acolo; altfel cineva îl va muta înapoi.
 
 - [ ] **Step 6: Rulează testele și verifică trecerea**
 

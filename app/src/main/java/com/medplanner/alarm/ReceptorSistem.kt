@@ -45,6 +45,11 @@ class ReceptorSistem : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val actiune = intent.action ?: return
+
+        // Repornirea curata si lucrarile periodice de pe unele telefoane.
+        // KEEP face apelul idempotent.
+        runCatching { Paza.programeaza(context) }
+
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
