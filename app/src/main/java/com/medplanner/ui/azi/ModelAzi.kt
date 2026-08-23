@@ -106,6 +106,11 @@ class ModelAzi @Inject constructor(
         servicii.sari(dozaId)
     }
 
+    /** Paleativul pentru restantele care se aduna: dozele nu expira automat. */
+    fun marcheazaToateSarite() = viewModelScope.launch {
+        stare.value.restante.forEach { servicii.sari(it.doza.id) }
+    }
+
     fun amana(dozaId: String, minute: Long) = viewModelScope.launch {
         servicii.amana(dozaId, minute)
     }

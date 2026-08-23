@@ -24,6 +24,7 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
         oraCurenta = LocalTime.now(),
         laApasareDoza = { dozaDeschisa = it },
         laFiltrare = model::filtreazaPersoana,
+        laMarcheazaToate = { model.marcheazaToateSarite() },
     )
 
     dozaDeschisa?.let { doza ->
