@@ -4,6 +4,10 @@ import com.medplanner.data.CeasSistem
 import com.medplanner.data.IdentitateDispozitiv
 import com.medplanner.data.IdentitateDispozitivPref
 import com.medplanner.alarm.ProgramatorAlarmManager
+import com.medplanner.data.sincronizare.CerereSincronizare
+import com.medplanner.data.sincronizare.CerereSincronizareWorkManager
+import com.medplanner.data.sincronizare.TransportNeconfigurat
+import com.medplanner.data.sincronizare.TransportSincronizare
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.alarma.ProgramatorAlarme
 import dagger.Binds
@@ -26,4 +30,20 @@ abstract class ModulLegaturi {
     @Binds
     @Singleton
     abstract fun programatorAlarme(implementare: ProgramatorAlarmManager): ProgramatorAlarme
+
+    @Binds
+    @Singleton
+    abstract fun cerereSincronizare(
+        implementare: CerereSincronizareWorkManager,
+    ): CerereSincronizare
+
+    /**
+     * Pana in faza 3C nu exista unde sa se trimita. Legatura se schimba acolo
+     * cu adaptorul Firestore; nimic altceva nu se atinge.
+     */
+    @Binds
+    @Singleton
+    abstract fun transportSincronizare(
+        implementare: TransportNeconfigurat,
+    ): TransportSincronizare
 }

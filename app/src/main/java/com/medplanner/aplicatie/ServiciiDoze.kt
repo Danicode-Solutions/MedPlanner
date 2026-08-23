@@ -7,6 +7,7 @@ import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
+import com.medplanner.data.sincronizare.CerereSincronizare
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.dozare.GardaLaNevoie
 import com.medplanner.domain.dozare.RezultatGarda
@@ -41,7 +42,21 @@ class ServiciiDoze @Inject constructor(
     private val motor: MotorAlarme,
     private val ceas: Ceas,
     private val miscariStoc: MiscareStocDao,
+    private val cerere: CerereSincronizare = CerereSincronizare.NIMIC,
 ) {
+
+    /**
+     * Sfarsitul oricarei mutatii: reevalueaza alarma si sugereaza o runda de
+     * sincronizare.
+     *
+     * Un singur loc, ca sa nu existe o cale de scriere care sa uite unul dintre
+     * cele doua. `dupaSincronizare` NU trece pe aici — ar programa runda
+     * urmatoare la fiecare runda, la nesfarsit.
+     */
+    private suspend fun dupaMutatie(sursa: String) {
+        motor.rearmeaza(sursa)
+        cerere.cere(sursa)
+    }
 
     suspend fun confirma(dozaId: String, laMomentul: Instant? = null) {
         // Starea dinainte decide daca stocul trebuie scazut. O doza deja
@@ -52,7 +67,7 @@ class ServiciiDoze @Inject constructor(
         if (inainte != null && inainte.stare != StareDoza.LUATA) {
             scadeStoc(inainte)
         }
-        motor.rearmeaza("confirmare")
+        dupaMutatie("confirmare")
     }
 
     /**
@@ -119,23 +134,23 @@ class ServiciiDoze @Inject constructor(
 
         // Dozele la nevoie nu produc alarme, dar re-armarea ramane neconditionata:
         // nicio mutatie nu iese din acest strat fara sa reevalueze alarma.
-        motor.rearmeaza("la nevoie")
+        dupaMutatie("la nevoie")
         return rezultat
     }
 
     suspend fun sari(dozaId: String) {
         doze.sari(dozaId)
-        motor.rearmeaza("sarita")
+        dupaMutatie("sarita")
     }
 
     suspend fun amana(dozaId: String, minute: Long) {
         doze.amana(dozaId, ceas.acum().plusSeconds(minute * 60))
-        motor.rearmeaza("amanare $minute min")
+        dupaMutatie("amanare $minute min")
     }
 
     suspend fun marcheazaDeclansata(dozaId: String) {
         doze.marcheazaDeclansata(dozaId)
-        motor.rearmeaza("declansare")
+        dupaMutatie("declansare")
     }
 
     /**
@@ -145,6 +160,7 @@ class ServiciiDoze @Inject constructor(
      */
     suspend fun salveazaPersoana(persoana: Persoana) {
         persoane.salveaza(persoana)
+        dupaMutatie("salvare persoana")
     }
 
     /**
@@ -165,7 +181,7 @@ class ServiciiDoze @Inject constructor(
                 regenerator.regenereaza(tratament.id)
             }
 
-        motor.rearmeaza("arhivare persoana")
+        dupaMutatie("arhivare persoana")
     }
 
     suspend fun reactiveazaPersoana(persoanaId: String) {
@@ -173,31 +189,31 @@ class ServiciiDoze @Inject constructor(
         persoane.salveaza(persoana.copy(activa = true))
         // Tratamentele NU se reactiveaza automat: care dintre ele mai sunt
         // valabile e o decizie medicala, nu una de interfata.
-        motor.rearmeaza("reactivare persoana")
+        dupaMutatie("reactivare persoana")
     }
 
     suspend fun salveazaTratament(tratament: Tratament) {
         tratamente.salveaza(tratament)
         regenerator.regenereaza(tratament.id)
-        motor.rearmeaza("editare tratament")
+        dupaMutatie("editare tratament")
     }
 
     suspend fun stergeTratament(id: String) {
         tratamente.sterge(id)
         regenerator.regenereaza(id)
-        motor.rearmeaza("stergere tratament")
+        dupaMutatie("stergere tratament")
     }
 
     /** Pornirea aplicatiei sau a telefonului: extinde orizontul, apoi re-armeaza. */
     suspend fun laPornire(sursa: String) {
         regenerator.regenereazaTot()
-        motor.rearmeaza(sursa)
+        dupaMutatie(sursa)
     }
 
     /** Schimbare de ora sau de fus: dozele viitoare se recalculeaza pe noul ofset. */
     suspend fun laSchimbareDeTimp(sursa: String) {
         regenerator.regenereazaTot()
-        motor.rearmeaza(sursa)
+        dupaMutatie(sursa)
     }
 
     /**

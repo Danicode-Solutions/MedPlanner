@@ -16,6 +16,7 @@ import com.medplanner.data.sincronizare.AplicatorRemote
 import com.medplanner.data.sincronizare.LotSincronizare
 import com.medplanner.data.sincronizare.Outbox
 import com.medplanner.data.sincronizare.Sincronizator
+import com.medplanner.data.sincronizare.TransportNeconfigurat
 import com.medplanner.fixturi.CeasFix
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.dozaEntity
@@ -37,6 +38,7 @@ class SincronizatorTest {
     private lateinit var transport: TransportFals
     private lateinit var sincronizator: Sincronizator
     private lateinit var programator: ProgramatorFals
+    private lateinit var servicii: ServiciiDoze
 
     private val start: Instant = LocalDateTime.of(2026, 9, 1, 12, 0).atZone(ZONA_RO).toInstant()
     private val ceas = CeasFix(start)
@@ -59,7 +61,7 @@ class SincronizatorTest {
         programator = ProgramatorFals()
         transport = TransportFals()
         val doze = DozaRepository(db.dozaDao(), ceas)
-        val servicii = ServiciiDoze(
+        servicii = ServiciiDoze(
             doze = doze,
             tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),
             persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate),
@@ -172,6 +174,33 @@ class SincronizatorTest {
 
         assertThat(raport.esec).isNotNull()
         assertThat(db.stareSincronizareDao().cursor()).isEqualTo(0L)
+    }
+
+    @Test
+    fun `fara transport configurat outbox-ul nu se atinge`() = runTest {
+        db.persoanaDao().insereaza(persoanaEntity(id = "p1", modificatLa = 100, sincronizatLa = null))
+        val fara = Sincronizator(
+            outbox = Outbox(db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(), ceas),
+            aplicator = AplicatorRemote(
+                baza = db,
+                persoane = db.persoanaDao(),
+                tratamente = db.tratamentDao(),
+                doze = db.dozaDao(),
+                miscari = db.miscareStocDao(),
+                stare = db.stareSincronizareDao(),
+            ),
+            transport = TransportNeconfigurat(),
+            servicii = servicii,
+            stare = db.stareSincronizareDao(),
+        )
+
+        val raport = fara.ruleaza("test")
+
+        // O impingere care „reuseste" in gol ar marca randurile ca trimise si
+        // le-ar pierde definitiv. Si nu are rost sa se reincerce: nu e o
+        // problema de retea, e o stare in care telefonul n-are cu cine vorbi.
+        assertThat(raport.meritaReincercat).isFalse()
+        assertThat(db.persoanaDao().deTrimis().map { it.id }).containsExactly("p1")
     }
 
     @Test

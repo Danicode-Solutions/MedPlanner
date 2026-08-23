@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.db.entitate.TipEvenimentAlarma
+import com.medplanner.data.sincronizare.Sincronizare
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,7 @@ class ReceptorSistem : BroadcastReceiver() {
         // Repornirea curata si lucrarile periodice de pe unele telefoane.
         // KEEP face apelul idempotent.
         runCatching { Paza.programeaza(context) }
+        runCatching { Sincronizare.programeaza(context) }
 
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {

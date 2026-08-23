@@ -23,6 +23,7 @@ import com.medplanner.ui.persoane.ModelFisa
 import com.medplanner.ui.persoane.ModelPersoane
 import com.medplanner.ui.tratament.RutaAsistent
 import com.medplanner.alarm.Paza
+import com.medplanner.data.sincronizare.Sincronizare
 import com.medplanner.ui.azi.RutaAzi
 import com.medplanner.ui.configurare.ActivitateConfigurare
 import com.medplanner.ui.configurare.citestePermisiuni
@@ -59,6 +60,7 @@ class ActivitatePrincipala : ComponentActivity() {
         // Si aici, nu doar in ReceptorSistem: la o instalare curata, fara
         // repornire, cainele de paza nu s-ar programa niciodata.
         runCatching { Paza.programeaza(this) }
+        runCatching { Sincronizare.programeaza(this) }
 
         setContent {
             TemaMedPlanner {

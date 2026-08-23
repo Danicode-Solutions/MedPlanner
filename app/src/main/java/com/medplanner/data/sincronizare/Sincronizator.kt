@@ -11,6 +11,12 @@ data class RaportSincronizare(
     val aplicate: Int = 0,
     /** `null` cand runda a mers. Textul e pentru ecranul de stare, nu pentru utilizator. */
     val esec: String? = null,
+    /**
+     * Fals cand reincercarea n-ar ajuta — sincronizarea pur si simplu nu e
+     * configurata. Lucratorul nu reia la nesfarsit un lucru care n-are cum sa
+     * mearga pana cand nu intervine utilizatorul.
+     */
+    val meritaReincercat: Boolean = true,
 )
 
 /**
@@ -34,6 +40,15 @@ class Sincronizator @Inject constructor(
 ) {
 
     suspend fun ruleaza(sursa: String): RaportSincronizare {
+        // Inainte de orice: fara transport, outbox-ul nu se atinge. O impingere
+        // care „reuseste" in gol ar marca randurile ca trimise si le-ar pierde.
+        if (!transport.esteConfigurat) {
+            return RaportSincronizare(
+                esec = "sincronizarea nu e configurată",
+                meritaReincercat = false,
+            )
+        }
+
         var trimise = 0
 
         val deTrimis = runCatching { outbox.aduna() }
