@@ -1,0 +1,57 @@
+package com.medplanner.alarm
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.medplanner.aplicatie.ServiciiDoze
+import com.medplanner.data.db.entitate.TipEvenimentAlarma
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+class LogicaSistem @Inject constructor(
+    private val servicii: ServiciiDoze,
+    private val jurnal: JurnalAlarme,
+) {
+
+    suspend fun laEveniment(actiune: String) {
+        val tip = when (actiune) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> TipEvenimentAlarma.PORNIRE_SISTEM
+
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_DATE_CHANGED -> TipEvenimentAlarma.SCHIMBARE_FUS
+
+            else -> return
+        }
+
+        jurnal.inregistreaza(tip = tip, sursa = actiune)
+
+        // Ambele cazuri cer acelasi lucru: dozele viitoare se recalculeaza pe
+        // ofsetul curent, apoi se re-armeaza. Alarmele AlarmManager se pierd la
+        // repornire, iar momentele absolute devin gresite la schimbarea orei.
+        servicii.laSchimbareDeTimp(actiune)
+    }
+}
+
+@AndroidEntryPoint
+class ReceptorSistem : BroadcastReceiver() {
+
+    @Inject lateinit var logica: LogicaSistem
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val actiune = intent.action ?: return
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            try {
+                logica.laEveniment(actiune)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}

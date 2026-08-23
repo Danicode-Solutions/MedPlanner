@@ -35,6 +35,22 @@
             android:name=".alarm.ReceptorAlarma"
             android:exported="false" />
 
+        <!-- directBootAware="false" e deliberat: baza de date sta in stocare
+             criptata cu credentiale si nu e citibila inainte de prima deblocare.
+             Alternativa ar insemna date medicale in clar. -->
+        <receiver
+            android:name=".alarm.ReceptorSistem"
+            android:exported="true"
+            android:directBootAware="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>
