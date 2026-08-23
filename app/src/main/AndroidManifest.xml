@@ -29,6 +29,12 @@
         android:allowBackup="false"
         android:label="@string/nume_aplicatie"
         android:supportsRtl="false"
-        android:theme="@android:style/Theme.Material.Light" />
+        android:theme="@android:style/Theme.Material.Light">
+
+        <receiver
+            android:name=".alarm.ReceptorAlarma"
+            android:exported="false" />
+
+    </application>
 
 </manifest>
