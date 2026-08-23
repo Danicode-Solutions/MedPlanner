@@ -34,7 +34,9 @@ import com.medplanner.ui.istoric.ModelIstoric
 import com.medplanner.ui.setari.EcranSetari
 import com.medplanner.ui.setari.ModelBackup
 import com.medplanner.ui.setari.ModelSetari
+import com.medplanner.ui.setari.ModelSincronizare
 import com.medplanner.ui.setari.SectiuneBackup
+import com.medplanner.ui.setari.SectiuneSincronizare
 import com.medplanner.ui.setari.numeArhiva
 import androidx.compose.ui.platform.LocalContext
 import java.time.LocalDate
@@ -153,6 +155,14 @@ class ActivitatePrincipala : ComponentActivity() {
                                                 ?.let(modelBackup::restaureaza)
                                         },
                                         laInchidereMesaj = modelBackup::inchideMesajul,
+                                    )
+                                },
+                                sectiuneSincronizare = {
+                                    val modelSinc: ModelSincronizare = hiltViewModel()
+                                    val stareSinc by modelSinc.stareEcran.collectAsState()
+                                    SectiuneSincronizare(
+                                        stare = stareSinc,
+                                        laSincronizareAcum = { modelSinc.sincronizeazaAcum() },
                                     )
                                 },
                             )

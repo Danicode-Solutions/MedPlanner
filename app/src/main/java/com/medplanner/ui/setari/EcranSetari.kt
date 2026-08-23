@@ -43,6 +43,7 @@ fun EcranSetari(
     // Sectiunea intra ca lambda, nu desfacuta in parametri: asa `EcranSetari`
     // ramane fara dependente de `Uri` sau de lansatoare de activitati.
     sectiuneBackup: @Composable () -> Unit,
+    sectiuneSincronizare: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -112,6 +113,9 @@ fun EcranSetari(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) { Text(stringResource(R.string.autotest_porneste)) }
+
+        HorizontalDivider()
+        sectiuneSincronizare()
 
         HorizontalDivider()
         sectiuneBackup()

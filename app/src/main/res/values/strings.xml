@@ -80,4 +80,9 @@
     <string name="backup_confirma">Înlocuiește</string>
     <string name="backup_in_lucru">Lucrez…</string>
     <string name="backup_am_inteles">Am înțeles</string>
+
+    <string name="sincronizare_titlu">Sincronizare</string>
+    <string name="sincronizare_explicatie">Datele se trimit între telefoanele din familie. Alarmele sună oricum, chiar și fără internet.</string>
+    <string name="sincronizare_acum">Sincronizează acum</string>
+    <string name="sincronizare_de_trimis">%1$d modificări așteaptă să plece.</string>
 </resources>
