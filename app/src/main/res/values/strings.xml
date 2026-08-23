@@ -64,4 +64,10 @@
     <string name="confirmare_renunta">Renunță</string>
 
     <string name="setari_avertisment_permisiuni">Unele permisiuni lipsesc. Fără ele, o alarmă poate să nu sune exact când contează.</string>
+
+    <string name="nav_istoric">Istoric</string>
+    <string name="istoric_gol">Niciun istoric în intervalul ales.</string>
+    <string name="istoric_toate_persoanele">Toate</string>
+    <string name="istoric_interval">Ultimele %1$d zile</string>
+    <string name="istoric_vezi">Vezi istoricul</string>
 </resources>
