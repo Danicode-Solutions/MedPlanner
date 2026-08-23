@@ -3326,6 +3326,8 @@ Cauza numărul unu a alarmelor ratate nu e o permisiune Android, ci un reglaj pr
 
 - [ ] **Step 1: Scrie testele pentru ghid**
 
+**Testul trebuie să ruleze pe Robolectric**, deși pare să nu atingă Android. `testOptions.unitTests.isReturnDefaultValues = true` face ca apelurile către `android.jar` să returneze valori implicite în loc să arunce. Fără `@RunWith(RobolectricTestRunner::class)`, `Intent().setComponent(...)` returnează `null` tăcut, iar testul eșuează cu un mesaj care nu spune de ce — o jumătate de oră pierdută căutând o eroare în hartă.
+
 `app/src/test/java/com/medplanner/ui/GhidAutostartTest.kt`:
 
 ```kotlin
@@ -3334,7 +3336,10 @@ package com.medplanner.ui
 import com.google.common.truth.Truth.assertThat
 import com.medplanner.ui.configurare.GhidAutostart
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class GhidAutostartTest {
 
     @Test

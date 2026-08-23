@@ -1,0 +1,35 @@
+package com.medplanner.ui.sanatate
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.medplanner.ui.TemaMedPlanner
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class ActivitateSanatate : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            TemaMedPlanner {
+                val model: ModelSanatate = viewModel()
+                val stare by model.stare.collectAsState()
+
+                LaunchedEffect(Unit) { model.reincarca() }
+
+                EcranSanatateAlarme(stare = stare, laConfigurare = ::finish)
+            }
+        }
+    }
+
+    companion object {
+        fun intent(context: Context): Intent = Intent(context, ActivitateSanatate::class.java)
+    }
+}

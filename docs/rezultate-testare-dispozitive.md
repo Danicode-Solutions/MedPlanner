@@ -1,0 +1,91 @@
+# Rezultatele testării pe dispozitive reale
+
+Fiabilitatea alarmelor pe Android nu se demonstrează cu teste unitare. Testele automate arată că logica e corectă; acest document arată dacă sistemul o lasă să ruleze.
+
+Se completează la fiecare telefon nou și la fiecare actualizare majoră de sistem.
+
+## Cum se rulează
+
+Instalează versiunea de depanare:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Parcurge întâi ecranul de configurare, complet, inclusiv pasul de pornire automată.
+
+### Proba 1 — Doze forțat
+
+Creează un tratament cu o doză peste 20 de minute. Stinge ecranul, apoi:
+
+```bash
+adb shell dumpsys deviceidle force-idle
+```
+
+La final:
+
+```bash
+adb shell dumpsys deviceidle unforce
+```
+
+**Așteptat:** alarma sună, iar întârzierea din jurnal e sub un minut.
+
+### Proba 2 — Repornire
+
+Programează o doză peste 15 minute, apoi:
+
+```bash
+adb reboot
+```
+
+**Deblochează telefonul după repornire.** Baza de date nu e accesibilă înainte de prima deblocare — limitare acceptată, nu defect.
+
+**Așteptat:** în jurnal apare `PORNIRE_SISTEM` urmat de `ARMATA`.
+
+### Proba 3 — Actualizare a aplicației
+
+Cu o alarmă armată, reinstalează peste versiunea existentă:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Așteptat:** `PORNIRE_SISTEM` în jurnal (din `MY_PACKAGE_REPLACED`) și alarma re-armată.
+
+### Proba 4 — Schimbare de fus orar
+
+Setări → Data și ora → dezactivează fusul automat și mută-l cu câteva ore.
+
+**Așteptat:** dozele viitoare rămân la aceeași **oră locală**; nu se deplasează cu diferența de fus.
+
+### Proba 5 — Trecerea la ora de vară
+
+Mută data sistemului pe 28 martie 2026 seara, cu o doză a doua zi dimineața. Treci peste miezul nopții. Repetă pentru 24 octombrie 2026.
+
+**Așteptat:** doza rămâne la ora configurată.
+
+### Proba 6 — Noaptea reală
+
+Doză la ora 3 dimineața. Telefon neatins, ecran stins, deconectat de la încărcător.
+
+Proba care contează cel mai mult și singura care nu poate fi grăbită.
+
+### Proba 7 — Auto-testul din aplicație
+
+Rulează-l din ecranul de configurare. Proba de 15 minute e cea relevantă — se declanșează după ce telefonul a apucat să intre în Doze.
+
+---
+
+## Rezultate
+
+| Telefon | Android | Interfață | P1 Doze | P2 Reboot | P3 Update | P4 Fus | P5 Ora de vară | P6 Noaptea | P7 Auto-test | Reglaje necesare |
+|---|---|---|---|---|---|---|---|---|---|---|
+| _(model)_ | | | | | | | | | | |
+
+Legendă: ✓ trecut · ✗ eșuat · — netestat
+
+Un model care eșuează repetat la **P1** sau **P6** necesită fie reglaje suplimentare de pornire automată, fie o discuție onestă cu persoana care îl folosește.
+
+## Observații per model
+
+_(Notează aici ce a cerut fiecare telefon la pasul de pornire automată. Lista din `GhidAutostart` are nevoie de corecturi de fiecare dată când apare o versiune nouă de interfață.)_

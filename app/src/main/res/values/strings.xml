@@ -14,4 +14,40 @@
     <string name="alarma_am_luat_tot">Am luat tot</string>
     <string name="alarma_amana">Amână %1$d min</string>
     <string name="alarma_sar_peste">Sar peste</string>
+
+    <string name="autostart_xiaomi">Securitate → Permisiuni → Pornire automată → activează MedPlanner. Apoi Setări → Aplicații → MedPlanner → Economisire baterie → Fără restricții.</string>
+    <string name="autostart_huawei">Optimizator → Gestionare pornire aplicații → dezactivează gestionarea automată pentru MedPlanner și bifează toate cele trei opțiuni.</string>
+    <string name="autostart_oppo">Setări → Baterie → Optimizare baterie → MedPlanner → Nu optimiza. Apoi Manager telefon → Pornire automată → activează MedPlanner.</string>
+    <string name="autostart_vivo">iManager → Manager aplicații → Pornire automată → activează MedPlanner. Apoi Baterie → Consum mare de energie în fundal → permite MedPlanner.</string>
+    <string name="autostart_samsung">Setări → Baterie → Limite utilizare în fundal → Aplicații inactive → scoate MedPlanner din listă.</string>
+    <string name="autostart_generic">Caută în setările telefonului „pornire automată", „aplicații protejate" sau „optimizare baterie" și permite MedPlanner să ruleze în fundal.</string>
+
+    <string name="configurare_titlu">Ca alarmele să sune</string>
+    <string name="configurare_intro">Android oprește aplicațiile care nu cer explicit permisiunea să ruleze. Parcurge toți pașii — altfel o alarmă poate să nu sune exact când contează.</string>
+    <string name="configurare_deschide">Deschide</string>
+    <string name="configurare_gata">Gata</string>
+    <string name="configurare_verifica">Verifică manual</string>
+
+    <string name="pas_alarme_exacte">Alarme exacte</string>
+    <string name="pas_alarme_exacte_explicatie">Fără ea, alarma poate întârzia cu până la 15 minute când telefonul doarme.</string>
+    <string name="pas_notificari">Notificări</string>
+    <string name="pas_notificari_explicatie">Alarma se afișează ca notificare. Fără permisiune, nu vezi nimic.</string>
+    <string name="pas_ecran_plin">Ecran plin</string>
+    <string name="pas_ecran_plin_explicatie">Permite aprinderea ecranului peste ecranul blocat, ca la un ceas deșteptător.</string>
+    <string name="pas_nu_deranja">Trece peste „Nu deranjați"</string>
+    <string name="pas_nu_deranja_explicatie">Ca alarma să sune și când telefonul e pe silențios.</string>
+    <string name="pas_baterie">Fără optimizare de baterie</string>
+    <string name="pas_baterie_explicatie">Împiedică sistemul să oprească aplicația ca să economisească baterie.</string>
+    <string name="pas_autostart">Pornire automată</string>
+    <string name="pas_autostart_explicatie">Reglaj propriu al producătorului. Aplicația nu poate verifica dacă e activ — trebuie să te uiți tu.</string>
+
+    <string name="autotest_titlu">Testează alarmele</string>
+    <string name="autotest_explicatie">Programează două alarme de probă, la 1 minut și la 15 minute. Stinge ecranul și lasă telefonul în pace. Rezultatele apar în Sănătatea alarmelor.</string>
+    <string name="autotest_porneste">Pornește proba</string>
+    <string name="autotest_pornit">Probe programate. Stinge ecranul și lasă telefonul 15 minute.</string>
+    <string name="autotest_rezultat_la_timp">Proba a sunat la timp.</string>
+    <string name="autotest_rezultat_intarziat">Proba a sunat cu %1$d minute întârziere.</string>
+
+    <string name="sanatate_titlu">Sănătatea alarmelor</string>
+    <string name="sanatate_deschide">Vezi sănătatea alarmelor</string>
 </resources>

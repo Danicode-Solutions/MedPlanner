@@ -44,7 +44,16 @@ class JurnalAlarme @Inject constructor(
         )
     }
 
+    /**
+     * Evenimentele reale. Probele auto-testului sunt excluse: doua probe rulate
+     * seara ar aparea a doua zi ca doua alarme reale perfecte, iar ecranul de
+     * sanatate ar minti in directia linistitoare — cel mai prost fel de a minti.
+     */
     suspend fun evenimente(deAcum: Duration): List<EvenimentAlarmaEntity> =
+        evenimenteBrute(deAcum).filterNot { it.sursa == SURSA_AUTOTEST }
+
+    /** Inclusiv probele. Folosit doar de [AutoTestAlarme]. */
+    suspend fun evenimenteBrute(deAcum: Duration): List<EvenimentAlarmaEntity> =
         dao.de(ceas.acum().minus(deAcum).toEpochMilli())
 
     suspend fun rezumat(deAcum: Duration): RezumatSanatate {

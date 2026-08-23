@@ -85,6 +85,29 @@
             android:taskAffinity=".alarma"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <receiver
+            android:name=".alarm.ReceptorAutoTest"
+            android:exported="false" />
+
+        <!-- In faza 1C ecranul principal preia rolul de lansare, iar configurarea
+             se muta in Setari. Pana atunci, aplicatia trebuie sa poata fi
+             deschisa de undeva. -->
+        <activity
+            android:name=".ui.configurare.ActivitateConfigurare"
+            android:exported="true"
+            android:label="@string/nume_aplicatie"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.sanatate.ActivitateSanatate"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
     </application>
 
 </manifest>
