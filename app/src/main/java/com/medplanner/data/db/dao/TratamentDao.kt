@@ -37,6 +37,9 @@ interface TratamentDao {
     @Query("SELECT * FROM tratamente WHERE sters = 0 AND persoanaId = :persoanaId ORDER BY activ DESC, denumire")
     fun alePersoanei(persoanaId: String): Flow<List<TratamentEntity>>
 
+    @Query("SELECT * FROM tratamente WHERE sters = 0 AND persoanaId = :persoanaId")
+    suspend fun alePersoaneiAcum(persoanaId: String): List<TratamentEntity>
+
     @Query("UPDATE tratamente SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id = :id")
     suspend fun stergeLogic(id: String, acum: Long)
 }

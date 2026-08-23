@@ -10,6 +10,7 @@ import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.db.MedPlannerDatabase
 import com.medplanner.data.db.entitate.TipEvenimentAlarma
 import com.medplanner.data.repository.DozaRepository
+import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.fixturi.CeasFix
@@ -61,6 +62,7 @@ class ReceptorAlarmaTest {
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),
+            persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate),
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, programator, jurnal, ceas),
             ceas = ceas,

@@ -84,6 +84,7 @@ class ModelAziTest {
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = tratamente,
+            persoane = persoane,
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, programator, JurnalAlarme(db.evenimentAlarmaDao(), ceas), ceas),
             ceas = ceas,

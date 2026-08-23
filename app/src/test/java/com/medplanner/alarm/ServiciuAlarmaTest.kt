@@ -62,6 +62,7 @@ class ServiciuAlarmaTest {
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = tratamente,
+            persoane = persoane,
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, ProgramatorFals(), JurnalAlarme(db.evenimentAlarmaDao(), ceas), ceas),
             ceas = ceas,

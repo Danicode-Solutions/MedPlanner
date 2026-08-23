@@ -39,6 +39,9 @@ class TratamentRepository @Inject constructor(
     fun activeFlow(): Flow<List<Tratament>> =
         dao.activeFlow().map { lista -> lista.map { it.spreDomeniu() } }
 
+    suspend fun alePersoaneiAcum(persoanaId: String): List<Tratament> =
+        dao.alePersoaneiAcum(persoanaId).map { it.spreDomeniu() }
+
     fun alePersoanei(persoanaId: String): Flow<List<Tratament>> =
         dao.alePersoanei(persoanaId).map { lista -> lista.map { it.spreDomeniu() } }
 

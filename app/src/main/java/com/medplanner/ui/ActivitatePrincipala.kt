@@ -12,7 +12,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.medplanner.ui.persoane.EcranPersoane
+import com.medplanner.ui.persoane.ModelPersoane
 import com.medplanner.alarm.Paza
 import com.medplanner.ui.azi.RutaAzi
 import com.medplanner.ui.configurare.ActivitateConfigurare
@@ -55,7 +59,17 @@ class ActivitatePrincipala : ComponentActivity() {
                     ) {
                         composable(Destinatie.AZI.ruta) { RutaAzi() }
                         // Restul ecranelor se completeaza in task-urile urmatoare.
-                        composable(Destinatie.PERSOANE.ruta) { Substituent("Persoane") }
+                        composable(Destinatie.PERSOANE.ruta) {
+                            val model: ModelPersoane = hiltViewModel()
+                            val persoane by model.stare.collectAsState()
+                            EcranPersoane(
+                                persoane = persoane,
+                                laApasare = { navController.navigate(Rute.fisaPersoana(it)) },
+                                laAdaugare = model::adauga,
+                                laArhivare = { model.arhiveaza(it) },
+                                laReactivare = { model.reactiveaza(it) },
+                            )
+                        }
                         composable(Destinatie.SETARI.ruta) {
                             EcranSetari(
                                 permisiuniIncomplete = !citestePermisiuni(this@ActivitatePrincipala)

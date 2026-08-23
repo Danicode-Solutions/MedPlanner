@@ -5,12 +5,14 @@ import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.db.dao.MiscareStocDao
 import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.repository.DozaRepository
+import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.dozare.GardaLaNevoie
 import com.medplanner.domain.dozare.RezultatGarda
 import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.MotivStoc
+import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Program
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Tratament
@@ -34,6 +36,7 @@ import javax.inject.Singleton
 class ServiciiDoze @Inject constructor(
     private val doze: DozaRepository,
     private val tratamente: TratamentRepository,
+    private val persoane: PersoanaRepository,
     private val regenerator: RegeneratorDoze,
     private val motor: MotorAlarme,
     private val ceas: Ceas,
@@ -133,6 +136,44 @@ class ServiciiDoze @Inject constructor(
     suspend fun marcheazaDeclansata(dozaId: String) {
         doze.marcheazaDeclansata(dozaId)
         motor.rearmeaza("declansare")
+    }
+
+    /**
+     * Persoana nu are doze, deci nu se re-armeaza nimic. Metoda sta totusi aici
+     * ca sa existe un singur punct de scriere in aplicatie — o regula uniforma
+     * e mai usor de respectat decat una cu exceptii.
+     */
+    suspend fun salveazaPersoana(persoana: Persoana) {
+        persoane.salveaza(persoana)
+    }
+
+    /**
+     * Arhivarea unei persoane ii opreste si tratamentele.
+     *
+     * Altfel dozele ei ar continua sa se genereze si sa sune, iar „arhivat" ar
+     * insemna doar „ascuns din lista" — exact genul de jumatate de masura care
+     * produce alarme la 3 noaptea pentru cineva care nu mai locuieste aici.
+     */
+    suspend fun arhiveazaPersoana(persoanaId: String) {
+        val persoana = persoane.dupaId(persoanaId) ?: return
+        persoane.salveaza(persoana.copy(activa = false))
+
+        tratamente.alePersoaneiAcum(persoanaId)
+            .filter { it.activ }
+            .forEach { tratament ->
+                tratamente.salveaza(tratament.copy(activ = false))
+                regenerator.regenereaza(tratament.id)
+            }
+
+        motor.rearmeaza("arhivare persoana")
+    }
+
+    suspend fun reactiveazaPersoana(persoanaId: String) {
+        val persoana = persoane.dupaId(persoanaId) ?: return
+        persoane.salveaza(persoana.copy(activa = true))
+        // Tratamentele NU se reactiveaza automat: care dintre ele mai sunt
+        // valabile e o decizie medicala, nu una de interfata.
+        motor.rearmeaza("reactivare persoana")
     }
 
     suspend fun salveazaTratament(tratament: Tratament) {
