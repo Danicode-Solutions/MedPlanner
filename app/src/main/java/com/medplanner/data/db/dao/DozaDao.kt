@@ -180,8 +180,21 @@ interface DozaDao {
     @Query("SELECT * FROM doze WHERE id = :id")
     suspend fun dupaIdInclusivSters(id: String): DozaEntity?
 
-    @Query("SELECT * FROM doze WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
-    suspend fun deTrimis(): List<DozaEntity>
+    /**
+     * Outbox-ul dozelor, cu fereastra din spec, sectiunea 15.4.
+     *
+     * Ultimele 30 de zile, plus TOATE dozele in asteptare, oricat de vechi:
+     * o doza neconfirmata de acum doua luni e inca o decizie de luat, nu
+     * istorie, si trebuie sa apara in restante pe ambele telefoane.
+     */
+    @Query(
+        """
+        SELECT * FROM doze
+        WHERE (sincronizatLa IS NULL OR sincronizatLa < modificatLa)
+          AND (programatLa >= :de OR stare = 'IN_ASTEPTARE')
+        """
+    )
+    suspend fun deTrimisInFereastra(de: Long): List<DozaEntity>
 
     @Query("UPDATE doze SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
     suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
