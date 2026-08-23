@@ -16,13 +16,15 @@ enum class Destinatie(val ruta: String, @StringRes val eticheta: Int, val simbol
 /** Rute care nu apar in bara de jos. */
 object Rute {
     const val FISA_PERSOANA = "persoana/{id}"
+    // Segmente distincte, nu „tratament/nou" versus „tratament/{id}": al doilea
+    // tipar ar prinde si primul drum, cu id-ul „nou".
     const val ASISTENT_NOU = "tratament/nou?persoanaId={persoanaId}"
-    const val ASISTENT_EDITARE = "tratament/{id}"
+    const val ASISTENT_EDITARE = "tratament/editare/{id}"
 
     const val ARG_ID = "id"
     const val ARG_PERSOANA_ID = "persoanaId"
 
     fun fisaPersoana(id: String) = "persoana/$id"
     fun tratamentNou(persoanaId: String?) = "tratament/nou?persoanaId=${persoanaId.orEmpty()}"
-    fun tratamentEditare(id: String) = "tratament/$id"
+    fun tratamentEditare(id: String) = "tratament/editare/$id"
 }

@@ -21,6 +21,7 @@ import com.medplanner.ui.persoane.EcranFisaPersoana
 import com.medplanner.ui.persoane.EcranPersoane
 import com.medplanner.ui.persoane.ModelFisa
 import com.medplanner.ui.persoane.ModelPersoane
+import com.medplanner.ui.tratament.RutaAsistent
 import com.medplanner.alarm.Paza
 import com.medplanner.ui.azi.RutaAzi
 import com.medplanner.ui.configurare.ActivitateConfigurare
@@ -111,8 +112,20 @@ class ActivitatePrincipala : ComponentActivity() {
                                 },
                             )
                         }
-                        composable(Rute.ASISTENT_NOU) { Substituent("Tratament nou") }
-                        composable(Rute.ASISTENT_EDITARE) { Substituent("Editare tratament") }
+                        composable(
+                            route = Rute.ASISTENT_NOU,
+                            arguments = listOf(
+                                navArgument(Rute.ARG_PERSOANA_ID) {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                }
+                            ),
+                        ) { RutaAsistent(navController) }
+
+                        composable(
+                            route = Rute.ASISTENT_EDITARE,
+                            arguments = listOf(navArgument(Rute.ARG_ID) { type = NavType.StringType }),
+                        ) { RutaAsistent(navController) }
                     }
                 }
             }
