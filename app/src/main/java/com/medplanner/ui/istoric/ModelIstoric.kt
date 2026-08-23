@@ -81,9 +81,7 @@ class ModelIstoric @Inject constructor(
                 doze.istoric(
                     persoanaId = persoanaId,
                     de = acum.minus(Duration.ofDays(zile.toLong())),
-                    // O zi in fata: dozele de azi care inca n-au venit apar ca
-                    // „in asteptare", nu dispar din ziua curenta.
-                    panaLa = acum.plus(Duration.ofDays(1)),
+                    panaLa = sfarsitulZilei(acum),
                 )
             }
 
@@ -107,6 +105,21 @@ class ModelIstoric @Inject constructor(
             zileInapoi = zile,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, StareIstoric())
+
+    /**
+     * Limita de sus e miezul nopții de azi, nu „acum plus 24 de ore".
+     *
+     * A doua variantă lăsa dozele de mâine dimineață să intre în listă și punea
+     * o grupă „Mâine" într-un ecran numit Istoric. Ziua curentă intră întreagă,
+     * ca dozele de azi care încă n-au venit să apară drept „în așteptare".
+     */
+    private fun sfarsitulZilei(acum: Instant): Instant =
+        acum.atZone(ceas.zona())
+            .toLocalDate()
+            .plusDays(1)
+            .atStartOfDay(ceas.zona())
+            .toInstant()
+            .minusMillis(1)
 
     fun filtreazaPersoana(id: String?) {
         filtru.value = id

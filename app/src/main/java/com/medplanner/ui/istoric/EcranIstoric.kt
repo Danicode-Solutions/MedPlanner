@@ -60,7 +60,9 @@ internal fun textStare(rand: RandIstoric): String {
  * medicament ratat sistematic arata o ora prost aleasa, nu lipsa de disciplina.
  */
 internal fun textStatistici(statistici: StatisticiIstoric): List<String> {
-    if (statistici.trecute == 0) return listOf("Încă nu există doze în intervalul ales.")
+    // „Nu există doze" ar contrazice lista de dedesubt, care poate avea doze de
+    // azi neajunse încă la rând. Statisticile privesc doar ce a trecut.
+    if (statistici.trecute == 0) return listOf("Încă nu există doze trecute în intervalul ales.")
 
     val linii = mutableListOf<String>()
 

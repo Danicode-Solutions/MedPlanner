@@ -28,8 +28,11 @@ import com.medplanner.ui.configurare.ActivitateConfigurare
 import com.medplanner.ui.configurare.citestePermisiuni
 import com.medplanner.ui.sanatate.ActivitateSanatate
 import com.medplanner.BuildConfig
+import com.medplanner.ui.istoric.EcranIstoric
+import com.medplanner.ui.istoric.ModelIstoric
 import com.medplanner.ui.setari.EcranSetari
 import com.medplanner.ui.setari.ModelSetari
+import java.time.LocalDate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -65,7 +68,34 @@ class ActivitatePrincipala : ComponentActivity() {
                         modifier = Modifier.padding(padding),
                     ) {
                         composable(Destinatie.AZI.ruta) { RutaAzi() }
-                        // Restul ecranelor se completeaza in task-urile urmatoare.
+
+                        composable(Destinatie.ISTORIC.ruta) {
+                            val model: ModelIstoric = hiltViewModel()
+                            val stare by model.stare.collectAsState()
+                            EcranIstoric(
+                                stare = stare,
+                                azi = LocalDate.now(),
+                                laPersoana = model::filtreazaPersoana,
+                                laInterval = model::seteazaInterval,
+                            )
+                        }
+                        composable(
+                            route = Rute.ISTORIC_PERSOANA,
+                            arguments = listOf(
+                                navArgument(Rute.ARG_PERSOANA_ID) { type = NavType.StringType }
+                            ),
+                        ) {
+                            val model: ModelIstoric = hiltViewModel()
+                            val stare by model.stare.collectAsState()
+                            EcranIstoric(
+                                stare = stare,
+                                azi = LocalDate.now(),
+                                laPersoana = model::filtreazaPersoana,
+                                laInterval = model::seteazaInterval,
+                                laInapoi = { navController.popBackStack() },
+                            )
+                        }
+
                         composable(Destinatie.PERSOANE.ruta) {
                             val model: ModelPersoane = hiltViewModel()
                             val persoane by model.stare.collectAsState()
@@ -120,6 +150,9 @@ class ActivitatePrincipala : ComponentActivity() {
                                 },
                                 laEditareTratament = {
                                     navController.navigate(Rute.tratamentEditare(it))
+                                },
+                                laIstoric = {
+                                    navController.navigate(Rute.istoricPersoana(persoanaId))
                                 },
                                 laInapoi = { navController.popBackStack() },
                             )

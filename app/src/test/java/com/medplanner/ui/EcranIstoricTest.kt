@@ -94,7 +94,9 @@ class EcranIstoricTest {
     fun `statisticile fara date spun asta, nu afiseaza zero`() {
         val linii = textStatistici(StatisticiIstoric.GOALA)
 
-        assertThat(linii).containsExactly("Încă nu există doze în intervalul ales.")
+        // „doze trecute", nu „doze": lista de dedesubt poate avea doze de azi
+        // care inca n-au venit, iar textul n-are voie s-o contrazica.
+        assertThat(linii).containsExactly("Încă nu există doze trecute în intervalul ales.")
     }
 
     @Test

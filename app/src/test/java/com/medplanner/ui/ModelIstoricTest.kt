@@ -179,6 +179,17 @@ class ModelIstoricTest {
     }
 
     @Test
+    fun `istoricul nu arata zile viitoare`() = runTest {
+        ceas.avanseaza(4 * 3600) // e 10:00, deci doza de maine de la 08:00 e in 22 de ore
+
+        val zile = creeazaModel().stare.value.zile.map { it.first }
+
+        // O fereastra de „acum plus 24 de ore" ar prinde-o si ar pune o grupa
+        // „Maine" intr-un ecran numit Istoric. Limita e sfarsitul zilei curente.
+        assertThat(zile).containsExactly(LocalDate.of(2026, 9, 1))
+    }
+
+    @Test
     fun `zilele vin cu cea mai recenta prima`() = runTest {
         ceas.avanseaza(30 * 3600) // trecem in ziua urmatoare
         val model = creeazaModel()
