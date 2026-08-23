@@ -23,7 +23,7 @@ class GeneratorOcurente(private val zona: ZoneId) {
         panaLa: LocalDate,
     ): List<OcurentaPlanificata> = when (val program = tratament.program) {
         is Program.Programat -> programat(tratament, program, de, panaLa)
-        is Program.Interval -> emptyList() // Task 5
+        is Program.Interval -> interval(tratament, program, de, panaLa)
         is Program.LaNevoie -> emptyList()
     }
 
@@ -66,6 +66,36 @@ class GeneratorOcurente(private val zona: ZoneId) {
         }
     }
 
+    private fun interval(
+        tratament: Tratament,
+        program: Program.Interval,
+        de: LocalDate,
+        panaLa: LocalDate,
+    ): List<OcurentaPlanificata> {
+        val ancora = LocalDateTime.of(tratament.dataStart, program.oraAncora)
+        val ultimaZi = tratament.terminare.dataTerminare(tratament.dataStart)
+            ?.let { minOf(panaLa, it) }
+            ?: panaLa
+        val limita = ultimaZi.plusDays(1).atStartOfDay() // exclusiv
+        val deLa = de.atStartOfDay()
+
+        val rezultat = mutableListOf<OcurentaPlanificata>()
+        var pas = 0L
+        while (true) {
+            val local = ancora.plusHours(pas * program.intervalOre)
+            if (!local.isBefore(limita)) break
+            if (!local.isBefore(deLa)) rezultat += ocurenta(local)
+            pas++
+            check(pas < MAX_PASI) { "Prea multe ocurente generate. Interval sau fereastra invalide." }
+        }
+        return rezultat
+    }
+
     private fun ocurenta(local: LocalDateTime) =
         OcurentaPlanificata(local = local, instant = local.atZone(zona).toInstant())
+
+    private companion object {
+        /** Garda impotriva unei ferestre absurde. 14 zile la interval de 1 ora inseamna 336 de pasi. */
+        const val MAX_PASI = 100_000L
+    }
 }
