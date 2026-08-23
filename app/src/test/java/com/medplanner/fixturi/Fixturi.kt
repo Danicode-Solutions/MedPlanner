@@ -1,5 +1,7 @@
 package com.medplanner.fixturi
 
+import com.medplanner.data.db.entitate.DozaEntity
+import com.medplanner.data.db.entitate.PersoanaEntity
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.FormaMedicament
@@ -106,6 +108,71 @@ fun persoana(
     creatLa = 0L,
     modificatLa = 0L,
     dispozitivOrigine = DISPOZITIV,
+)
+
+/**
+ * Entitati direct, nu modele de domeniu.
+ *
+ * Sincronizarea lucreaza pe entitati, si are nevoie de control exact peste
+ * `modificatLa` si `sincronizatLa` — campuri pe care repository-urile le
+ * stampileaza singure, tocmai ca sa nu poata fi gresite in restul aplicatiei.
+ */
+fun persoanaEntity(
+    id: String,
+    nume: String = "Maria",
+    modificatLa: Long,
+    sincronizatLa: Long?,
+    sters: Boolean = false,
+    gospodarieId: String = GOSPODARIE,
+    dispozitivOrigine: String = DISPOZITIV,
+): PersoanaEntity = PersoanaEntity(
+    id = id,
+    gospodarieId = gospodarieId,
+    nume = nume,
+    dataNasterii = null,
+    culoare = -16777216,
+    initiala = nume.take(1).uppercase(),
+    note = "",
+    medicNume = null,
+    medicTelefon = null,
+    activa = true,
+    dispozitivProprietarId = null,
+    escaladareMinute = null,
+    creatLa = 1L,
+    modificatLa = modificatLa,
+    dispozitivOrigine = dispozitivOrigine,
+    sters = sters,
+    sincronizatLa = sincronizatLa,
+)
+
+fun dozaEntity(
+    id: String,
+    programatLa: Long,
+    stare: StareDoza = StareDoza.IN_ASTEPTARE,
+    confirmatLa: Long? = null,
+    modificatLa: Long = 1L,
+    sincronizatLa: Long? = null,
+    tratamentId: String = "tr-1",
+    persoanaId: String = "pers-1",
+    dispozitivOrigine: String = DISPOZITIV,
+): DozaEntity = DozaEntity(
+    id = id,
+    gospodarieId = GOSPODARIE,
+    tratamentId = tratamentId,
+    persoanaId = persoanaId,
+    programatLa = programatLa,
+    programatLocal = LocalDateTime.ofInstant(Instant.ofEpochMilli(programatLa), ZONA_RO),
+    stare = stare,
+    amanatPanaLa = null,
+    numarAmanari = 0,
+    declansatLa = null,
+    confirmatLa = confirmatLa,
+    nota = null,
+    creatLa = 1L,
+    modificatLa = modificatLa,
+    dispozitivOrigine = dispozitivOrigine,
+    sters = false,
+    sincronizatLa = sincronizatLa,
 )
 
 fun doza(

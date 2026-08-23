@@ -172,4 +172,17 @@ interface DozaDao {
     /** Numai pentru restaurare, sub tranzactie. */
     @Query("DELETE FROM doze")
     suspend fun stergeTot()
+
+    /**
+     * Si randurile sterse logic. Fuziunea trebuie sa le vada: altfel o stergere
+     * locala arata ca absenta, iar randul remote e rescris la fiecare runda.
+     */
+    @Query("SELECT * FROM doze WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): DozaEntity?
+
+    @Query("SELECT * FROM doze WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
+    suspend fun deTrimis(): List<DozaEntity>
+
+    @Query("UPDATE doze SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
+    suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
 }

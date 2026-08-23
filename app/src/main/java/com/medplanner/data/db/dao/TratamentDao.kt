@@ -53,4 +53,16 @@ interface TratamentDao {
     /** Numai pentru restaurare, sub tranzactie. */
     @Query("DELETE FROM tratamente")
     suspend fun stergeTot()
+
+    /**
+     * Outbox-ul: ce s-a schimbat local de la ultima confirmare.
+     *
+     * Randurile sterse logic intra si ele — o stergere care nu se replica
+     * inseamna un rand care reapare, trimis inapoi de celalalt telefon.
+     */
+    @Query("SELECT * FROM tratamente WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
+    suspend fun deTrimis(): List<TratamentEntity>
+
+    @Query("UPDATE tratamente SET sincronizatLa = :laMomentul WHERE id IN (:ids)")
+    suspend fun marcheazaSincronizate(ids: List<String>, laMomentul: Long)
 }
