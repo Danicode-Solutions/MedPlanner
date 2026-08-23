@@ -1,15 +1,27 @@
+@file:UseSerializers(
+    SerializatorLocalDate::class,
+    SerializatorLocalTime::class,
+    SerializatorDayOfWeek::class,
+)
+
 package com.medplanner.data.db.entitate
 
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.medplanner.data.backup.SerializatorDayOfWeek
+import com.medplanner.data.backup.SerializatorLocalDate
+import com.medplanner.data.backup.SerializatorLocalTime
 import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.TiparZile
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
+@Serializable
 @Entity(
     tableName = "tratamente",
     indices = [Index("persoanaId"), Index("activ")],

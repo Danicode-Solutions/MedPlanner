@@ -1,11 +1,17 @@
+@file:UseSerializers(SerializatorLocalDateTime::class)
+
 package com.medplanner.data.db.entitate
 
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.medplanner.data.backup.SerializatorLocalDateTime
 import com.medplanner.domain.model.StareDoza
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDateTime
 
+@Serializable
 @Entity(
     tableName = "doze",
     indices = [

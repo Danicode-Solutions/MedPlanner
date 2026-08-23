@@ -4,7 +4,9 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.medplanner.domain.model.MotivStoc
+import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(tableName = "miscari_stoc", indices = [Index("tratamentId")])
 data class MiscareStocEntity(
     @PrimaryKey val id: String,
