@@ -11,6 +11,7 @@ Criteriul de succes al proiectului nu este numărul de funcționalități, ci **
 ## Documentație
 
 - [Design — 2026-08-23](docs/superpowers/specs/2026-08-23-medplanner-design.md) — specificația completă: model de date, reguli de dozare, motorul de alarme, interfață, sincronizare.
+- [Plan Faza 1A — fundație și domeniu](docs/superpowers/plans/2026-08-23-faza-1a-fundatie-si-domeniu.md) — 15 task-uri, de la scheletul Gradle până la regeneratorul de doze, cu teste înainte de implementare.
 
 ## Stack
 

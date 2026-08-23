@@ -208,6 +208,8 @@ enum class StareDoza { IN_ASTEPTARE, LUATA, SARITA }
 enum class MotivStoc { DOZA, APROVIZIONARE, CORECTIE }
 ```
 
+**Rafinare la implementare.** În stratul de domeniu, programul și terminarea sunt tipuri sigilate (`Program.Programat` / `Program.Interval` / `Program.LaNevoie`, respectiv `Terminare.FaraTermen` / `LaData` / `DupaNZile`), pentru că un program invalid nu trebuie să poată exista în memorie. `TipProgram` și `TipTerminare` rămân exclusiv discriminatori de persistență, în stratul de date, folosiți pentru aplatizarea în coloane SQLite — SQLite nu are tipuri sumă. Tabelele de mai sus descriu forma din bază, nu forma din domeniu.
+
 ---
 
 ## 6. Reguli de dozare
