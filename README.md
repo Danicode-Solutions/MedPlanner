@@ -19,6 +19,7 @@ Urmează faza 1C — interfața.
 - [Design — 2026-08-23](docs/superpowers/specs/2026-08-23-medplanner-design.md) — specificația completă: model de date, reguli de dozare, motorul de alarme, interfață, sincronizare.
 - [Plan Faza 1A — fundație și domeniu](docs/superpowers/plans/2026-08-23-faza-1a-fundatie-si-domeniu.md) — 15 task-uri, de la scheletul Gradle până la regeneratorul de doze. **Livrat**, 89 de teste.
 - [Plan Faza 1B — motorul de alarme](docs/superpowers/plans/2026-08-23-faza-1b-motorul-de-alarme.md) — 14 task-uri, cele cinci straturi de fiabilitate. **Task-urile 1–13 livrate**, 166 de teste.
+- [Plan Faza 1C — interfața](docs/superpowers/plans/2026-08-23-faza-1c-interfata.md) — 12 task-uri: ecranul Azi, confirmarea, persoanele, asistentul de tratament în cinci pași.
 - [Testare pe dispozitive reale](docs/rezultate-testare-dispozitive.md) — matricea manuală, de completat per telefon.
 
 ## Stack
