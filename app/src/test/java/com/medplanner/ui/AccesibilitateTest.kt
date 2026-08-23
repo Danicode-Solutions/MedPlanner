@@ -19,10 +19,14 @@ import com.medplanner.ui.alarma.EcranAlarma
 import com.medplanner.ui.azi.EcranAzi
 import com.medplanner.ui.azi.StareAzi
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.istoric.EcranIstoric
+import com.medplanner.ui.istoric.RandIstoric
+import com.medplanner.ui.istoric.StareIstoric
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -189,5 +193,40 @@ class AccesibilitateTest {
         }
 
         compose.onNodeWithText("1 pastilă · După masă").assertIsDisplayed()
+    }
+
+    @Test
+    fun `istoricul ramane lizibil la scala de font dubla`() {
+        val azi = LocalDate.of(2026, 9, 10)
+        laScalaDubla {
+            EcranIstoric(
+                stare = StareIstoric(
+                    zile = listOf(
+                        azi to listOf(
+                            RandIstoric(
+                                dozaId = "d1",
+                                zi = azi,
+                                ora = LocalTime.of(8, 0),
+                                denumire = "Nolpaza",
+                                dozaText = "1 pastilă",
+                                numePersoana = "Maria",
+                                initiala = "M",
+                                culoare = 0xFF1B6CA8.toInt(),
+                                stare = StareDoza.SARITA,
+                                trecuta = true,
+                                intarziereMinute = null,
+                                confirmatLaOra = null,
+                            )
+                        )
+                    )
+                ),
+                azi = azi,
+                laPersoana = {},
+                laInterval = {},
+            )
+        }
+
+        compose.onNodeWithText("Nolpaza").assertIsDisplayed()
+        compose.onNodeWithText("✗ Sărit").assertIsDisplayed()
     }
 }

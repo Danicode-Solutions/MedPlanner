@@ -31,4 +31,15 @@ interface PersoanaDao {
 
     @Query("UPDATE persoane SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id = :id")
     suspend fun stergeLogic(id: String, acum: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insereazaToate(persoane: List<PersoanaEntity>)
+
+    /** Pentru backup: si randurile sterse logic. `sters = 1` e stare, nu absenta. */
+    @Query("SELECT * FROM persoane")
+    suspend fun toateInclusivSterse(): List<PersoanaEntity>
+
+    /** Numai pentru restaurare, sub tranzactie. */
+    @Query("DELETE FROM persoane")
+    suspend fun stergeTot()
 }

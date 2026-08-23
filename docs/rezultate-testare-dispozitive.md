@@ -74,16 +74,48 @@ Proba care contează cel mai mult și singura care nu poate fi grăbită.
 
 Rulează-l din ecranul de configurare. Proba de 15 minute e cea relevantă — se declanșează după ce telefonul a apucat să intre în Doze.
 
+## Probele fazei 2 — backup și restaurare
+
+Testele automate verifică formatul arhivei și restaurarea pe o bază în memorie. Ce nu pot verifica: că fișierul chiar ajunge pe stocarea telefonului, prin selectorul de sistem, și că se citește înapoi de acolo.
+
+### Proba B1 — Backup pe stocare reală
+
+Setări → „Salvează datele într-un fișier". Alege un loc și confirmă.
+
+**Așteptat:** mesajul „Datele au fost salvate în fișierul ales.", iar fișierul apare în locul ales, ca `.zip` care conține `date.json`.
+
+```bash
+adb shell ls -l /sdcard/Download/
+```
+
+### Proba B2 — Restaurare pe telefon curat
+
+Șterge datele aplicației, apoi restaurează arhiva.
+
+```bash
+adb shell pm clear com.medplanner
+```
+
+**Așteptat:** mesajul numără corect rândurile aduse, iar ecranul Azi și fila Persoane arată aceleași date ca înainte.
+
+### Proba B3 — Alarma după restaurare
+
+Imediat după B2, deschide Sănătatea alarmelor.
+
+**Așteptat:** în jurnal apare `armata · pentru <ora primei doze> · restaurare`. Fără el, restaurarea a lăsat motorul de alarme cu o stare veche.
+
 ---
 
 ## Rezultate
 
-| Telefon | Android | Interfață | P1 Doze | P2 Reboot | P3 Update | P4 Fus | P5 Ora de vară | P6 Noaptea | P7 Auto-test | Reglaje necesare |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Emulator Pixel 7 | 14 (API 34) | AOSP | — | — | ✓ | — | — | — | ✓ (0 s) | niciunul |
-| _(telefon real)_ | | | | | | | | | | |
+| Telefon | Android | Interfață | P1 Doze | P2 Reboot | P3 Update | P4 Fus | P5 Ora de vară | P6 Noaptea | P7 Auto-test | B1 Backup | B2 Restaurare | B3 Re-armare | Reglaje necesare |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Emulator Pixel 7 | 14 (API 34) | AOSP | — | — | ✓ | — | — | — | ✓ (0 s) | ✓ | ✓ | ✓ | niciunul |
+| _(telefon real)_ | | | | | | | | | | | | | |
 
 **Ce a confirmat emulatorul, 23 august 2026:** `USE_EXACT_ALARM` se acordă automat la instalare, fără interacțiune. Proba de 60 de secunde a sunat cu întârziere 0 s. `MY_PACKAGE_REPLACED` a fost prins de `ReceptorSistem` la reinstalare și jurnalizat. Probele auto-testului nu apar în statisticile reale.
+
+**Backup, 23 august 2026:** arhiva scrisă prin selectorul de sistem în `/sdcard/Download/medplanner-2026-08-23.zip`, 1478 de octeți, cu `date.json` lizibil și cu aceleași reprezentări ca baza (`dataStart: 20688` zi epocală, `ore: [28800]` secunde). După `pm clear`, restaurarea a raportat „1 persoană, 1 tratament, 14 doze", iar jurnalul a arătat `armata · pentru 24.08 08:00:00 · restaurare`.
 
 **Ce nu poate confirma un emulator** și rămâne obligatoriu pe telefon: Doze real (P1), repornire completă (P2), schimbarea fusului și ora de vară (P4, P5), noaptea pe baterie (P6), și mai ales reglajele proprietare de pornire automată — emulatorul rulează AOSP curat, unde problema pur și simplu nu există.
 

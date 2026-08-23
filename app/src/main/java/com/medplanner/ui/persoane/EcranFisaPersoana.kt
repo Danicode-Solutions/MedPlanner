@@ -30,7 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.medplanner.R
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Tratament
 import com.medplanner.domain.prezentare.descrie
@@ -48,6 +50,7 @@ fun EcranFisaPersoana(
     laStergere: (String) -> Unit,
     laTratamentNou: () -> Unit,
     laEditareTratament: (String) -> Unit,
+    laIstoric: () -> Unit,
     laInapoi: () -> Unit,
 ) {
     val persoana = stare.persoana ?: return
@@ -104,6 +107,14 @@ fun EcranFisaPersoana(
             text = "Aderență: încă nu există doze trecute.",
             style = MaterialTheme.typography.bodyLarge,
         )
+
+        // Procentul de mai sus spune „cât"; istoricul spune „care" si „când".
+        OutlinedButton(
+            onClick = laIstoric,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.istoric_vezi)) }
 
         OutlinedTextField(
             value = nume,
