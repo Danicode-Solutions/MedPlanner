@@ -80,7 +80,12 @@ Rulează-l din ecranul de configurare. Proba de 15 minute e cea relevantă — s
 
 | Telefon | Android | Interfață | P1 Doze | P2 Reboot | P3 Update | P4 Fus | P5 Ora de vară | P6 Noaptea | P7 Auto-test | Reglaje necesare |
 |---|---|---|---|---|---|---|---|---|---|---|
-| _(model)_ | | | | | | | | | | |
+| Emulator Pixel 7 | 14 (API 34) | AOSP | — | — | ✓ | — | — | — | ✓ (0 s) | niciunul |
+| _(telefon real)_ | | | | | | | | | | |
+
+**Ce a confirmat emulatorul, 23 august 2026:** `USE_EXACT_ALARM` se acordă automat la instalare, fără interacțiune. Proba de 60 de secunde a sunat cu întârziere 0 s. `MY_PACKAGE_REPLACED` a fost prins de `ReceptorSistem` la reinstalare și jurnalizat. Probele auto-testului nu apar în statisticile reale.
+
+**Ce nu poate confirma un emulator** și rămâne obligatoriu pe telefon: Doze real (P1), repornire completă (P2), schimbarea fusului și ora de vară (P4, P5), noaptea pe baterie (P6), și mai ales reglajele proprietare de pornire automată — emulatorul rulează AOSP curat, unde problema pur și simplu nu există.
 
 Legendă: ✓ trecut · ✗ eșuat · — netestat
 
