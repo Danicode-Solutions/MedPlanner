@@ -23,6 +23,11 @@ import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 
+sealed interface RezultatConfirmare {
+    data object Reusit : RezultatConfirmare
+    data object OraInViitor : RezultatConfirmare
+}
+
 data class StareAzi(
     val restante: List<DozaCuContext> = emptyList(),
     val aziDupaOra: List<Pair<LocalTime, List<DozaCuContext>>> = emptyList(),
@@ -80,6 +85,21 @@ class ModelAzi @Inject constructor(
 
     fun confirma(dozaId: String) = viewModelScope.launch {
         servicii.confirma(dozaId)
+    }
+
+    /**
+     * Bifare retroactiva. Validarea e sincrona ca ecranul sa poata afisa imediat
+     * refuzul; scrierea pleaca asincron.
+     *
+     * Se accepta doar ore din trecut: „am luat la 23:00" apasat la ora 12:00 e o
+     * greseala de degete, nu o intentie.
+     */
+    fun confirmaLaOra(dozaId: String, ora: LocalTime): RezultatConfirmare {
+        val momentul = ceas.acum().atZone(ceas.zona()).with(ora).toInstant()
+        if (momentul.isAfter(ceas.acum())) return RezultatConfirmare.OraInViitor
+
+        viewModelScope.launch { servicii.confirma(dozaId, momentul) }
+        return RezultatConfirmare.Reusit
     }
 
     fun sari(dozaId: String) = viewModelScope.launch {

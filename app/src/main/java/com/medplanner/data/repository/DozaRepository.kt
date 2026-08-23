@@ -18,6 +18,8 @@ class DozaRepository @Inject constructor(
     private val ceas: Ceas,
 ) {
 
+    suspend fun dupaId(id: String): Doza? = dao.dupaId(id)?.spreDomeniu()
+
     suspend fun urmatoareaScadenta(): Doza? =
         dao.urmatoareaScadenta(ceas.acum().toEpochMilli())?.spreDomeniu()
 

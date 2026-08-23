@@ -65,6 +65,7 @@ class ReceptorSistemTest {
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, programator, jurnal, ceas),
             ceas = ceas,
+            miscariStoc = db.miscareStocDao(),
         )
         logicaSistem = LogicaSistem(servicii, jurnal)
     }

@@ -11,12 +11,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.medplanner.ui.azi.EcranAzi
-import com.medplanner.ui.azi.ModelAzi
-import java.time.LocalTime
+import com.medplanner.ui.azi.RutaAzi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,16 +42,7 @@ class ActivitatePrincipala : ComponentActivity() {
                         startDestination = Destinatie.AZI.ruta,
                         modifier = Modifier.padding(padding),
                     ) {
-                        composable(Destinatie.AZI.ruta) {
-                            val model: ModelAzi = hiltViewModel()
-                            val stare by model.stare.collectAsState()
-                            EcranAzi(
-                                stare = stare,
-                                oraCurenta = LocalTime.now(),
-                                laApasareDoza = { /* panoul de confirmare, Task 4 */ },
-                                laFiltrare = model::filtreazaPersoana,
-                            )
-                        }
+                        composable(Destinatie.AZI.ruta) { RutaAzi() }
                         // Restul ecranelor se completeaza in task-urile urmatoare.
                         composable(Destinatie.PERSOANE.ruta) { Substituent("Persoane") }
                         composable(Destinatie.SETARI.ruta) { Substituent("Setări") }

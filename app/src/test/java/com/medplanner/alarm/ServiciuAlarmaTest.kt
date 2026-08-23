@@ -65,6 +65,7 @@ class ServiciuAlarmaTest {
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, ProgramatorFals(), JurnalAlarme(db.evenimentAlarmaDao(), ceas), ceas),
             ceas = ceas,
+            miscariStoc = db.miscareStocDao(),
         )
         pregatire = PregatireAlarma(doze, persoane, tratamente)
     }

@@ -60,6 +60,7 @@ class ActiuniAlarmaTest {
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, programator, JurnalAlarme(db.evenimentAlarmaDao(), ceas), ceas),
             ceas = ceas,
+            miscariStoc = db.miscareStocDao(),
         )
         actiuni = LogicaActiuni(servicii)
     }

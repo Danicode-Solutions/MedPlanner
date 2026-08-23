@@ -22,6 +22,7 @@ import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.persoana
 import com.medplanner.fixturi.tratamentProgramat
 import com.medplanner.ui.azi.ModelAzi
+import com.medplanner.ui.azi.RezultatConfirmare
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -84,6 +85,7 @@ class ModelAziTest {
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, programator, JurnalAlarme(db.evenimentAlarmaDao(), ceas), ceas),
             ceas = ceas,
+            miscariStoc = db.miscareStocDao(),
         )
     }
 
@@ -192,6 +194,68 @@ class ModelAziTest {
         val stare = creeazaModel().stare.value
         assertThat(stare.laNevoie.map { it.denumire }).containsExactly("Antialgic")
         assertThat(stare.aziDupaOra).isEmpty()
+    }
+
+    @Test
+    fun `confirmarea retroactiva pastreaza momentul ales, nu momentul apasarii`() = runTest {
+        pregatesteDate() // acum e 12:00, restanta e cea de la 08:00
+        val model = creeazaModel()
+        val restanta = model.stare.value.restante.single().doza.id
+
+        val rezultat = model.confirmaLaOra(restanta, LocalTime.of(8, 15))
+
+        assertThat(rezultat).isEqualTo(RezultatConfirmare.Reusit)
+        val asteptat = LocalDateTime.of(2026, 9, 1, 8, 15).atZone(ZONA_RO).toInstant()
+        assertThat(db.dozaDao().dupaId(restanta)?.confirmatLa).isEqualTo(asteptat.toEpochMilli())
+    }
+
+    @Test
+    fun `o ora de confirmare din viitor este respinsa`() = runTest {
+        pregatesteDate()
+        val model = creeazaModel()
+        val restanta = model.stare.value.restante.single().doza.id
+
+        val rezultat = model.confirmaLaOra(restanta, LocalTime.of(23, 0))
+
+        assertThat(rezultat).isEqualTo(RezultatConfirmare.OraInViitor)
+        assertThat(db.dozaDao().dupaId(restanta)?.confirmatLa).isNull()
+    }
+
+    @Test
+    fun `confirmarea scade stocul si lasa urma in registru`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(tratament.copy(stocCurent = 10.0, unitatePeDoza = 1.0))
+        ceas.avanseaza(6 * 3600)
+        val model = creeazaModel()
+
+        model.confirma(model.stare.value.restante.single().doza.id)
+
+        assertThat(db.miscareStocDao().soldul(tratament.id)).isEqualTo(-1.0)
+        assertThat(db.tratamentDao().dupaId(tratament.id)?.stocCurent).isEqualTo(9.0)
+    }
+
+    @Test
+    fun `o doza reconfirmata nu consuma a doua oara din cutie`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(tratament.copy(stocCurent = 10.0, unitatePeDoza = 1.0))
+        ceas.avanseaza(6 * 3600)
+        val model = creeazaModel()
+        val id = model.stare.value.restante.single().doza.id
+
+        servicii.confirma(id)
+        servicii.confirma(id)
+
+        assertThat(db.miscareStocDao().soldul(tratament.id)).isEqualTo(-1.0)
+    }
+
+    @Test
+    fun `un tratament fara stoc urmarit nu produce miscari`() = runTest {
+        pregatesteDate() // stocCurent = null
+        val model = creeazaModel()
+
+        model.confirma(model.stare.value.restante.single().doza.id)
+
+        assertThat(db.miscareStocDao().soldul(tratament.id)).isEqualTo(0.0)
     }
 
     @Test

@@ -54,4 +54,9 @@
     <string name="nav_azi">Azi</string>
     <string name="nav_persoane">Persoane</string>
     <string name="nav_setari">Setări</string>
+
+    <string name="confirmare_alta_ora">Am luat la altă oră</string>
+    <string name="confirmare_ora_in_viitor">Ora aleasă e în viitor. Alege o oră care a trecut.</string>
+    <string name="confirmare_alege">Alege</string>
+    <string name="confirmare_renunta">Renunță</string>
 </resources>

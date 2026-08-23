@@ -65,6 +65,7 @@ class LucratorPazaTest {
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = motor,
             ceas = ceas,
+            miscariStoc = db.miscareStocDao(),
         )
         logicaPaza = LogicaPaza(doze, programator, motor, jurnal, ceas)
     }

@@ -2,11 +2,17 @@ package com.medplanner.aplicatie
 
 import com.medplanner.alarm.MotorAlarme
 import com.medplanner.data.RegeneratorDoze
+import com.medplanner.data.db.dao.MiscareStocDao
+import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.Ceas
+import com.medplanner.domain.model.Doza
+import com.medplanner.domain.model.MotivStoc
+import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Tratament
 import java.time.Instant
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,11 +33,47 @@ class ServiciiDoze @Inject constructor(
     private val regenerator: RegeneratorDoze,
     private val motor: MotorAlarme,
     private val ceas: Ceas,
+    private val miscariStoc: MiscareStocDao,
 ) {
 
     suspend fun confirma(dozaId: String, laMomentul: Instant? = null) {
+        // Starea dinainte decide daca stocul trebuie scazut. O doza deja
+        // confirmata, reconfirmata din greseala, nu are voie sa consume a doua
+        // oara din cutie.
+        val inainte = doze.dupaId(dozaId)
         doze.confirma(dozaId, laMomentul ?: ceas.acum())
+        if (inainte != null && inainte.stare != StareDoza.LUATA) {
+            scadeStoc(inainte)
+        }
         motor.rearmeaza("confirmare")
+    }
+
+    /**
+     * Registru plus sold curent. Registrul explica discrepantele fata de
+     * realitate; soldul e ce se afiseaza si ce declanseaza avertizarea de prag.
+     */
+    private suspend fun scadeStoc(doza: Doza) {
+        val tratament = tratamente.dupaId(doza.tratamentId) ?: return
+        val stoc = tratament.stocCurent ?: return // stoc neurmarit pentru acest tratament
+
+        val acum = ceas.acum()
+        miscariStoc.insereaza(
+            MiscareStocEntity(
+                id = UUID.randomUUID().toString(),
+                gospodarieId = tratament.gospodarieId,
+                tratamentId = tratament.id,
+                delta = -tratament.unitatePeDoza,
+                motiv = MotivStoc.DOZA,
+                dozaId = doza.id,
+                laData = acum.toEpochMilli(),
+                creatLa = acum.toEpochMilli(),
+                modificatLa = acum.toEpochMilli(),
+                dispozitivOrigine = tratament.dispozitivOrigine,
+                sters = false,
+                sincronizatLa = null,
+            )
+        )
+        tratamente.salveaza(tratament.copy(stocCurent = stoc - tratament.unitatePeDoza))
     }
 
     suspend fun sari(dozaId: String) {
