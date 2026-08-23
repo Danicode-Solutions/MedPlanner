@@ -116,6 +116,28 @@ interface DozaDao {
     )
     fun restanteCuContext(acum: Long): Flow<List<DozaCuContext>>
 
+    /**
+     * Istoricul: acelasi context ca ecranul Azi, dar pe un interval, optional
+     * pentru o singura persoana, cel mai recent intai.
+     *
+     * `:persoanaId IS NULL OR ...` tine ambele cazuri intr-o singura interogare;
+     * doua metode aproape identice ar diverge la prima modificare a JOIN-urilor.
+     */
+    @Query(
+        """
+        SELECT d.*, t.denumire AS denumire, t.doza AS dozaText, t.relatieMasa AS relatieMasa,
+               p.nume AS numePersoana, p.initiala AS initiala, p.culoare AS culoare
+        FROM doze d
+        JOIN tratamente t ON t.id = d.tratamentId AND t.sters = 0
+        JOIN persoane p ON p.id = d.persoanaId AND p.sters = 0
+        WHERE d.sters = 0
+          AND (:persoanaId IS NULL OR d.persoanaId = :persoanaId)
+          AND COALESCE(d.amanatPanaLa, d.programatLa) BETWEEN :de AND :panaLa
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa) DESC
+        """
+    )
+    fun istoric(persoanaId: String?, de: Long, panaLa: Long): Flow<List<DozaCuContext>>
+
     @Query(
         """
         SELECT * FROM doze

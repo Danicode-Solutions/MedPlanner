@@ -42,6 +42,9 @@ class DozaRepository @Inject constructor(
     fun restanteCuContext(acum: Instant): Flow<List<DozaCuContext>> =
         dao.restanteCuContext(acum.toEpochMilli())
 
+    fun istoric(persoanaId: String?, de: Instant, panaLa: Instant): Flow<List<DozaCuContext>> =
+        dao.istoric(persoanaId, de.toEpochMilli(), panaLa.toEpochMilli())
+
     fun alePersoaneiIntre(persoanaId: String, de: Instant, panaLa: Instant): Flow<List<Doza>> =
         dao.alePersoaneiIntre(persoanaId, de.toEpochMilli(), panaLa.toEpochMilli())
             .map { lista -> lista.map { it.spreDomeniu() } }
