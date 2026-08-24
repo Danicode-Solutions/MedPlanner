@@ -88,4 +88,17 @@
     <string name="sincronizare_explicatie">Datele se trimit între telefoanele din familie. Alarmele sună oricum, chiar și fără internet.</string>
     <string name="sincronizare_acum">Sincronizează acum</string>
     <string name="sincronizare_de_trimis">%1$d modificări așteaptă să plece.</string>
+
+    <string name="telefon_titlu">Acest telefon</string>
+    <string name="telefon_nume">Numele telefonului</string>
+    <string name="telefon_ingrijitor">Sunt îngrijitor</string>
+    <string name="telefon_ingrijitor_explicatie">Primești o alertă dacă cineva nu confirmă un medicament la timp. Alarmele proprii nu se schimbă.</string>
+    <string name="telefon_altele">Celelalte telefoane: %1$s</string>
+    <string name="telefon_singur">Deocamdată e singurul telefon din gospodărie.</string>
+
+    <string name="fisa_proprietar">Alarmele sună pe</string>
+    <string name="fisa_proprietar_oricare">Toate telefoanele</string>
+    <string name="fisa_escaladare">Alertează îngrijitorul dacă nu confirmă în</string>
+    <string name="fisa_escaladare_niciodata">Niciodată</string>
+    <string name="fisa_escaladare_minute">%1$d min</string>
 </resources>

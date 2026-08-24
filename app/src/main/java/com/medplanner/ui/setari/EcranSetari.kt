@@ -44,6 +44,7 @@ fun EcranSetari(
     // ramane fara dependente de `Uri` sau de lansatoare de activitati.
     sectiuneBackup: @Composable () -> Unit,
     sectiuneSincronizare: @Composable () -> Unit,
+    sectiuneAcestTelefon: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -113,6 +114,9 @@ fun EcranSetari(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) { Text(stringResource(R.string.autotest_porneste)) }
+
+        HorizontalDivider()
+        sectiuneAcestTelefon()
 
         HorizontalDivider()
         sectiuneSincronizare()
