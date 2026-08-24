@@ -4,6 +4,7 @@ import com.medplanner.data.IdentitateDispozitiv
 import com.medplanner.data.db.dao.DispozitivDao
 import com.medplanner.data.db.dao.DozaDao
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.data.db.proiectie.DozaDeVegheat
 import com.medplanner.data.mapper.spreDomeniu
 import com.medplanner.data.mapper.spreEntitate
 import com.medplanner.domain.Ceas
@@ -51,6 +52,14 @@ class DozaRepository @Inject constructor(
      * lumea — inclusiv inainte de prima inrolare, cand tabela e goala.
      */
     private suspend fun armezPentruToti(): Boolean = dispozitive.numar() <= 1
+
+    /**
+     * Ultimele doua zile de doze in asteptare cu escaladare. Doua zile, nu
+     * treizeci: o restanta veche e o problema de aderenta, nu o urgenta despre
+     * care sa suni pe cineva la trei noaptea.
+     */
+    suspend fun deVegheat(): List<DozaDeVegheat> =
+        dao.deVegheat(ceas.acum().minus(Duration.ofDays(2)).toEpochMilli())
 
     /**
      * Proiectiile pentru ecranul Azi se expun ca atare, fara mapare spre domeniu:

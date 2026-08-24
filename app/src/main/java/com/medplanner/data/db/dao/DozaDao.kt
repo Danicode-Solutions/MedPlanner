@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.data.db.proiectie.DozaDeVegheat
 import com.medplanner.data.db.proiectie.UltimaLuare
 import kotlinx.coroutines.flow.Flow
 
@@ -218,6 +219,36 @@ interface DozaDao {
 
     @Query("UPDATE doze SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id IN (:ids)")
     suspend fun stergeLogic(ids: List<String>, acum: Long)
+
+    /**
+     * Dozele in asteptare pentru care un ingrijitor ar putea avea nevoie sa fie
+     * alertat.
+     *
+     * LEFT JOIN pe dispozitive, nu JOIN: o persoana fara dispozitiv propriu
+     * trebuie sa apara oricum — e chiar cazul in care nu se stie nimic despre
+     * ea si trebuie alertat.
+     *
+     * Fereastra inferioara taie dozele foarte vechi: o restanta de acum doua
+     * luni n-are nevoie de o alerta de escaladare la fiecare repornire.
+     */
+    @Query(
+        """
+        SELECT d.*, p.nume AS numePersoana, t.denumire AS denumire,
+               p.escaladareMinute AS escaladareMinute,
+               p.dispozitivProprietarId AS dispozitivProprietarId,
+               disp.ultimaSincronizare AS ultimaSincronizareProprietar
+        FROM doze d
+        JOIN persoane p ON p.id = d.persoanaId AND p.sters = 0
+        JOIN tratamente t ON t.id = d.tratamentId AND t.sters = 0
+        LEFT JOIN dispozitive disp ON disp.id = p.dispozitivProprietarId AND disp.sters = 0
+        WHERE d.sters = 0
+          AND d.stare = 'IN_ASTEPTARE'
+          AND p.escaladareMinute IS NOT NULL
+          AND COALESCE(d.amanatPanaLa, d.programatLa) >= :de
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa)
+        """
+    )
+    suspend fun deVegheat(de: Long): List<DozaDeVegheat>
 
     /** Numai pentru teste: numara inclusiv randurile sterse logic. */
     @Query("SELECT COUNT(*) FROM doze")
