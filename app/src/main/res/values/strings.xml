@@ -101,4 +101,18 @@
     <string name="fisa_escaladare">Alertează îngrijitorul dacă nu confirmă în</string>
     <string name="fisa_escaladare_niciodata">Niciodată</string>
     <string name="fisa_escaladare_minute">%1$d min</string>
+
+    <string name="poza_titlu">Poza cutiei</string>
+    <string name="poza_explicatie">Se vede mare pe ecranul de alarmă. Ajută la găsirea cutiei corecte dintre mai multe asemănătoare.</string>
+    <string name="poza_fa">Fă o poză</string>
+    <string name="poza_alege">Alege din galerie</string>
+    <string name="poza_sterge">Șterge poza</string>
+    <string name="poza_lipsa">Poza nu e pe acest telefon.</string>
+
+    <string name="raport_buton">Raport pentru medic</string>
+    <string name="raport_alege_persoana">Alege o persoană ca să poți genera raportul.</string>
+    <string name="raport_se_pregateste">Pregătesc raportul…</string>
+    <string name="raport_esuat">Nu am putut pregăti raportul.</string>
+    <string name="raport_subiect">Raport MedPlanner</string>
+    <string name="raport_trimite">Trimite raportul</string>
 </resources>
