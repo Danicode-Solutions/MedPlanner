@@ -9,6 +9,7 @@ import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.ProgramatorFals
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.repository.DispozitivRepository
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -90,6 +91,7 @@ class SincronizatorTest {
             transport = transport,
             servicii = servicii,
             stare = db.stareSincronizareDao(),
+            dispozitive = DispozitivRepository(db.dispozitivDao(), ceas, identitate),
         )
     }
 
@@ -203,6 +205,7 @@ class SincronizatorTest {
             transport = TransportNeconfigurat(),
             servicii = servicii,
             stare = db.stareSincronizareDao(),
+            dispozitive = DispozitivRepository(db.dispozitivDao(), ceas, identitate),
         )
 
         val raport = fara.ruleaza("test")
