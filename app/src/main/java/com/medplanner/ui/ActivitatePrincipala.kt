@@ -197,6 +197,7 @@ class ActivitatePrincipala : ComponentActivity() {
                                 laIstoric = {
                                     navController.navigate(Rute.istoricPersoana(persoanaId))
                                 },
+
                                 laInapoi = { navController.popBackStack() },
                             )
                         }

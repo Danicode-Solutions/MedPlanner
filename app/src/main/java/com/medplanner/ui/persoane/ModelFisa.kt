@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medplanner.aplicatie.ServiciiDoze
+import com.medplanner.data.db.entitate.DispozitivEntity
+import com.medplanner.data.repository.DispozitivRepository
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -43,6 +45,12 @@ data class StareFisa(
     val oprite: List<TratamentInFisa> = emptyList(),
     /** `null` cand nu exista nicio doza trecuta — zero la suta ar arata ca un esec. */
     val aderenta: Double? = null,
+    /**
+     * Telefoanele din gospodarie, pentru alegerea proprietarului.
+     *
+     * Cu cel mult unul, intrebarea n-are sens si ecranul n-o pune.
+     */
+    val dispozitive: List<DispozitivEntity> = emptyList(),
 )
 
 @HiltViewModel
@@ -50,6 +58,7 @@ class ModelFisa @Inject constructor(
     persoane: PersoanaRepository,
     tratamente: TratamentRepository,
     doze: DozaRepository,
+    dispozitive: DispozitivRepository,
     private val servicii: ServiciiDoze,
     private val ceas: Ceas,
     stareSalvata: SavedStateHandle,
@@ -64,7 +73,8 @@ class ModelFisa @Inject constructor(
         persoane.dupaIdFlow(persoanaId),
         tratamente.alePersoanei(persoanaId),
         doze.alePersoaneiIntre(persoanaId, cuTreizecideZileInUrma, acum),
-    ) { persoana, toateTratamentele, dozeRecente ->
+        dispozitive.toate(),
+    ) { persoana, toateTratamentele, dozeRecente, toateDispozitivele ->
         val cuIstoric = dozeRecente
             .filter { it.stare != StareDoza.IN_ASTEPTARE }
             .map { it.tratamentId }
@@ -85,6 +95,7 @@ class ModelFisa @Inject constructor(
                 dozeRecente.map { DozaInIstoric(it.programatLa, it.stare) },
                 acum,
             ),
+            dispozitive = toateDispozitivele,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, StareFisa())
 

@@ -104,6 +104,23 @@ Imediat după B2, deschide Sănătatea alarmelor.
 
 **Așteptat:** în jurnal apare `armata · pentru <ora primei doze> · restaurare`. Fără el, restaurarea a lăsat motorul de alarme cu o stare veche.
 
+## Probele fazei 3B — rutare și escaladare
+
+Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din ce urmează nu se poate verifica pe unul singur, și nici pe emulator.
+
+Înainte: pe fiecare telefon, Setări → dă-i un nume distinct. Escaladarea cere ca telefonul îngrijitorului să aibă „Sunt îngrijitor" bifat.
+
+| # | Proba | Cum se verifică | Rezultat |
+|---|---|---|---|
+| E1 | Rutare | Persoană atribuită telefonului A. La ora dozei sună **numai** A | |
+| E2 | Persoană fără proprietar | „Toate telefoanele" ales. Sună pe amândouă — fail-safe, nu defect | |
+| E3 | Escaladare | A nu confirmă. La +escaladare, B primește notificare, **fără** ecran plin | |
+| E4 | Escaladare stinsă | A confirmă înainte de prag. B nu primește nimic | |
+| E5 | Telefon offline | A în modul avion peste o oră. B alertează cu „nu s-a sincronizat" | |
+| E6 | Alarmele proprii neatinse | Pe tot parcursul, alarmele de doză ale lui B sună normal | |
+
+**E6 e cea care contează cel mai mult.** Escaladarea n-are voie să strice ce funcționa; un `PendingIntent` prost ales ar face exact asta, și s-ar vedea abia a doua zi dimineața.
+
 ---
 
 ## Rezultate

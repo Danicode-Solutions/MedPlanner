@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -42,6 +45,7 @@ import com.medplanner.ui.comun.PastilaPersoana
 import com.medplanner.ui.comun.dataInCuvinte
 import java.time.LocalDate
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EcranFisaPersoana(
     stare: StareFisa,
@@ -61,6 +65,8 @@ fun EcranFisaPersoana(
     var medic by remember(persoana.id) { mutableStateOf(persoana.medicNume.orEmpty()) }
     var telefon by remember(persoana.id) { mutableStateOf(persoana.medicTelefon.orEmpty()) }
     var dataNasterii by remember(persoana.id) { mutableStateOf(persoana.dataNasterii) }
+    var proprietar by remember(persoana.id) { mutableStateOf(persoana.dispozitivProprietarId) }
+    var escaladare by remember(persoana.id) { mutableStateOf(persoana.escaladareMinute) }
     var alegeData by remember { mutableStateOf(false) }
     var deSters by remember { mutableStateOf<Tratament?>(null) }
 
@@ -71,6 +77,8 @@ fun EcranFisaPersoana(
             persoana.copy(
                 nume = nume.trim().ifBlank { persoana.nume },
                 dataNasterii = dataNasterii,
+                dispozitivProprietarId = proprietar,
+                escaladareMinute = escaladare,
                 note = note,
                 medicNume = medic.trim().ifBlank { null },
                 medicTelefon = telefon.trim().ifBlank { null },
@@ -136,6 +144,47 @@ fun EcranFisaPersoana(
                     ?.let { "Data nașterii: ${dataInCuvinte(it)}" }
                     ?: "Adaugă data nașterii"
             )
+        }
+
+        // Amandoua intrebarile au sens numai cu mai multe telefoane in
+        // gospodarie. Pe un telefon singur ar fi doua randuri de zgomot intr-un
+        // ecran folosit de cineva de 75 de ani.
+        if (stare.dispozitive.size > 1) {
+            Text(stringResource(R.string.fisa_proprietar), style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = proprietar == null,
+                    onClick = { proprietar = null },
+                    label = { Text(stringResource(R.string.fisa_proprietar_oricare)) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+                stare.dispozitive.forEach { dispozitiv ->
+                    FilterChip(
+                        selected = proprietar == dispozitiv.id,
+                        onClick = { proprietar = dispozitiv.id },
+                        label = { Text(dispozitiv.nume) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
+
+            Text(stringResource(R.string.fisa_escaladare), style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = escaladare == null,
+                    onClick = { escaladare = null },
+                    label = { Text(stringResource(R.string.fisa_escaladare_niciodata)) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+                listOf(15, 30, 60).forEach { minute ->
+                    FilterChip(
+                        selected = escaladare == minute,
+                        onClick = { escaladare = minute },
+                        label = { Text(stringResource(R.string.fisa_escaladare_minute, minute)) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
         }
 
         OutlinedTextField(
