@@ -9,6 +9,7 @@ import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ZONA_RO
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -38,7 +39,7 @@ class MotorAlarmeTest {
             .build()
         programator = ProgramatorFals()
         motor = MotorAlarme(
-            doze = DozaRepository(db.dozaDao(), ceas),
+            doze = dozaRepository(db, ceas),
             programator = programator,
             jurnal = JurnalAlarme(db.evenimentAlarmaDao(), ceas),
             ceas = ceas,

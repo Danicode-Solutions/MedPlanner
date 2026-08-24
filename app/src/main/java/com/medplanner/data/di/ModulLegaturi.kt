@@ -4,6 +4,8 @@ import com.medplanner.data.CeasSistem
 import com.medplanner.data.IdentitateDispozitiv
 import com.medplanner.data.IdentitateDispozitivPref
 import com.medplanner.alarm.ProgramatorAlarmManager
+import com.medplanner.alarm.ProgramatorVegheAlarmManager
+import com.medplanner.domain.alarma.ProgramatorVeghe
 import com.medplanner.data.sincronizare.CerereSincronizare
 import com.medplanner.data.sincronizare.CerereSincronizareWorkManager
 import com.medplanner.data.sincronizare.TransportNeconfigurat
@@ -46,4 +48,10 @@ abstract class ModulLegaturi {
     abstract fun transportSincronizare(
         implementare: TransportNeconfigurat,
     ): TransportSincronizare
+
+    @Binds
+    @Singleton
+    abstract fun programatorVeghe(
+        implementare: ProgramatorVegheAlarmManager,
+    ): ProgramatorVeghe
 }

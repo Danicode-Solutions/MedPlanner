@@ -1,6 +1,8 @@
 package com.medplanner.data.sincronizare
 
+import com.medplanner.data.db.dao.DispozitivDao
 import com.medplanner.data.db.dao.DozaDao
+import com.medplanner.data.db.dao.GospodarieDao
 import com.medplanner.data.db.dao.MiscareStocDao
 import com.medplanner.data.db.dao.PersoanaDao
 import com.medplanner.data.db.dao.TratamentDao
@@ -16,6 +18,8 @@ class Outbox @Inject constructor(
     private val tratamente: TratamentDao,
     private val doze: DozaDao,
     private val miscari: MiscareStocDao,
+    private val dispozitive: DispozitivDao,
+    private val gospodarii: GospodarieDao,
     private val ceas: Ceas,
 ) {
 
@@ -28,6 +32,8 @@ class Outbox @Inject constructor(
                 acum.minus(Duration.ofDays(ZILE_FEREASTRA_SINCRONIZARE)).toEpochMilli()
             ),
             miscariStoc = miscari.deTrimis(),
+            dispozitive = dispozitive.deTrimis(),
+            gospodarii = gospodarii.deTrimis(),
             pana = acum.toEpochMilli(),
         )
     }
@@ -51,6 +57,8 @@ class Outbox @Inject constructor(
         lot.tratamente.forEach { tratamente.marcheazaSincronizat(it.id, it.modificatLa) }
         lot.doze.forEach { doze.marcheazaSincronizat(it.id, it.modificatLa) }
         lot.miscariStoc.forEach { miscari.marcheazaSincronizat(it.id, it.modificatLa) }
+        lot.dispozitive.forEach { dispozitive.marcheazaSincronizat(it.id, it.modificatLa) }
+        lot.gospodarii.forEach { gospodarii.marcheazaSincronizat(it.id, it.modificatLa) }
     }
 
     companion object {

@@ -14,6 +14,7 @@ import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.tratamentProgramat
 import kotlinx.coroutines.test.runTest
@@ -59,7 +60,7 @@ class ReceptorSistemTest {
             .build()
         programator = ProgramatorFals()
         jurnal = JurnalAlarme(db.evenimentAlarmaDao(), ceas)
-        val doze = DozaRepository(db.dozaDao(), ceas)
+        val doze = dozaRepository(db, ceas)
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),

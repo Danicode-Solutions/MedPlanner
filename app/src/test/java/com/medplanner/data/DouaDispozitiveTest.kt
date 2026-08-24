@@ -9,6 +9,7 @@ import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.ProgramatorFals
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.repository.DispozitivRepository
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -70,7 +71,7 @@ class DouaDispozitiveTest {
                 override val gospodarieId = "gosp"
             }
 
-            val doze = DozaRepository(db.dozaDao(), ceas)
+            val doze = DozaRepository(db.dozaDao(), ceas, db.dispozitivDao(), identitate)
             servicii = ServiciiDoze(
                 doze = doze,
                 tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),
@@ -82,18 +83,24 @@ class DouaDispozitiveTest {
             )
 
             sincronizator = Sincronizator(
-                outbox = Outbox(db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(), ceas),
+                outbox = Outbox(
+                    db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(),
+                    db.dispozitivDao(), db.gospodarieDao(), ceas,
+                ),
                 aplicator = AplicatorRemote(
                     baza = db,
                     persoane = db.persoanaDao(),
                     tratamente = db.tratamentDao(),
                     doze = db.dozaDao(),
                     miscari = db.miscareStocDao(),
+                    dispozitive = db.dispozitivDao(),
+                    gospodarii = db.gospodarieDao(),
                     stare = db.stareSincronizareDao(),
                 ),
                 transport = cloud.transport(),
                 servicii = servicii,
                 stare = db.stareSincronizareDao(),
+                dispozitive = DispozitivRepository(db.dispozitivDao(), ceas, identitate),
             )
         }
     }
@@ -267,14 +274,35 @@ class DouaDispozitiveTest {
     }
 
     @Test
-    fun `randurile identice nu circula la nesfarsit intre telefoane`() = runTest {
+    fun `randurile de date nu circula la nesfarsit intre telefoane`() = runTest {
         a.servicii.salveazaPersoana(persoana(nume = "Maria"))
         sincronizeazaPanaLaLiniste()
 
-        // Dupa ce totul s-a asezat, o runda in plus nu trebuie sa mai trimita nimic.
+        // Dupa ce totul s-a asezat, nicio persoana, niciun tratament si nicio
+        // doza nu mai are ce cauta in outbox.
+        val ramase = Outbox(
+            a.db.persoanaDao(), a.db.tratamentDao(), a.db.dozaDao(), a.db.miscareStocDao(),
+            a.db.dispozitivDao(), a.db.gospodarieDao(), a.ceas,
+        ).aduna()
+
+        assertThat(ramase.persoane).isEmpty()
+        assertThat(ramase.tratamente).isEmpty()
+        assertThat(ramase.doze).isEmpty()
+        assertThat(ramase.miscariStoc).isEmpty()
+    }
+
+    @Test
+    fun `semnul de viata pleaca la fiecare runda, deliberat`() = runTest {
+        a.servicii.salveazaPersoana(persoana(nume = "Maria"))
+        sincronizeazaPanaLaLiniste()
+
         val raport = a.sincronizator.ruleaza("test")
 
-        assertThat(raport.trimise).isEqualTo(0)
+        // Sincronizarea NU se linisteste complet, si asta e scopul: randul
+        // propriu e pulsul dupa care celalalt telefon judeca daca datele mele
+        // sunt proaspete. Un rand mic la fiecare 15 minute e pretul informatiei
+        // care distinge „n-a confirmat" de „telefonul e mort".
+        assertThat(raport.trimise).isEqualTo(1)
     }
 
     @Test

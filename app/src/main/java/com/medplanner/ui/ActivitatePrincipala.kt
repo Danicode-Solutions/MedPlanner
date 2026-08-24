@@ -35,6 +35,7 @@ import com.medplanner.ui.setari.EcranSetari
 import com.medplanner.ui.setari.ModelBackup
 import com.medplanner.ui.setari.ModelSetari
 import com.medplanner.ui.setari.ModelSincronizare
+import com.medplanner.ui.setari.SectiuneAcestTelefon
 import com.medplanner.ui.setari.SectiuneBackup
 import com.medplanner.ui.setari.SectiuneSincronizare
 import com.medplanner.ui.setari.numeArhiva
@@ -165,6 +166,14 @@ class ActivitatePrincipala : ComponentActivity() {
                                         laSincronizareAcum = { modelSinc.sincronizeazaAcum() },
                                     )
                                 },
+                                sectiuneAcestTelefon = {
+                                    val telefon by model.acestTelefon.collectAsState()
+                                    SectiuneAcestTelefon(
+                                        stare = telefon,
+                                        laNume = { model.redenumesteTelefonul(it) },
+                                        laIngrijitor = { model.seteazaIngrijitor(it) },
+                                    )
+                                },
                             )
                         }
                         composable(
@@ -188,6 +197,7 @@ class ActivitatePrincipala : ComponentActivity() {
                                 laIstoric = {
                                     navController.navigate(Rute.istoricPersoana(persoanaId))
                                 },
+
                                 laInapoi = { navController.popBackStack() },
                             )
                         }

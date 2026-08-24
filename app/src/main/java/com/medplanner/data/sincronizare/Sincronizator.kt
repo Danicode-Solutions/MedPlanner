@@ -2,6 +2,7 @@ package com.medplanner.data.sincronizare
 
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.db.dao.StareSincronizareDao
+import com.medplanner.data.repository.DispozitivRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,6 +38,7 @@ class Sincronizator @Inject constructor(
     private val transport: TransportSincronizare,
     private val servicii: ServiciiDoze,
     private val stare: StareSincronizareDao,
+    private val dispozitive: DispozitivRepository,
 ) {
 
     suspend fun ruleaza(sursa: String): RaportSincronizare {
@@ -82,6 +84,12 @@ class Sincronizator @Inject constructor(
         if (raport.aAtinsDoze) {
             servicii.dupaSincronizare()
         }
+
+        // Semnul de viata pleaca la runda urmatoare, nu la asta: il scriem dupa
+        // ce outbox-ul a fost deja adunat. E in regula — decalajul e de cel mult
+        // un interval periodic, iar pragul dupa care un ingrijitor se alarmeaza
+        // (o ora) e mult mai mare decat el.
+        runCatching { dispozitive.insemneazaSincronizare() }
 
         return RaportSincronizare(
             trimise = trimise,

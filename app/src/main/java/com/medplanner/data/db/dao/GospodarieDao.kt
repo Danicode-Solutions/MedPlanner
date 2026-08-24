@@ -23,4 +23,21 @@ interface GospodarieDao {
 
     @Query("DELETE FROM gospodarii")
     suspend fun stergeTot()
+
+    /**
+     * Si randurile sterse logic. Fuziunea trebuie sa le vada: altfel o stergere
+     * locala arata ca absenta, iar randul remote e rescris la fiecare runda.
+     */
+    @Query("SELECT * FROM gospodarii WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): GospodarieEntity?
+
+    @Query("SELECT * FROM gospodarii WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
+    suspend fun deTrimis(): List<GospodarieEntity>
+
+    /** Vezi `PersoanaDao.marcheazaSincronizat` pentru de ce conditia pe versiune. */
+    @Query(
+        "UPDATE gospodarii SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

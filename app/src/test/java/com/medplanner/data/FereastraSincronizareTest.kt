@@ -45,6 +45,8 @@ class FereastraSincronizareTest {
             tratamente = db.tratamentDao(),
             doze = db.dozaDao(),
             miscari = db.miscareStocDao(),
+            dispozitive = db.dispozitivDao(),
+            gospodarii = db.gospodarieDao(),
             ceas = ceas,
         )
     }

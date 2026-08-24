@@ -2,6 +2,7 @@ package com.medplanner.data.db.entitate
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.medplanner.domain.sincronizare.RandSincronizabil
 import kotlinx.serialization.Serializable
 
 /**
@@ -12,12 +13,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 @Entity(tableName = "gospodarii")
 data class GospodarieEntity(
-    @PrimaryKey val id: String,
+    @PrimaryKey override val id: String,
     val nume: String,
     val creatDe: String,
     val creatLa: Long,
-    val modificatLa: Long,
-    val dispozitivOrigine: String,
+    override val modificatLa: Long,
+    override val dispozitivOrigine: String,
     val sters: Boolean,
     val sincronizatLa: Long?,
-)
+) : RandSincronizabil

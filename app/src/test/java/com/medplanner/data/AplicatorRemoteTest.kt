@@ -43,6 +43,8 @@ class AplicatorRemoteTest {
             tratamente = db.tratamentDao(),
             doze = db.dozaDao(),
             miscari = db.miscareStocDao(),
+            dispozitive = db.dispozitivDao(),
+            gospodarii = db.gospodarieDao(),
             stare = db.stareSincronizareDao(),
         )
     }
@@ -210,6 +212,8 @@ class AplicatorRemoteTest {
             tratamente = db.tratamentDao(),
             doze = db.dozaDao(),
             miscari = MiscareStocDaoCareArunca(db.miscareStocDao()),
+            dispozitive = db.dispozitivDao(),
+            gospodarii = db.gospodarieDao(),
             stare = db.stareSincronizareDao(),
         )
 

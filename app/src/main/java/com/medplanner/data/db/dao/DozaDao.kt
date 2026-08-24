@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.data.db.proiectie.DozaDeVegheat
 import com.medplanner.data.db.proiectie.UltimaLuare
 import kotlinx.coroutines.flow.Flow
 
@@ -37,6 +38,64 @@ interface DozaDao {
         """
     )
     suspend fun urmatoareaScadenta(acum: Long): DozaEntity?
+
+    /**
+     * Prima doza scadenta DINTRE CELE CARE MA PRIVESC.
+     *
+     * `:pentruToti` vine din regula pura `armezPentru`: e adevarat cand
+     * gospodaria are cel mult un dispozitiv. Conditia pe
+     * `dispozitivProprietarId IS NULL` e cealalta jumatate a aceleiasi reguli —
+     * o persoana pe care nimeni nu si-a asumat-o suna pe toate telefoanele.
+     *
+     * LEFT JOIN, nu JOIN. O doza a carei persoana lipseste din baza — replicarea
+     * poate aduce dozele inaintea persoanei — trebuie sa sune, nu sa taca: cu
+     * `p.dispozitivProprietarId IS NULL` adevarat pe randul absent, ea intra in
+     * aceeasi ramura de siguranta ca o persoana fara proprietar.
+     *
+     * `p.id IS NULL OR p.sters = 0` e cealalta jumatate: o persoana care exista
+     * si a fost stearsa logic NU trebuie sa mai sune. Absenta si stergerea sunt
+     * lucruri diferite si se trateaza diferit.
+     */
+    @Query(
+        """
+        SELECT d.* FROM doze d
+        LEFT JOIN persoane p ON p.id = d.persoanaId
+        WHERE d.sters = 0
+          AND d.stare = 'IN_ASTEPTARE'
+          AND COALESCE(d.amanatPanaLa, d.programatLa) > :acum
+          AND (p.id IS NULL OR p.sters = 0)
+          AND (:pentruToti OR p.dispozitivProprietarId IS NULL OR p.dispozitivProprietarId = :eu)
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa) ASC
+        LIMIT 1
+        """
+    )
+    suspend fun urmatoareaScadentaRutata(acum: Long, eu: String, pentruToti: Boolean): DozaEntity?
+
+    /**
+     * Aceeasi rutare pentru cainele de paza.
+     *
+     * Filtrul trebuie sa fie aici, nu in MotorAlarme: paza citeste direct, iar
+     * un filtru pus doar la armare ar face-o sa sune dozele altcuiva la 30 de
+     * minute dupa, pe telefonul gresit.
+     */
+    @Query(
+        """
+        SELECT d.* FROM doze d
+        LEFT JOIN persoane p ON p.id = d.persoanaId
+        WHERE d.sters = 0
+          AND d.stare = 'IN_ASTEPTARE'
+          AND COALESCE(d.amanatPanaLa, d.programatLa) <= :acum
+          AND d.declansatLa IS NULL
+          AND (p.id IS NULL OR p.sters = 0)
+          AND (:pentruToti OR p.dispozitivProprietarId IS NULL OR p.dispozitivProprietarId = :eu)
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa) ASC
+        """
+    )
+    suspend fun ratateNedeclansateRutate(
+        acum: Long,
+        eu: String,
+        pentruToti: Boolean,
+    ): List<DozaEntity>
 
     /** Doze cu ora efectiva trecuta care nu au sunat niciodata. Sursa de adevar a cainelui de paza. */
     @Query(
@@ -160,6 +219,36 @@ interface DozaDao {
 
     @Query("UPDATE doze SET sters = 1, modificatLa = :acum, sincronizatLa = NULL WHERE id IN (:ids)")
     suspend fun stergeLogic(ids: List<String>, acum: Long)
+
+    /**
+     * Dozele in asteptare pentru care un ingrijitor ar putea avea nevoie sa fie
+     * alertat.
+     *
+     * LEFT JOIN pe dispozitive, nu JOIN: o persoana fara dispozitiv propriu
+     * trebuie sa apara oricum — e chiar cazul in care nu se stie nimic despre
+     * ea si trebuie alertat.
+     *
+     * Fereastra inferioara taie dozele foarte vechi: o restanta de acum doua
+     * luni n-are nevoie de o alerta de escaladare la fiecare repornire.
+     */
+    @Query(
+        """
+        SELECT d.*, p.nume AS numePersoana, t.denumire AS denumire,
+               p.escaladareMinute AS escaladareMinute,
+               p.dispozitivProprietarId AS dispozitivProprietarId,
+               disp.ultimaSincronizare AS ultimaSincronizareProprietar
+        FROM doze d
+        JOIN persoane p ON p.id = d.persoanaId AND p.sters = 0
+        JOIN tratamente t ON t.id = d.tratamentId AND t.sters = 0
+        LEFT JOIN dispozitive disp ON disp.id = p.dispozitivProprietarId AND disp.sters = 0
+        WHERE d.sters = 0
+          AND d.stare = 'IN_ASTEPTARE'
+          AND p.escaladareMinute IS NOT NULL
+          AND COALESCE(d.amanatPanaLa, d.programatLa) >= :de
+        ORDER BY COALESCE(d.amanatPanaLa, d.programatLa)
+        """
+    )
+    suspend fun deVegheat(de: Long): List<DozaDeVegheat>
 
     /** Numai pentru teste: numara inclusiv randurile sterse logic. */
     @Query("SELECT COUNT(*) FROM doze")

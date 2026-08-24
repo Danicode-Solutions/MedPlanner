@@ -30,4 +30,21 @@ interface DispozitivDao {
 
     @Query("DELETE FROM dispozitive")
     suspend fun stergeTot()
+
+    /**
+     * Si randurile sterse logic. Fuziunea trebuie sa le vada: altfel o stergere
+     * locala arata ca absenta, iar randul remote e rescris la fiecare runda.
+     */
+    @Query("SELECT * FROM dispozitive WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): DispozitivEntity?
+
+    @Query("SELECT * FROM dispozitive WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
+    suspend fun deTrimis(): List<DispozitivEntity>
+
+    /** Vezi `PersoanaDao.marcheazaSincronizat` pentru de ce conditia pe versiune. */
+    @Query(
+        "UPDATE dispozitive SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

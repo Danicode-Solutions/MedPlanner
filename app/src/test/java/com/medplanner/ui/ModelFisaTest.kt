@@ -12,11 +12,14 @@ import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.IdentitateDispozitiv
 import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.repository.DispozitivRepository
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dispozitiv
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ReguliDispatcherPrincipal
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.persoana
@@ -71,7 +74,7 @@ class ModelFisaTest {
             .build()
 
         programator = ProgramatorFals()
-        doze = DozaRepository(db.dozaDao(), ceas)
+        doze = dozaRepository(db, ceas)
         tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate)
         persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate)
         servicii = ServiciiDoze(
@@ -92,6 +95,7 @@ class ModelFisaTest {
         persoane = persoane,
         tratamente = tratamente,
         doze = doze,
+        dispozitive = DispozitivRepository(db.dispozitivDao(), ceas, identitate),
         servicii = servicii,
         ceas = ceas,
         stareSalvata = SavedStateHandle(mapOf("id" to "pers-1")),
@@ -207,6 +211,49 @@ class ModelFisaTest {
         model.salveaza(model.stare.value.persoana!!.copy(dataNasterii = null))
 
         assertThat(db.persoanaDao().dupaId("pers-1")?.dataNasterii).isNull()
+    }
+
+    @Test
+    fun `proprietarul si escaladarea se salveaza`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        val model = creeazaModel()
+
+        model.salveaza(
+            model.stare.value.persoana!!.copy(
+                dispozitivProprietarId = "telefonul-mamei",
+                escaladareMinute = 45,
+            )
+        )
+
+        val salvata = db.persoanaDao().dupaId("pers-1")!!
+        assertThat(salvata.dispozitivProprietarId).isEqualTo("telefonul-mamei")
+        assertThat(salvata.escaladareMinute).isEqualTo(45)
+    }
+
+    @Test
+    fun `fisa ofera dispozitivele din gospodarie ca alegeri`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        db.dispozitivDao().insereaza(dispozitiv("telefonul-fiului", nume = "Telefonul fiului"))
+        db.dispozitivDao().insereaza(dispozitiv("telefonul-mamei", nume = "Telefonul mamei"))
+
+        val stare = creeazaModel().stare.value
+
+        assertThat(stare.dispozitive.map { it.nume })
+            .containsExactly("Telefonul fiului", "Telefonul mamei")
+    }
+
+    @Test
+    fun `schimbarea proprietarului re-armeaza alarma`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(tratament)
+        val model = creeazaModel()
+        programator.simuleazaPierdere()
+
+        model.salveaza(model.stare.value.persoana!!.copy(dispozitivProprietarId = "alt-telefon"))
+
+        // Persoana a trecut la alt telefon: dozele ei nu mai sunt ale mele, deci
+        // alarma trebuie reevaluata imediat, nu la urmatoarea confirmare.
+        assertThat(programator.armari).isNotEmpty()
     }
 
     @Test

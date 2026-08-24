@@ -9,6 +9,7 @@ import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.ProgramatorFals
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.repository.DispozitivRepository
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -18,6 +19,7 @@ import com.medplanner.data.sincronizare.Outbox
 import com.medplanner.data.sincronizare.Sincronizator
 import com.medplanner.data.sincronizare.TransportNeconfigurat
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.dozaEntity
 import com.medplanner.fixturi.persoanaEntity
@@ -60,7 +62,7 @@ class SincronizatorTest {
 
         programator = ProgramatorFals()
         transport = TransportFals()
-        val doze = DozaRepository(db.dozaDao(), ceas)
+        val doze = dozaRepository(db, ceas)
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),
@@ -72,18 +74,24 @@ class SincronizatorTest {
         )
 
         sincronizator = Sincronizator(
-            outbox = Outbox(db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(), ceas),
+            outbox = Outbox(
+                db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(),
+                db.dispozitivDao(), db.gospodarieDao(), ceas,
+            ),
             aplicator = AplicatorRemote(
                 baza = db,
                 persoane = db.persoanaDao(),
                 tratamente = db.tratamentDao(),
                 doze = db.dozaDao(),
                 miscari = db.miscareStocDao(),
+                dispozitive = db.dispozitivDao(),
+                gospodarii = db.gospodarieDao(),
                 stare = db.stareSincronizareDao(),
             ),
             transport = transport,
             servicii = servicii,
             stare = db.stareSincronizareDao(),
+            dispozitive = DispozitivRepository(db.dispozitivDao(), ceas, identitate),
         )
     }
 
@@ -180,18 +188,24 @@ class SincronizatorTest {
     fun `fara transport configurat outbox-ul nu se atinge`() = runTest {
         db.persoanaDao().insereaza(persoanaEntity(id = "p1", modificatLa = 100, sincronizatLa = null))
         val fara = Sincronizator(
-            outbox = Outbox(db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(), ceas),
+            outbox = Outbox(
+                db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(),
+                db.dispozitivDao(), db.gospodarieDao(), ceas,
+            ),
             aplicator = AplicatorRemote(
                 baza = db,
                 persoane = db.persoanaDao(),
                 tratamente = db.tratamentDao(),
                 doze = db.dozaDao(),
                 miscari = db.miscareStocDao(),
+                dispozitive = db.dispozitivDao(),
+                gospodarii = db.gospodarieDao(),
                 stare = db.stareSincronizareDao(),
             ),
             transport = TransportNeconfigurat(),
             servicii = servicii,
             stare = db.stareSincronizareDao(),
+            dispozitive = DispozitivRepository(db.dispozitivDao(), ceas, identitate),
         )
 
         val raport = fara.ruleaza("test")
