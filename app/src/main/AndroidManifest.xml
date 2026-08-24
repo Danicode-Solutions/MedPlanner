@@ -90,6 +90,12 @@
             android:name=".alarm.ReceptorAutoTest"
             android:exported="false" />
 
+        <!-- Veghea de escaladare. Nu porneste niciun serviciu si nu deschide
+             niciun ecran: alerta e o notificare, nu o alarma. -->
+        <receiver
+            android:name=".alarm.ReceptorVeghe"
+            android:exported="false" />
+
         <activity
             android:name=".ui.ActivitatePrincipala"
             android:exported="true"

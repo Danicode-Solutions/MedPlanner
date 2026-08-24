@@ -8,6 +8,9 @@
     <string name="canal_restante_descriere">Rezumatul dozelor neconfirmate.</string>
     <string name="canal_stoc">Stoc pe terminate</string>
     <string name="canal_stoc_descriere">Avertizare când un medicament e pe terminate.</string>
+    <string name="canal_escaladare">Alerte de îngrijire</string>
+    <string name="canal_escaladare_descriere">Când cineva din familie nu a confirmat un medicament.</string>
+    <string name="escaladare_titlu">Doză neconfirmată</string>
 
     <string name="alarma_titlu_generic">Este ora unui medicament</string>
     <string name="alarma_am_luat">Am luat</string>

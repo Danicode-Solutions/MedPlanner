@@ -1,6 +1,7 @@
 package com.medplanner.aplicatie
 
 import com.medplanner.alarm.MotorAlarme
+import com.medplanner.alarm.MotorVeghe
 import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.db.dao.MiscareStocDao
 import com.medplanner.data.db.entitate.MiscareStocEntity
@@ -43,18 +44,24 @@ class ServiciiDoze @Inject constructor(
     private val ceas: Ceas,
     private val miscariStoc: MiscareStocDao,
     private val cerere: CerereSincronizare = CerereSincronizare.NIMIC,
+    /**
+     * Nulabil cu valoare implicita, ca `cerere`: zecile de teste care construiesc
+     * ServiciiDoze manual nu se schimba, iar Hilt il injecteaza in productie.
+     */
+    private val veghe: MotorVeghe? = null,
 ) {
 
     /**
-     * Sfarsitul oricarei mutatii: reevalueaza alarma si sugereaza o runda de
-     * sincronizare.
+     * Sfarsitul oricarei mutatii: reevalueaza ambele alarme si sugereaza o runda
+     * de sincronizare.
      *
-     * Un singur loc, ca sa nu existe o cale de scriere care sa uite unul dintre
-     * cele doua. `dupaSincronizare` NU trece pe aici — ar programa runda
+     * Un singur loc, ca sa nu existe o cale de scriere care sa uite vreuna
+     * dintre cele trei. `dupaSincronizare` NU trece pe aici — ar programa runda
      * urmatoare la fiecare runda, la nesfarsit.
      */
     private suspend fun dupaMutatie(sursa: String) {
         motor.rearmeaza(sursa)
+        veghe?.rearmeaza(sursa)
         cerere.cere(sursa)
     }
 
@@ -226,5 +233,7 @@ class ServiciiDoze @Inject constructor(
      */
     suspend fun dupaSincronizare() {
         motor.rearmeaza("sincronizare")
+        // O doza confirmata pe celalalt telefon schimba ce trebuie vegheat aici.
+        veghe?.rearmeaza("sincronizare")
     }
 }

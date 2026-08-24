@@ -10,6 +10,7 @@ object Canale {
     const val ALARME = "alarme_doze"
     const val RESTANTE = "restante"
     const val STOC = "stoc"
+    const val ESCALADARE = "escaladare"
 }
 
 /**
@@ -52,5 +53,25 @@ fun creeazaCanale(context: Context) {
         description = context.getString(R.string.canal_stoc_descriere)
     }
 
-    manager.createNotificationChannels(listOf(alarme, restante, stoc))
+    /**
+     * Importanta ridicata si sunet, dar FARA ecran plin — regula din spec,
+     * sectiunea 15.8. Ecranul plin e rezervat dozelor proprii; altfel un
+     * ingrijitor cu trei persoane in grija e blocat din telefon toata ziua.
+     *
+     * VISIBILITY_PRIVATE, nu PUBLIC: textul contine numele unei persoane si al
+     * unui medicament. Alarma proprie e publica fiindca utilizatorul are nevoie
+     * s-o citeasca de pe ecranul blocat; alerta despre altcineva n-are motiv sa
+     * stea la vedere pe o masa.
+     */
+    val escaladare = NotificationChannel(
+        Canale.ESCALADARE,
+        context.getString(R.string.canal_escaladare),
+        NotificationManager.IMPORTANCE_HIGH,
+    ).apply {
+        description = context.getString(R.string.canal_escaladare_descriere)
+        enableVibration(true)
+        lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+    }
+
+    manager.createNotificationChannels(listOf(alarme, restante, stoc, escaladare))
 }
