@@ -32,7 +32,10 @@ internal fun numeRaport(nume: String, zi: LocalDate): String {
     val normalizat = nume
         .lowercase()
         .map { DIACRITICE_ROMANESTI[it] ?: it }
-        .joinToString(separator = "") { if (it.isLetterOrDigit()) it.toString() else "-" }
+        // Doar ASCII, nu `isLetterOrDigit()`: acela accepta si „ë" sau „ł", care
+        // sunt litere Unicode perfect valabile si exact genul de caracter din
+        // cauza caruia normalizam numele.
+        .joinToString(separator = "") { if (it in 'a'..'z' || it in '0'..'9') it.toString() else "-" }
         .replace(Regex("-+"), "-")
         .trim('-')
 

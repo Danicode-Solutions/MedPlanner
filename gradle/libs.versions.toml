@@ -6,6 +6,7 @@ hilt = "2.56.2"
 room = "2.7.2"
 workmanager = "2.10.1"
 coreKtx = "1.16.0"
+exifinterface = "1.4.1"
 lifecycle = "2.9.1"
 junit = "4.13.2"
 truth = "1.4.4"
@@ -21,6 +22,7 @@ lifecycleViewmodelCompose = "2.9.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }

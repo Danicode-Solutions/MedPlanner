@@ -28,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -124,6 +125,19 @@ class PozeInArhivaTest {
         return nume
     }
 
+    private fun jsonDin(octeti: ByteArray): String {
+        ZipInputStream(octeti.inputStream()).use { zip ->
+            var intrare = zip.nextEntry
+            while (intrare != null) {
+                if (intrare.name == FormatBackup.NUME_JSON) {
+                    return zip.readBytes().toString(Charsets.UTF_8)
+                }
+                intrare = zip.nextEntry
+            }
+        }
+        return ""
+    }
+
     /** JPEG real, generat in memorie, ca decodarea sa aiba ce decoda. */
     private fun jpeg(latime: Int, inaltime: Int): ByteArray {
         val bitmap = Bitmap.createBitmap(latime, inaltime, Bitmap.Config.ARGB_8888)
@@ -133,10 +147,15 @@ class PozeInArhivaTest {
     }
 
     /**
-     * O arhiva ca cele scrise inainte de faza 4: doar `date.json`, fara nicio
-     * intrare `poze/`. Nu declara nimic despre poze.
+     * O arhiva exact cum o scria faza 2: `date.json` fara campul `pozeIncluse`,
+     * si folderul `poze/` prezent, gol.
+     *
+     * Folderul gol conteaza aici. El era pus deliberat de faza 2, ca faza 4 sa
+     * nu ceara tratament special — si tocmai de aceea prezenta lui NU poate fi
+     * semnalul dupa care restaurarea decide sa stearga poze.
      */
-    private fun arhivaFaraFolderDePoze(): ByteArray {
+    /** O arhiva completa, dar cu numele unei intrari ales de test. */
+    private fun arhivaCuIntrarea(nume: String, continutPoza: ByteArray): ByteArray {
         val continut = ContinutBackup(
             versiuneSchema = FormatBackup.VERSIUNE_CURENTA,
             creatLa = start.toEpochMilli(),
@@ -144,11 +163,41 @@ class PozeInArhivaTest {
             tratamente = emptyList(),
             doze = emptyList(),
             miscariStoc = emptyList(),
+            pozeIncluse = true,
         )
         return ByteArrayOutputStream().also { iesire ->
             ZipOutputStream(iesire).use { zip ->
                 zip.putNextEntry(ZipEntry(FormatBackup.NUME_JSON))
                 zip.write(FormatBackup.codeaza(continut).toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+
+                zip.putNextEntry(ZipEntry(FormatBackup.FOLDER_POZE))
+                zip.closeEntry()
+
+                zip.putNextEntry(ZipEntry(nume))
+                zip.write(continutPoza)
+                zip.closeEntry()
+            }
+        }.toByteArray()
+    }
+
+    private fun arhivaDinFaza2(): ByteArray {
+        val continut = ContinutBackup(
+            versiuneSchema = FormatBackup.VERSIUNE_CURENTA,
+            creatLa = start.toEpochMilli(),
+            persoane = emptyList(),
+            tratamente = emptyList(),
+            doze = emptyList(),
+            miscariStoc = emptyList(),
+            pozeIncluse = false,
+        )
+        return ByteArrayOutputStream().also { iesire ->
+            ZipOutputStream(iesire).use { zip ->
+                zip.putNextEntry(ZipEntry(FormatBackup.NUME_JSON))
+                zip.write(FormatBackup.codeaza(continut).toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+
+                zip.putNextEntry(ZipEntry(FormatBackup.FOLDER_POZE))
                 zip.closeEntry()
             }
         }.toByteArray()
@@ -189,15 +238,55 @@ class PozeInArhivaTest {
     }
 
     @Test
-    fun `o arhiva veche, fara poze, nu sterge nimic din greseala`() = runTest {
-        // Arhivele scrise inainte de faza 4 nu au deloc intrarea poze/. Ele NU
-        // trebuie sa stearga pozele existente: utilizatorul restaureaza date,
-        // nu renunta la poze.
+    fun `o arhiva din faza 2 nu sterge pozele facute intre timp`() = runTest {
+        // Cazul concret: cineva restaureaza un backup facut inainte de
+        // actualizarea cu poze, avand intre timp pozele cutiilor. Arhiva nu stie
+        // nimic despre ele si nu are voie sa le stearga.
+        //
+        // Testul asta a acoperit multa vreme altceva decat credea: construia o
+        // arhiva fara folderul poze/, care nu semana cu nicio arhiva reala,
+        // fiindca faza 2 il scria intotdeauna.
         val cale = poze.salveaza(jpeg(400, 300).inputStream())!!
-        val vecheFaraPoze = arhivaFaraFolderDePoze()
 
-        arhiva.restaureaza(vecheFaraPoze.inputStream())
+        arhiva.restaureaza(arhivaDinFaza2().inputStream())
 
         assertThat(poze.exista(cale)).isTrue()
+    }
+
+    @Test
+    fun `o intrare de arhiva care iese din folder ateriezeaza inauntru`() = runTest {
+        // Zip Slip. Restaurarea e singurul loc din aplicatie unde o cale venita
+        // din afara chiar SCRIE pe disc — o intrare `../../databases/x` ar
+        // suprascrie baza de date daca s-ar concatena naiv.
+        val ostila = arhivaCuIntrarea("../../fugit.jpg", jpeg(80, 60))
+
+        arhiva.restaureaza(ostila.inputStream())
+
+        val inFolder = File(poze.folder, "fugit.jpg")
+        val inAfara = File(poze.folder.parentFile?.parentFile, "fugit.jpg")
+        assertThat(inAfara.exists()).isFalse()
+        assertThat(inFolder.exists()).isTrue()
+    }
+
+    @Test
+    fun `poza restaurata are exact octetii din arhiva`() = runTest {
+        val cale = poze.salveaza(jpeg(400, 300).inputStream())!!
+        val original = poze.fisier(cale).readBytes()
+        val octeti = scrieArhiva()
+        poze.sterge(cale)
+
+        arhiva.restaureaza(octeti.inputStream())
+
+        // `exista` singur ar trece si pentru un fisier gol sau trunchiat.
+        assertThat(poze.fisier(cale).readBytes()).isEqualTo(original)
+    }
+
+    @Test
+    fun `arhiva scrisa azi declara ca include pozele`() = runTest {
+        val json = jsonDin(scrieArhiva())
+
+        // Semnalul sta in JSON, nu in structura zip-ului. Daca dispare de aici,
+        // restaurarile viitoare inceteaza tacut sa mai inlocuiasca pozele.
+        assertThat(json).contains("\"pozeIncluse\":true")
     }
 }

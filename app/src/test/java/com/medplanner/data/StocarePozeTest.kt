@@ -103,9 +103,31 @@ class StocarePozeTest {
     }
 
     @Test
-    fun `o cale care iese din folder e refuzata`() = runTest {
+    fun `o cale care iese din folder ramane inauntru`() = runTest {
         // Calea vine din baza, care vine din sincronizare, care vine de pe alt
         // telefon. Nu e input de incredere.
-        assertThat(stocare.exista("../../../etc/passwd")).isFalse()
+        //
+        // Se aserteaza UNDE ajunge calea, nu ca fisierul lipseste: `exista`
+        // fals ar fi trecut si daca sanitizarea ar fi fost stearsa, fiindca
+        // `/etc/passwd` oricum nu exista in sandbox.
+        val tinta = stocare.fisier("../../../etc/passwd")
+
+        assertThat(tinta.parentFile).isEqualTo(stocare.folder)
+        assertThat(tinta.name).isEqualTo("passwd")
+    }
+
+    @Test
+    fun `o cale absoluta ramane inauntru`() = runTest {
+        val tinta = stocare.fisier("/data/data/com.medplanner/databases/medplanner.db")
+
+        assertThat(tinta.parentFile).isEqualTo(stocare.folder)
+    }
+
+    @Test
+    fun `punct-punct nu desemneaza folderul insusi`() = runTest {
+        // `File("..").name` e „..", care supravietuieste taierii si arata catre
+        // directorul parinte. Fara garda, exista("..") ar raspunde adevarat.
+        assertThat(stocare.exista("..")).isFalse()
+        assertThat(stocare.exista(".")).isFalse()
     }
 }

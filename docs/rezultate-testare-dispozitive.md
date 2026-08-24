@@ -134,6 +134,8 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 | F5 | Poza în backup | Arhivă cu poze → `pm clear` → restaurare: poza revine | |
 | F6 | Fișier care nu e imagine | Din galerie sau selector, alege un PDF: apare mesajul, asistentul rămâne în picioare | |
 | F7 | Poză fără fișier | Șterge manual din `files/photos/` un fișier încă referit: fișa și alarma arată textul, nu se prăbușesc | |
+| F8 | **Orientarea** | Fotografiază cutia ținând telefonul în picioare: poza apare în picioare, nu culcată — în fișă și pe alarmă | |
+| F9 | Backup fără poze | Restaurează o arhivă făcută înainte de faza 4: pozele existente rămân | |
 | R1 | PDF generat | Istoric → alege persoana → „Raport pentru medic": PDF-ul se deschide, tabelele sunt întregi | |
 | R2 | Diacritice în PDF | „Ștefan", „ă", „î" se văd corect, nu ca pătrate — **și pe hârtie, nu doar pe ecran** | |
 | R3 | Trimiterea | Selectorul se deschide, fișierul chiar ajunge în Gmail sau Drive | |
@@ -141,7 +143,9 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 
 **F4 justifică jumătate din fază** — e singurul motiv pentru care pozele există: cineva trezit la 3 dimineața, cu patru cutii albe pe noptieră, trebuie să vadă care.
 
-**F6 și F7 nu au acoperire în teste.** `ShadowBitmapFactory` din Robolectric întoarce un bitmap indiferent ce octeți primește, deci ramurile „nu e o imagine" din `StocarePoze` și `ModelAsistent` sunt inaccesibile pe JVM. Codul le tratează; doar dovada lipsește până la aceste probe.
+**F6, F7 și F8 nu au acoperire în teste.** `ShadowBitmapFactory` din Robolectric întoarce un bitmap indiferent ce octeți primește — deci și ramura „nu e o imagine" (`decodeByteArray == null`) **și** garda de dimensiuni (`outWidth <= 0`) din `StocarePoze` sunt inaccesibile pe JVM; sunt căi de cod distincte, F6 trebuie să le atingă pe amândouă. Din același motiv, `compress` nu produce un JPEG real sub Robolectric, deci nici rotirea EXIF (F8) nu se poate verifica acolo, nici calitatea 80 și mărimea reală pe disc — `CALITATE_JPEG` ar putea deveni 100 fără ca nimic să se facă roșu.
+
+**F9 acoperă un defect real, găsit la audit și reparat.** Semnalul „arhiva asta descrie pozele" era prezența folderului `poze/` în zip — dar faza 2 îl scria gol în fiecare arhivă, tocmai ca faza 4 să nu ceară tratament special. Rezultatul: restaurarea unui backup vechi ștergea toate pozele. Acum semnalul e câmpul `pozeIncluse` din `date.json`, absent în arhivele vechi.
 
 **R2 poate să pice tăcut.** Un PDF cu pătrate în loc de diacritice arată perfect pe telefon și prost abia la imprimantă — verifică-l printat, nu doar deschis.
 

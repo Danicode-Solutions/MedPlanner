@@ -45,7 +45,18 @@ private const val MARGINE = 36
 suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): File? =
     withContext(Dispatchers.Main) {
         val folder = File(context.cacheDir, "rapoarte").apply { mkdirs() }
-        val fisier = File(folder, numeFisier)
+
+        // Fiecare raport e un instantaneu complet al istoricului medical.
+        // Cache-ul nu se goleste singur decat sub presiune de stocare, adica pe
+        // un telefon cu spatiu liber — niciodata. Stergem la generare, nu dupa
+        // trimitere: clientul de e-mail citeste URI-ul asincron, uneori mult
+        // dupa ce selectorul s-a inchis.
+        runCatching { folder.listFiles()?.forEach { it.delete() } }
+
+        // Doar numele simplu, ca in StocarePoze.fisier. Azi numele vine din
+        // `numeRaport`, care normalizeaza orice; regula sta aici ca sa ramana
+        // adevarata si pentru al doilea apelant, care inca nu exista.
+        val fisier = File(folder, File(numeFisier).name)
 
         val webView = WebView(context)
 
@@ -64,18 +75,31 @@ suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): Fi
         val latimeUtila = LATIME_PAGINA - 2 * MARGINE
         val inaltimeUtila = INALTIME_PAGINA - 2 * MARGINE
 
-        // Latime fixa, inaltime cat iese: asa aflam cate pagini trebuie.
+        // Masuram in pixeli fizici, nu in puncte PDF.
+        //
+        // `measure` primeste pixeli, iar WebView isi imparte latimea la densitate
+        // ca sa obtina viewportul CSS. Cerandu-i 523 de pixeli pe un ecran cu
+        // densitate 3, ar randa intr-un viewport de ~174 CSS px: fontul ar iesi
+        // urias pe hartie, tabelele s-ar strivi, iar raportul ar arata altfel pe
+        // fiecare telefon. Cerem pixeli, apoi scalam canvasul inapoi la puncte.
+        val densitate = context.resources.displayMetrics.density
+        val latimeFizica = (latimeUtila * densitate).toInt().coerceAtLeast(1)
+
         webView.measure(
-            View.MeasureSpec.makeMeasureSpec(latimeUtila, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(latimeFizica, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
-        webView.layout(0, 0, latimeUtila, webView.measuredHeight)
+        webView.layout(0, 0, latimeFizica, webView.measuredHeight)
 
         val inaltimeContinut = webView.measuredHeight
         if (inaltimeContinut <= 0) return@withContext null
 
+        // Inaltimea unei pagini, tot in pixeli fizici — aceeasi unitate ca
+        // `inaltimeContinut`, altfel numarul de pagini ar fi gresit.
+        val inaltimeFizica = (inaltimeUtila * densitate).coerceAtLeast(1f)
+
         val document = PdfDocument()
-        val numarPagini = ceil(inaltimeContinut.toDouble() / inaltimeUtila)
+        val numarPagini = ceil(inaltimeContinut.toDouble() / inaltimeFizica)
             .toInt()
             .coerceAtLeast(1)
 
@@ -85,8 +109,9 @@ suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): Fi
                     PdfDocument.PageInfo.Builder(LATIME_PAGINA, INALTIME_PAGINA, index + 1).create()
                 )
 
-                // Clip inainte de translatare: fara el, inceputul paginii
-                // urmatoare s-ar desena in marginea de jos a acesteia.
+                // Clip inainte de scalare si translatare: fara el, inceputul
+                // paginii urmatoare s-ar desena in marginea de jos a acesteia.
+                // Clipul e in puncte, restul in pixeli — de aceea in ordinea asta.
                 pagina.canvas.save()
                 pagina.canvas.clipRect(
                     MARGINE,
@@ -94,10 +119,9 @@ suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): Fi
                     LATIME_PAGINA - MARGINE,
                     INALTIME_PAGINA - MARGINE,
                 )
-                pagina.canvas.translate(
-                    MARGINE.toFloat(),
-                    (MARGINE - index * inaltimeUtila).toFloat(),
-                )
+                pagina.canvas.translate(MARGINE.toFloat(), MARGINE.toFloat())
+                pagina.canvas.scale(1f / densitate, 1f / densitate)
+                pagina.canvas.translate(0f, -index * inaltimeFizica)
                 webView.draw(pagina.canvas)
                 pagina.canvas.restore()
 

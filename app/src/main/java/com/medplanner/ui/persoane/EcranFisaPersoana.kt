@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Tratament
+import com.medplanner.domain.prezentare.caProcent
 import com.medplanner.domain.prezentare.descrie
 import com.medplanner.ui.comun.BaraCuInapoi
 import com.medplanner.ui.comun.DialogData
@@ -109,7 +110,7 @@ fun EcranFisaPersoana(
 
         stare.aderenta?.let {
             Text(
-                text = "Aderență în ultimele 30 de zile: ${(it * 100).toInt()}%",
+                text = "Aderență în ultimele 30 de zile: ${caProcent(it)}%",
                 style = MaterialTheme.typography.bodyLarge,
             )
         } ?: Text(

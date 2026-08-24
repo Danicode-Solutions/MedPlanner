@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.model.StareDoza
+import com.medplanner.domain.prezentare.caProcent
 import com.medplanner.ui.comun.BaraCuInapoi
 import com.medplanner.ui.comun.PastilaPersoana
 import com.medplanner.ui.comun.oraScurta
@@ -68,7 +69,7 @@ internal fun textStatistici(statistici: StatisticiIstoric): List<String> {
     val linii = mutableListOf<String>()
 
     statistici.aderenta?.let {
-        linii += "Aderență: ${(it * 100).toInt()}% — ${statistici.luate} luate din ${statistici.trecute}"
+        linii += "Aderență: ${caProcent(it)}% — ${statistici.luate} luate din ${statistici.trecute}"
     }
     statistici.intarziereMedieMinute?.let { linii += "Întârziere medie: $it min" }
     statistici.celMaiRatat?.let { linii += "Cel mai des ratat: $it" }

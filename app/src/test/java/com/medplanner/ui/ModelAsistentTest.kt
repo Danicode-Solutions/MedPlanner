@@ -2,7 +2,11 @@ package com.medplanner.ui
 
 import android.content.Context
 import java.io.File
+import android.graphics.Bitmap
 import android.net.Uri
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import java.io.ByteArrayOutputStream
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -37,6 +41,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.concurrent.Executor
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ModelAsistentTest {
 
@@ -63,7 +68,10 @@ class ModelAsistentTest {
     @Before
     fun pregateste() {
         context = ApplicationProvider.getApplicationContext<Context>()
-        stocare = StocarePoze(context)
+        // Dispecerul de test, nu Dispatchers.IO: altfel salvarea pozei sare pe
+        // alt fir si aserzarile de dupa `puneImagine` ar citi starea inainte ca
+        // ea sa se schimbe.
+        stocare = StocarePoze(context, UnconfinedTestDispatcher())
         val direct = Executor { it.run() }
         db = Room.inMemoryDatabaseBuilder(context, MedPlannerDatabase::class.java)
             .allowMainThreadQueries()
@@ -280,12 +288,64 @@ class ModelAsistentTest {
     }
 
     @Test
+    fun `o poza citibila ajunge in starea asistentului`() = runTest {
+        val model = creeazaModel()
+        val sursa = File(context.cacheDir, "aleasa.jpg").apply {
+            writeBytes(
+                ByteArrayOutputStream().also {
+                    Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888)
+                        .compress(Bitmap.CompressFormat.JPEG, 90, it)
+                }.toByteArray()
+            )
+        }
+
+        model.puneImagine(Uri.fromFile(sursa))
+
+        // Calea reusita a functionalitatii. Fara testul asta, linia care pune
+        // `pozaCale` in stare se putea sterge fara ca nimic sa se faca rosu —
+        // adica nimeni n-ar mai fi putut atasa vreo poza, vreodata.
+        val cale = model.stare.value.pozaCale
+        assertThat(cale).isNotNull()
+        assertThat(stocare.exista(cale!!)).isTrue()
+        assertThat(model.eroarePoza.value).isNull()
+    }
+
+    @Test
+    fun `o poza reusita sterge eroarea ramasa de la incercarea dinainte`() = runTest {
+        val model = creeazaModel()
+        model.puneImagine(Uri.fromFile(File(context.cacheDir, "nu-exista.jpg")))
+        assertThat(model.eroarePoza.value).isNotNull()
+
+        val sursa = File(context.cacheDir, "buna.jpg").apply {
+            writeBytes(
+                ByteArrayOutputStream().also {
+                    Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888)
+                        .compress(Bitmap.CompressFormat.JPEG, 90, it)
+                }.toByteArray()
+            )
+        }
+        model.puneImagine(Uri.fromFile(sursa))
+
+        // Altfel mesajul de eroare ar ramane lipit peste o alegere reusita.
+        assertThat(model.eroarePoza.value).isNull()
+    }
+
+    @Test
     fun `stergerea pozei scoate calea din stare, fara sa atinga fisierul`() = runTest {
         val model = creeazaModel()
-        model.actualizeaza { it.copy(pozaCale = "photos/oarecare.jpg") }
+        val cale = stocare.salveaza(
+            ByteArrayOutputStream().also {
+                Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888)
+                    .compress(Bitmap.CompressFormat.JPEG, 90, it)
+            }.toByteArray().inputStream()
+        )!!
+        model.actualizeaza { it.copy(pozaCale = cale) }
 
         model.stergePoza()
 
         assertThat(model.stare.value.pozaCale).isNull()
+        // Jumatatea din titlu care conteaza: daca utilizatorul renunta la
+        // asistent fara sa salveze, poza originala trebuie sa fie inca acolo.
+        assertThat(stocare.exista(cale)).isTrue()
     }
 }

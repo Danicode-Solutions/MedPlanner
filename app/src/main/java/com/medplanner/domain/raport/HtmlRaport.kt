@@ -2,6 +2,7 @@ package com.medplanner.domain.raport
 
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.model.StareDoza
+import com.medplanner.domain.prezentare.caProcent
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -93,7 +94,7 @@ private fun statisticiHtml(statistici: StatisticiIstoric): String = buildString 
     append("<h2>Aderență generală</h2>\n<div class=\"antet\">\n")
     statistici.aderenta?.let {
         append(
-            "<p>Aderență: ${(it * 100).toInt()}% — " +
+            "<p>Aderență: ${caProcent(it)}% — " +
                 "${statistici.luate} luate din ${statistici.trecute}</p>\n"
         )
     }
@@ -112,7 +113,7 @@ private fun aderentaHtml(lista: List<AderentaMedicament>): String = buildString 
     append("<h2>Aderență pe medicament</h2>\n")
     append("<table>\n<thead><tr><th>Denumire</th><th>Luate</th><th>Procent</th></tr></thead>\n<tbody>\n")
     lista.forEach {
-        val procent = it.procent?.let { p -> "${(p * 100).toInt()}%" } ?: "necunoscut"
+        val procent = it.procent?.let { p -> "${caProcent(p)}%" } ?: "necunoscut"
         append(
             "<tr><td>${esc(it.denumire)}</td><td>${it.luate} din ${it.trecute}</td>" +
                 "<td>$procent</td></tr>\n"

@@ -6,6 +6,7 @@ import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.istoric.statisticiDin
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.raport.AntetRaport
+import com.medplanner.domain.raport.TratamentInRaport
 import com.medplanner.domain.raport.construiesteRaport
 import com.medplanner.fixturi.ZONA_RO
 import org.junit.Test
@@ -115,8 +116,47 @@ class RaportMedicTest {
         )
 
         // Un raport pentru medic descrie ce s-a intamplat, nu ce urmeaza.
-        assertThat(construiesteRaport(antet, emptyList(), intrari, acum, ZONA_RO).jurnal)
-            .hasSize(1)
+        //
+        // Se aserteaza CARE intrare a ramas, nu cate. Numarand doar, un filtru
+        // inversat — care ar pastra viitorul si ar arunca trecutul — ar da tot
+        // una singura, si ar trece verde.
+        val jurnal = construiesteRaport(antet, emptyList(), intrari, acum, ZONA_RO).jurnal
+
+        assertThat(jurnal).hasSize(1)
+        assertThat(jurnal.single().stare).isEqualTo(StareDoza.LUATA)
+    }
+
+    @Test
+    fun `numaratoarea per medicament spune cate din cate`() {
+        val intrari = listOf(
+            intrare("Nolpaza", cuOreInUrma = 5, StareDoza.LUATA),
+            intrare("Nolpaza", cuOreInUrma = 4, StareDoza.SARITA),
+            intrare("Nolpaza", cuOreInUrma = 3, StareDoza.LUATA),
+        )
+
+        val rand = construiesteRaport(antet, emptyList(), intrari, acum, ZONA_RO)
+            .aderentaPeMedicament
+            .single()
+
+        // Pe hartia dusa la medic, „2 luate din 3" si „0 din 3" sunt doua
+        // decizii clinice diferite. Procentul singur nu prinde inversarea
+        // celor doua campuri.
+        assertThat(rand.luate).isEqualTo(2)
+        assertThat(rand.trecute).isEqualTo(3)
+    }
+
+    @Test
+    fun `tratamentele ajung in raport, in ordine alfabetica`() {
+        val tratamente = listOf(
+            TratamentInRaport("Nolpaza", "1 pastilă", "zilnic, 08:00"),
+            TratamentInRaport("Aspenter", "1 pastilă", "zilnic, 20:00"),
+        )
+
+        val raport = construiesteRaport(antet, tratamente, emptyList(), acum, ZONA_RO)
+
+        assertThat(raport.tratamente.map { it.denumire })
+            .containsExactly("Aspenter", "Nolpaza")
+            .inOrder()
     }
 
     @Test

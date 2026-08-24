@@ -67,6 +67,10 @@ ksp {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+
+    // Orientarea pozelor. Camerele scriu portretul ca peisaj-de-senzor plus un
+    // tag de rotire; fara citirea lui, cutia apare culcata pe ecranul de alarma.
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.work.runtime.ktx)
 

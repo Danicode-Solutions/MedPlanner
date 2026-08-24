@@ -21,6 +21,21 @@ data class ContinutBackup(
     val tratamente: List<TratamentEntity>,
     val doze: List<DozaEntity>,
     val miscariStoc: List<MiscareStocEntity>,
+
+    /**
+     * Daca arhiva descrie complet pozele — adica restaurarea ei poate sterge
+     * pozele locale pe care nu le contine.
+     *
+     * Implicit fals, si asta e esential: arhivele scrise inainte de faza 4 nu au
+     * campul, deci `ignoreUnknownKeys` il completeaza cu fals si pozele locale
+     * supravietuiesc restaurarii. Utilizatorul restaureaza date, nu renunta la
+     * poze.
+     *
+     * Nu se poate deduce din prezenta folderului `poze/` in zip: acesta se scrie
+     * gol de la prima versiune, tocmai ca arhivele vechi sa nu ceara tratament
+     * special. Prezenta lui nu distinge „n-am poze" de „nu stiu ce-s pozele".
+     */
+    val pozeIncluse: Boolean = false,
 )
 
 sealed interface RezultatCitire {

@@ -41,13 +41,16 @@ class RedimensionareTest {
 
     @Test
     fun `latura scurta nu ajunge niciodata zero`() {
-        // O poza panoramica extrema: 8000x100. Impartita naiv, inaltimea ar
-        // deveni 16 dupa rotunjire in jos — dar niciodata 0, care ar face
-        // createScaledBitmap sa arunce.
-        val tinta = dimensiuniTinta(Dimensiuni(8000, 100), maxLaturaLunga = 1280)
+        // Raportul trebuie sa fie destul de extrem incat garda sa se declanseze
+        // cu adevarat: la 8000x100 inaltimea iese 16, iar `coerceAtLeast(1)` s-ar
+        // putea sterge fara ca testul sa observe.
+        //
+        // 130000x100 duce inaltimea la 100 × 1280/130000 = 0,98 — adica 0 dupa
+        // trunchiere, exact valoarea de la care `createScaledBitmap` arunca.
+        val tinta = dimensiuniTinta(Dimensiuni(130_000, 100), maxLaturaLunga = 1280)
 
         assertThat(tinta.latime).isEqualTo(1280)
-        assertThat(tinta.inaltime).isAtLeast(1)
+        assertThat(tinta.inaltime).isEqualTo(1)
     }
 
     @Test

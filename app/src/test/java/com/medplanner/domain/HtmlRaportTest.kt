@@ -73,6 +73,54 @@ class HtmlRaportTest {
     )
 
     @Test
+    fun `cifrele de aderenta ajung pe hartie`() {
+        val html = htmlRaport(
+            raport().let {
+                it.copy(
+                    statistici = it.statistici.copy(trecute = 30, luate = 29, aderenta = 29.0 / 30),
+                    aderentaPeMedicament = listOf(
+                        AderentaMedicament("Nolpaza", luate = 29, trecute = 30, procent = 29.0 / 30),
+                    ),
+                )
+            }
+        )
+
+        // Aderenta e motivul pentru care exista raportul. Fara aserzarea asta,
+        // ambele sectiuni se pot sterge din document si toate testele raman
+        // verzi — medicul ar primi o hartie fara nicio cifra.
+        assertThat(html).contains("Aderență generală")
+        assertThat(html).contains("Aderență pe medicament")
+        assertThat(html).contains("29 luate din 30")
+
+        // 96,67% rotunjit, nu trunchiat la 96.
+        assertThat(html).contains("97%")
+    }
+
+    @Test
+    fun `un medicament fara doze trecute scrie necunoscut, nu zero la suta`() {
+        val html = htmlRaport(
+            raport().let {
+                it.copy(
+                    aderentaPeMedicament = listOf(
+                        AderentaMedicament("Nolpaza", luate = 0, trecute = 0, procent = null),
+                    ),
+                )
+            }
+        )
+
+        // Zero la suta ar arata a esec terapeutic; absenta datelor e altceva,
+        // si medicul trebuie sa poata face diferenta.
+        assertThat(html).contains("necunoscut")
+    }
+
+    @Test
+    fun `ghilimelele din denumire se escapeaza`() {
+        val html = htmlRaport(raport(denumire = "Aspirin \"forte\""))
+
+        assertThat(html).contains("Aspirin &quot;forte&quot;")
+    }
+
+    @Test
     fun `numele si perioada apar in antet`() {
         val html = htmlRaport(raport(numePersoana = "Maria Popescu"))
 

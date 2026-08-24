@@ -49,6 +49,7 @@ class ArhivaBackup @Inject constructor(
             tratamente = tratamente.toateInclusivSterse(),
             doze = doze.toateInclusivSterse(),
             miscariStoc = miscari.toateInclusivSterse(),
+            pozeIncluse = true,
         )
 
         ZipOutputStream(iesire).use { zip ->
@@ -56,9 +57,9 @@ class ArhivaBackup @Inject constructor(
             zip.write(FormatBackup.codeaza(continut).toByteArray(Charsets.UTF_8))
             zip.closeEntry()
 
-            // Prezenta acestei intrari, nu numarul de poze gasite, e semnalul pe
-            // care restaurarea il foloseste ca sa decida daca sterge pozele
-            // locale neregasite in arhiva (vezi ContinutArhiva.declaraPoze).
+            // Pastrat pentru compatibilitate: arhivele scrise de faza 2 il aveau,
+            // gol. NU e semnalul dupa care se ghideaza restaurarea — tocmai
+            // fiindca il aveau si ele. Semnalul e `pozeIncluse` din JSON.
             zip.putNextEntry(ZipEntry(FormatBackup.FOLDER_POZE))
             zip.closeEntry()
 
@@ -108,11 +109,10 @@ class ArhivaBackup @Inject constructor(
         // ordinea inversa ar lasa fisiere fara nimic care sa le refere, adica
         // gunoi invizibil.
         //
-        // Doar cand arhiva DECLARA poze (contine intrarea FOLDER_POZE): o arhiva
-        // veche, scrisa inainte de faza 4, nu stie nimic despre poze si nu are
-        // voie sa le stearga pe cele existente — utilizatorul restaureaza date,
-        // nu renunta la poze.
-        if (arhivaCitita.declaraPoze) {
+        // Doar cand arhiva declara ca descrie complet pozele. O arhiva scrisa
+        // inainte de faza 4 nu stie nimic despre ele si nu are voie sa le
+        // stearga — utilizatorul restaureaza date, nu renunta la poze.
+        if (continut.pozeIncluse) {
             poze.folder.listFiles()?.forEach { it.delete() }
             arhivaCitita.poze.forEach { (cale, octeti) ->
                 runCatching { poze.fisier(cale).writeBytes(octeti) }
@@ -134,31 +134,37 @@ class ArhivaBackup @Inject constructor(
     private data class ContinutArhiva(
         val json: String?,
         val poze: Map<String, ByteArray>,
-        /**
-         * Fals pentru arhivele scrise inainte de faza 4. Ele nu contin intrarea
-         * FOLDER_POZE, deci nu declara nimic despre poze, iar restaurarea nu are
-         * voie sa le stearga pe cele existente.
-         */
-        val declaraPoze: Boolean,
     )
 
     private fun citesteArhiva(intrare: InputStream): ContinutArhiva = runCatching {
         var json: String? = null
         val pozeGasite = mutableMapOf<String, ByteArray>()
-        var declaraPoze = false
 
         ZipInputStream(intrare).use { zip ->
             var intrareZip = zip.nextEntry
             while (intrareZip != null) {
-                when (intrareZip.name) {
-                    FormatBackup.NUME_JSON -> json = zip.readBytes().toString(Charsets.UTF_8)
-                    FormatBackup.FOLDER_POZE -> declaraPoze = true
-                    else -> if (!intrareZip.isDirectory) pozeGasite[intrareZip.name] = zip.readBytes()
+                val nume = intrareZip.name
+                when {
+                    nume == FormatBackup.NUME_JSON ->
+                        json = zip.readBytes().toString(Charsets.UTF_8)
+
+                    intrareZip.isDirectory -> Unit
+
+                    // Plafon per intrare: o arhiva corupta sau ostila cu o poza
+                    // de un gigaoctet nu are voie sa omoare procesul in mijlocul
+                    // restaurarii. O poza reala e sub 200 KB dupa redimensionare.
+                    intrareZip.size > MAXIM_OCTETI_POZA -> Unit
+
+                    else -> pozeGasite[nume] = zip.readBytes()
                 }
                 intrareZip = zip.nextEntry
             }
         }
 
-        ContinutArhiva(json = json, poze = pozeGasite, declaraPoze = declaraPoze)
-    }.getOrElse { ContinutArhiva(json = null, poze = emptyMap(), declaraPoze = false) }
+        ContinutArhiva(json = json, poze = pozeGasite)
+    }.getOrElse { ContinutArhiva(json = null, poze = emptyMap()) }
+
+    private companion object {
+        const val MAXIM_OCTETI_POZA = 5L * 1024 * 1024
+    }
 }

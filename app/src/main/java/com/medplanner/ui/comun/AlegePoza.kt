@@ -90,7 +90,7 @@ fun AlegePoza(
                     // CuratatorPoze il strange la urmatoarea pornire.
                     val fisier = File(
                         File(context.filesDir, StocarePoze.SUBFOLDER).apply { mkdirs() },
-                        "captura_temp.jpg",
+                        StocarePoze.CAPTURA_TEMPORARA,
                     )
                     runCatching {
                         FileProvider.getUriForFile(
