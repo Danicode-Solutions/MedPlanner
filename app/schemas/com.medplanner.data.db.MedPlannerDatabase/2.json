@@ -1,0 +1,797 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "4396e184dcbc08ac48a8ffb37cd018e3",
+    "entities": [
+      {
+        "tableName": "persoane",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `gospodarieId` TEXT NOT NULL, `nume` TEXT NOT NULL, `dataNasterii` INTEGER, `culoare` INTEGER NOT NULL, `initiala` TEXT NOT NULL, `note` TEXT NOT NULL, `medicNume` TEXT, `medicTelefon` TEXT, `activa` INTEGER NOT NULL, `dispozitivProprietarId` TEXT, `escaladareMinute` INTEGER, `creatLa` INTEGER NOT NULL, `modificatLa` INTEGER NOT NULL, `dispozitivOrigine` TEXT NOT NULL, `sters` INTEGER NOT NULL, `sincronizatLa` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gospodarieId",
+            "columnName": "gospodarieId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nume",
+            "columnName": "nume",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataNasterii",
+            "columnName": "dataNasterii",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "culoare",
+            "columnName": "culoare",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "initiala",
+            "columnName": "initiala",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "medicNume",
+            "columnName": "medicNume",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medicTelefon",
+            "columnName": "medicTelefon",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activa",
+            "columnName": "activa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivProprietarId",
+            "columnName": "dispozitivProprietarId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "escaladareMinute",
+            "columnName": "escaladareMinute",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "creatLa",
+            "columnName": "creatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificatLa",
+            "columnName": "modificatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivOrigine",
+            "columnName": "dispozitivOrigine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sters",
+            "columnName": "sters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizatLa",
+            "columnName": "sincronizatLa",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "tratamente",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `gospodarieId` TEXT NOT NULL, `persoanaId` TEXT NOT NULL, `denumire` TEXT NOT NULL, `doza` TEXT NOT NULL, `forma` TEXT NOT NULL, `pozaCale` TEXT, `note` TEXT, `relatieMasa` TEXT NOT NULL, `dataStart` INTEGER NOT NULL, `tipTerminare` TEXT NOT NULL, `dataStop` INTEGER, `numarZile` INTEGER, `tipProgram` TEXT NOT NULL, `ore` TEXT, `tiparZile` TEXT, `zileSaptamana` TEXT, `intervalZile` INTEGER, `oraAncora` INTEGER, `intervalOre` INTEGER, `intervalMinimMinute` INTEGER, `maximZilnic` INTEGER, `stocCurent` REAL, `unitatePeDoza` REAL NOT NULL, `pragZile` INTEGER, `activ` INTEGER NOT NULL, `creatLa` INTEGER NOT NULL, `modificatLa` INTEGER NOT NULL, `dispozitivOrigine` TEXT NOT NULL, `sters` INTEGER NOT NULL, `sincronizatLa` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gospodarieId",
+            "columnName": "gospodarieId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "persoanaId",
+            "columnName": "persoanaId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "denumire",
+            "columnName": "denumire",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "doza",
+            "columnName": "doza",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "forma",
+            "columnName": "forma",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pozaCale",
+            "columnName": "pozaCale",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "relatieMasa",
+            "columnName": "relatieMasa",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataStart",
+            "columnName": "dataStart",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipTerminare",
+            "columnName": "tipTerminare",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataStop",
+            "columnName": "dataStop",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "numarZile",
+            "columnName": "numarZile",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tipProgram",
+            "columnName": "tipProgram",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ore",
+            "columnName": "ore",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tiparZile",
+            "columnName": "tiparZile",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "zileSaptamana",
+            "columnName": "zileSaptamana",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "intervalZile",
+            "columnName": "intervalZile",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "oraAncora",
+            "columnName": "oraAncora",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "intervalOre",
+            "columnName": "intervalOre",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "intervalMinimMinute",
+            "columnName": "intervalMinimMinute",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "maximZilnic",
+            "columnName": "maximZilnic",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "stocCurent",
+            "columnName": "stocCurent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "unitatePeDoza",
+            "columnName": "unitatePeDoza",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pragZile",
+            "columnName": "pragZile",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "activ",
+            "columnName": "activ",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatLa",
+            "columnName": "creatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificatLa",
+            "columnName": "modificatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivOrigine",
+            "columnName": "dispozitivOrigine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sters",
+            "columnName": "sters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizatLa",
+            "columnName": "sincronizatLa",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tratamente_persoanaId",
+            "unique": false,
+            "columnNames": [
+              "persoanaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamente_persoanaId` ON `${TABLE_NAME}` (`persoanaId`)"
+          },
+          {
+            "name": "index_tratamente_activ",
+            "unique": false,
+            "columnNames": [
+              "activ"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamente_activ` ON `${TABLE_NAME}` (`activ`)"
+          }
+        ]
+      },
+      {
+        "tableName": "doze",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `gospodarieId` TEXT NOT NULL, `tratamentId` TEXT NOT NULL, `persoanaId` TEXT NOT NULL, `programatLa` INTEGER NOT NULL, `programatLocal` TEXT NOT NULL, `stare` TEXT NOT NULL, `amanatPanaLa` INTEGER, `numarAmanari` INTEGER NOT NULL, `declansatLa` INTEGER, `confirmatLa` INTEGER, `nota` TEXT, `creatLa` INTEGER NOT NULL, `modificatLa` INTEGER NOT NULL, `dispozitivOrigine` TEXT NOT NULL, `sters` INTEGER NOT NULL, `sincronizatLa` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gospodarieId",
+            "columnName": "gospodarieId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tratamentId",
+            "columnName": "tratamentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "persoanaId",
+            "columnName": "persoanaId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "programatLa",
+            "columnName": "programatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "programatLocal",
+            "columnName": "programatLocal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stare",
+            "columnName": "stare",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amanatPanaLa",
+            "columnName": "amanatPanaLa",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "numarAmanari",
+            "columnName": "numarAmanari",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "declansatLa",
+            "columnName": "declansatLa",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "confirmatLa",
+            "columnName": "confirmatLa",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nota",
+            "columnName": "nota",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creatLa",
+            "columnName": "creatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificatLa",
+            "columnName": "modificatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivOrigine",
+            "columnName": "dispozitivOrigine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sters",
+            "columnName": "sters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizatLa",
+            "columnName": "sincronizatLa",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_doze_tratamentId_programatLa",
+            "unique": true,
+            "columnNames": [
+              "tratamentId",
+              "programatLa"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_doze_tratamentId_programatLa` ON `${TABLE_NAME}` (`tratamentId`, `programatLa`)"
+          },
+          {
+            "name": "index_doze_persoanaId",
+            "unique": false,
+            "columnNames": [
+              "persoanaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_doze_persoanaId` ON `${TABLE_NAME}` (`persoanaId`)"
+          },
+          {
+            "name": "index_doze_programatLa",
+            "unique": false,
+            "columnNames": [
+              "programatLa"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_doze_programatLa` ON `${TABLE_NAME}` (`programatLa`)"
+          }
+        ]
+      },
+      {
+        "tableName": "miscari_stoc",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `gospodarieId` TEXT NOT NULL, `tratamentId` TEXT NOT NULL, `delta` REAL NOT NULL, `motiv` TEXT NOT NULL, `dozaId` TEXT, `laData` INTEGER NOT NULL, `creatLa` INTEGER NOT NULL, `modificatLa` INTEGER NOT NULL, `dispozitivOrigine` TEXT NOT NULL, `sters` INTEGER NOT NULL, `sincronizatLa` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gospodarieId",
+            "columnName": "gospodarieId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tratamentId",
+            "columnName": "tratamentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "delta",
+            "columnName": "delta",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motiv",
+            "columnName": "motiv",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dozaId",
+            "columnName": "dozaId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "laData",
+            "columnName": "laData",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatLa",
+            "columnName": "creatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificatLa",
+            "columnName": "modificatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivOrigine",
+            "columnName": "dispozitivOrigine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sters",
+            "columnName": "sters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizatLa",
+            "columnName": "sincronizatLa",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_miscari_stoc_tratamentId",
+            "unique": false,
+            "columnNames": [
+              "tratamentId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_miscari_stoc_tratamentId` ON `${TABLE_NAME}` (`tratamentId`)"
+          }
+        ]
+      },
+      {
+        "tableName": "evenimente_alarma",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `dozaId` TEXT, `tip` TEXT NOT NULL, `plannedAt` INTEGER, `actualAt` INTEGER NOT NULL, `deltaMs` INTEGER, `sursa` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dozaId",
+            "columnName": "dozaId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tip",
+            "columnName": "tip",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "plannedAt",
+            "columnName": "plannedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "actualAt",
+            "columnName": "actualAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deltaMs",
+            "columnName": "deltaMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sursa",
+            "columnName": "sursa",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_evenimente_alarma_actualAt",
+            "unique": false,
+            "columnNames": [
+              "actualAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evenimente_alarma_actualAt` ON `${TABLE_NAME}` (`actualAt`)"
+          }
+        ]
+      },
+      {
+        "tableName": "gospodarii",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nume` TEXT NOT NULL, `creatDe` TEXT NOT NULL, `creatLa` INTEGER NOT NULL, `modificatLa` INTEGER NOT NULL, `dispozitivOrigine` TEXT NOT NULL, `sters` INTEGER NOT NULL, `sincronizatLa` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nume",
+            "columnName": "nume",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatDe",
+            "columnName": "creatDe",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatLa",
+            "columnName": "creatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificatLa",
+            "columnName": "modificatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivOrigine",
+            "columnName": "dispozitivOrigine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sters",
+            "columnName": "sters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizatLa",
+            "columnName": "sincronizatLa",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "dispozitive",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `gospodarieId` TEXT NOT NULL, `nume` TEXT NOT NULL, `tokenFCM` TEXT, `esteIngrijitor` INTEGER NOT NULL, `ultimaSincronizare` INTEGER, `ultimulSemnDeViata` INTEGER, `creatLa` INTEGER NOT NULL, `modificatLa` INTEGER NOT NULL, `dispozitivOrigine` TEXT NOT NULL, `sters` INTEGER NOT NULL, `sincronizatLa` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gospodarieId",
+            "columnName": "gospodarieId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nume",
+            "columnName": "nume",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tokenFCM",
+            "columnName": "tokenFCM",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "esteIngrijitor",
+            "columnName": "esteIngrijitor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ultimaSincronizare",
+            "columnName": "ultimaSincronizare",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ultimulSemnDeViata",
+            "columnName": "ultimulSemnDeViata",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "creatLa",
+            "columnName": "creatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificatLa",
+            "columnName": "modificatLa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispozitivOrigine",
+            "columnName": "dispozitivOrigine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sters",
+            "columnName": "sters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizatLa",
+            "columnName": "sincronizatLa",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_dispozitive_gospodarieId",
+            "unique": false,
+            "columnNames": [
+              "gospodarieId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dispozitive_gospodarieId` ON `${TABLE_NAME}` (`gospodarieId`)"
+          }
+        ]
+      },
+      {
+        "tableName": "stare_sincronizare",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `cursor` INTEGER NOT NULL, `ultimaRunda` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cursor",
+            "columnName": "cursor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ultimaRunda",
+            "columnName": "ultimaRunda",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4396e184dcbc08ac48a8ffb37cd018e3')"
+    ]
+  }
+}

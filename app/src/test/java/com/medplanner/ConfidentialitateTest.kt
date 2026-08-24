@@ -26,6 +26,7 @@ class ConfidentialitateTest {
     fun `versiunea arhivei o urmeaza pe cea a bazei de date`() {
         // Cand se ridica versiunea bazei, se ridica si a arhivei — altfel un
         // backup vechi se citeste intr-o schema care nu-l mai poate primi.
-        assertThat(FormatBackup.VERSIUNE_CURENTA).isEqualTo(1)
+        // Ridicata la 2 in faza 3A, odata cu migrarea 1 → 2.
+        assertThat(FormatBackup.VERSIUNE_CURENTA).isEqualTo(2)
     }
 }

@@ -42,4 +42,34 @@ interface PersoanaDao {
     /** Numai pentru restaurare, sub tranzactie. */
     @Query("DELETE FROM persoane")
     suspend fun stergeTot()
+
+    /**
+     * Si randurile sterse logic. Fuziunea trebuie sa le vada: altfel o stergere
+     * locala arata ca absenta, iar randul remote e rescris la fiecare runda.
+     */
+    @Query("SELECT * FROM persoane WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): PersoanaEntity?
+
+    /**
+     * Outbox-ul: ce s-a schimbat local de la ultima confirmare.
+     *
+     * Randurile sterse logic intra si ele — o stergere care nu se replica
+     * inseamna un rand care reapare, trimis inapoi de celalalt telefon.
+     */
+    @Query("SELECT * FROM persoane WHERE sincronizatLa IS NULL OR sincronizatLa < modificatLa")
+    suspend fun deTrimis(): List<PersoanaEntity>
+
+    /**
+     * „Randul asta, in versiunea asta, a plecat."
+     *
+     * Conditia pe `modificatLa` face marcarea sigura fara sa depinda de ceas:
+     * daca utilizatorul a editat intre adunarea lotului si confirmarea lui,
+     * versiunea nu se mai potriveste, nimic nu se marcheaza, si randul pleaca
+     * la runda urmatoare.
+     */
+    @Query(
+        "UPDATE persoane SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

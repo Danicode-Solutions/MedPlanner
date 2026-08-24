@@ -7,8 +7,15 @@ import kotlinx.serialization.json.jsonPrimitive
 
 object FormatBackup {
 
-    /** Urmeaza versiunea bazei de date. Se ridica odata cu prima migrare. */
-    const val VERSIUNE_CURENTA = 1
+    /**
+     * Urmeaza versiunea bazei de date. Ridicata la 2 odata cu migrarea din 3A.
+     *
+     * Formatul JSON nu s-a schimbat: gospodariile si dispozitivele nu intra in
+     * backup. O gospodarie restaurata pe alt telefon ar duce doua instalari sa
+     * creada ca sunt acelasi dispozitiv. Un fisier scris cu versiunea 1 ramane
+     * citibil — `decodeaza` refuza doar versiunile mai MARI decat cea curenta.
+     */
+    const val VERSIUNE_CURENTA = 2
 
     const val NUME_JSON = "date.json"
 

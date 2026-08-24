@@ -15,6 +15,7 @@ import com.medplanner.data.backup.SerializatorLocalTime
 import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.TiparZile
+import com.medplanner.domain.sincronizare.RandSincronizabil
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.time.DayOfWeek
@@ -27,7 +28,7 @@ import java.time.LocalTime
     indices = [Index("persoanaId"), Index("activ")],
 )
 data class TratamentEntity(
-    @PrimaryKey val id: String,
+    @PrimaryKey override val id: String,
     val gospodarieId: String,
     val persoanaId: String,
     val denumire: String,
@@ -59,8 +60,8 @@ data class TratamentEntity(
     val pragZile: Int?,
     val activ: Boolean,
     val creatLa: Long,
-    val modificatLa: Long,
-    val dispozitivOrigine: String,
+    override val modificatLa: Long,
+    override val dispozitivOrigine: String,
     val sters: Boolean,
     val sincronizatLa: Long?,
-)
+) : RandSincronizabil

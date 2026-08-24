@@ -172,4 +172,34 @@ interface DozaDao {
     /** Numai pentru restaurare, sub tranzactie. */
     @Query("DELETE FROM doze")
     suspend fun stergeTot()
+
+    /**
+     * Si randurile sterse logic. Fuziunea trebuie sa le vada: altfel o stergere
+     * locala arata ca absenta, iar randul remote e rescris la fiecare runda.
+     */
+    @Query("SELECT * FROM doze WHERE id = :id")
+    suspend fun dupaIdInclusivSters(id: String): DozaEntity?
+
+    /**
+     * Outbox-ul dozelor, cu fereastra din spec, sectiunea 15.4.
+     *
+     * Ultimele 30 de zile, plus TOATE dozele in asteptare, oricat de vechi:
+     * o doza neconfirmata de acum doua luni e inca o decizie de luat, nu
+     * istorie, si trebuie sa apara in restante pe ambele telefoane.
+     */
+    @Query(
+        """
+        SELECT * FROM doze
+        WHERE (sincronizatLa IS NULL OR sincronizatLa < modificatLa)
+          AND (programatLa >= :de OR stare = 'IN_ASTEPTARE')
+        """
+    )
+    suspend fun deTrimisInFereastra(de: Long): List<DozaEntity>
+
+    /** Vezi `PersoanaDao.marcheazaSincronizat` pentru de ce conditia pe versiune. */
+    @Query(
+        "UPDATE doze SET sincronizatLa = modificatLa " +
+            "WHERE id = :id AND modificatLa = :modificatLaTrimis"
+    )
+    suspend fun marcheazaSincronizat(id: String, modificatLaTrimis: Long)
 }

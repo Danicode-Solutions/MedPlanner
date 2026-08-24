@@ -5,6 +5,7 @@ package com.medplanner.data.db.entitate
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.medplanner.data.backup.SerializatorLocalDate
+import com.medplanner.domain.sincronizare.RandSincronizabil
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
@@ -18,7 +19,7 @@ import java.time.LocalDate
 @Serializable
 @Entity(tableName = "persoane")
 data class PersoanaEntity(
-    @PrimaryKey val id: String,
+    @PrimaryKey override val id: String,
     val gospodarieId: String,
     val nume: String,
     val dataNasterii: LocalDate?,
@@ -31,8 +32,8 @@ data class PersoanaEntity(
     val dispozitivProprietarId: String?,
     val escaladareMinute: Int?,
     val creatLa: Long,
-    val modificatLa: Long,
-    val dispozitivOrigine: String,
+    override val modificatLa: Long,
+    override val dispozitivOrigine: String,
     val sters: Boolean,
     val sincronizatLa: Long?,
-)
+) : RandSincronizabil
