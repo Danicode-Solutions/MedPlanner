@@ -1,6 +1,8 @@
 package com.medplanner.ui
 
 import android.content.Context
+import java.io.File
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -12,6 +14,7 @@ import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.IdentitateDispozitiv
 import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.poze.StocarePoze
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -45,6 +48,8 @@ class ModelAsistentTest {
     private lateinit var tratamente: TratamentRepository
     private lateinit var persoane: PersoanaRepository
     private lateinit var programator: ProgramatorFals
+    private lateinit var stocare: StocarePoze
+    private lateinit var context: Context
 
     /** Marti, 1 septembrie 2026, ora 12:00. */
     private val start: Instant = LocalDateTime.of(2026, 9, 1, 12, 0).atZone(ZONA_RO).toInstant()
@@ -57,7 +62,8 @@ class ModelAsistentTest {
 
     @Before
     fun pregateste() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        context = ApplicationProvider.getApplicationContext<Context>()
+        stocare = StocarePoze(context)
         val direct = Executor { it.run() }
         db = Room.inMemoryDatabaseBuilder(context, MedPlannerDatabase::class.java)
             .allowMainThreadQueries()
@@ -90,6 +96,8 @@ class ModelAsistentTest {
         servicii = servicii,
         ceas = ceas,
         identitate = identitate,
+        stocare = stocare,
+        context = context,
         stareSalvata = SavedStateHandle(argumente),
     )
 
@@ -241,5 +249,43 @@ class ModelAsistentTest {
         model.completeazaValid()
 
         assertThat(model.probleme.value).isEmpty()
+    }
+
+    @Test
+    fun `un uri necitibil nu darama asistentul, ci semnaleaza o eroare`() = runTest {
+        val model = creeazaModel()
+
+        // Un fisier care nu exista: openInputStream arunca FileNotFoundException
+        // sincron, inainte de orice decodare — exact cazul unei poze alese din
+        // galerie si stearsa intre timp.
+        //
+        // Cazul inrudit — un fisier citibil care nu e imagine — nu se poate
+        // testa aici: ShadowBitmapFactory din Robolectric intoarce un bitmap
+        // orice ar primi. Sta in matricea manuala, proba F6.
+        model.puneImagine(Uri.fromFile(File(context.cacheDir, "nu-exista.jpg")))
+
+        assertThat(model.stare.value.pozaCale).isNull()
+        assertThat(model.eroarePoza.value).isNotNull()
+    }
+
+    @Test
+    fun `eroarea de poza dispare dupa ce a fost vazuta`() = runTest {
+        val model = creeazaModel()
+        model.puneImagine(Uri.fromFile(File(context.cacheDir, "nu-exista.jpg")))
+        assertThat(model.eroarePoza.value).isNotNull()
+
+        model.eroarePozaVazuta()
+
+        assertThat(model.eroarePoza.value).isNull()
+    }
+
+    @Test
+    fun `stergerea pozei scoate calea din stare, fara sa atinga fisierul`() = runTest {
+        val model = creeazaModel()
+        model.actualizeaza { it.copy(pozaCale = "photos/oarecare.jpg") }
+
+        model.stergePoza()
+
+        assertThat(model.stare.value.pozaCale).isNull()
     }
 }

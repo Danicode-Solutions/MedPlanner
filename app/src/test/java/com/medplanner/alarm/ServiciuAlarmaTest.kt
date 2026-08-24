@@ -87,9 +87,9 @@ class ServiciuAlarmaTest {
         val continut = pregatire.continut(id)!!
 
         assertThat(continut.randuri).hasSize(1)
-        assertThat(continut.randuri.single()).contains("Maria")
-        assertThat(continut.randuri.single()).contains("Nolpaza")
-        assertThat(continut.randuri.single()).contains("1 pastila")
+        assertThat(continut.randuri.single().text).contains("Maria")
+        assertThat(continut.randuri.single().text).contains("Nolpaza")
+        assertThat(continut.randuri.single().text).contains("1 pastila")
     }
 
     @Test
@@ -127,7 +127,7 @@ class ServiciuAlarmaTest {
         servicii.salveazaTratament(tratament.copy(relatieMasa = RelatieMasa.DUPA_MASA))
         val id = primaDoza()
 
-        assertThat(pregatire.continut(id)!!.randuri.single()).contains("Dupa masa")
+        assertThat(pregatire.continut(id)!!.randuri.single().text).contains("Dupa masa")
     }
 
     @Test

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Caile pe care FileProvider are voie sa le imparta.
+
+    Doua, si doar doua:
+
+    - `poze` acopera iesirea camerei. Aplicatia de camera scrie direct in
+      fisierul nostru din stocarea interna, printr-un URI de continut. Fara
+      asta ar trebui MediaStore, adica poza ar ajunge si in galeria
+      telefonului — un efect secundar pe care nimeni nu l-a cerut.
+
+    - `rapoarte` acopera PDF-ul trimis mai departe. Sta in cache: e un fisier
+      derivat, se poate regenera oricand din date, si nu are ce cauta in
+      backup.
+
+    Restul stocarii interne ramane inaccesibila. Baza de date nu se imparte
+    cu nimeni.
+-->
+<paths>
+    <files-path
+        name="poze"
+        path="photos/" />
+    <cache-path
+        name="rapoarte"
+        path="rapoarte/" />
+</paths>

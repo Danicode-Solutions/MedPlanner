@@ -1,10 +1,14 @@
 package com.medplanner.ui.tratament
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.medplanner.R
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.IdentitateDispozitiv
+import com.medplanner.data.poze.StocarePoze
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -18,6 +22,7 @@ import com.medplanner.domain.model.Terminare
 import com.medplanner.domain.model.Tratament
 import com.medplanner.ui.Rute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +43,8 @@ class ModelAsistent @Inject constructor(
     private val servicii: ServiciiDoze,
     private val ceas: Ceas,
     private val identitate: IdentitateDispozitiv,
+    private val stocare: StocarePoze,
+    @ApplicationContext private val context: Context,
     stareSalvata: SavedStateHandle,
 ) : ViewModel() {
 
@@ -64,6 +71,10 @@ class ModelAsistent @Inject constructor(
     private val _areIstoric = MutableStateFlow(false)
     val areIstoric: StateFlow<Boolean> = _areIstoric
 
+    /** Mesajul aratat cand fisierul ales din galerie nu e o imagine valida. */
+    private val _eroarePoza = MutableStateFlow<String?>(null)
+    val eroarePoza: StateFlow<String?> = _eroarePoza
+
     init {
         idDeEditat?.let { incarca(it) }
     }
@@ -76,6 +87,45 @@ class ModelAsistent @Inject constructor(
 
     fun actualizeaza(transformare: (StareAsistent) -> StareAsistent) {
         _stare.value = transformare(_stare.value)
+    }
+
+    /**
+     * Salvarea se face imediat, nu la finalul asistentului.
+     *
+     * Daca utilizatorul abandoneaza, ramane un fisier nereferit — pe care
+     * CuratatorPoze il sterge la urmatoarea pornire. Alternativa, tinerea
+     * pozei in memorie pana la salvare, ar pierde-o la prima rotire a
+     * ecranului sau la prima omorare a procesului.
+     */
+    fun puneImagine(uri: Uri) = viewModelScope.launch {
+        val cale = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stocare.salveaza(it) }
+        }.getOrNull()
+
+        if (cale != null) {
+            _stare.value = _stare.value.copy(pozaCale = cale)
+            _eroarePoza.value = null
+        } else {
+            // Utilizatorul poate alege orice fisier din selectorul de sistem —
+            // un fisier corupt sau nefotografic nu are voie sa darame asistentul.
+            _eroarePoza.value = context.getString(R.string.poza_invalida)
+        }
+    }
+
+    /**
+     * Doar sterge calea din stare, nu si fisierul de pe disc.
+     *
+     * La editare, fisierul ramane referit de tratamentul nesalvat inca — daca
+     * utilizatorul renunta la asistent fara sa salveze, poza originala trebuie
+     * sa ramana intacta. CuratatorPoze se ocupa mai tarziu de orice fisier pe
+     * care, dupa salvare, nu-l mai refera nimeni.
+     */
+    fun stergePoza() {
+        _stare.value = _stare.value.copy(pozaCale = null)
+    }
+
+    fun eroarePozaVazuta() {
+        _eroarePoza.value = null
     }
 
     fun mergiLa(pas: PasAsistent) {
@@ -132,6 +182,7 @@ class ModelAsistent @Inject constructor(
             denumire = tratament.denumire,
             doza = tratament.doza,
             forma = tratament.forma,
+            pozaCale = tratament.pozaCale,
             alegereProgram = when (tratament.program) {
                 is Program.Programat -> AlegereProgram.ORE_FIXE
                 is Program.Interval -> AlegereProgram.INTERVAL

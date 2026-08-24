@@ -108,6 +108,7 @@
     <string name="poza_alege">Alege din galerie</string>
     <string name="poza_sterge">Șterge poza</string>
     <string name="poza_lipsa">Poza nu e pe acest telefon.</string>
+    <string name="poza_invalida">Fișierul ales nu e o imagine.</string>
 
     <string name="raport_buton">Raport pentru medic</string>
     <string name="raport_alege_persoana">Alege o persoană ca să poți genera raportul.</string>

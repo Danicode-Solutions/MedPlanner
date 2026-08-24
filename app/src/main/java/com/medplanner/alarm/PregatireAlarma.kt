@@ -10,8 +10,17 @@ import javax.inject.Inject
 data class ContinutAlarma(
     val dozaIds: List<String>,
     val titlu: String,
-    val randuri: List<String>,
+    val randuri: List<RandAlarma>,
 )
+
+/**
+ * Un rand de pe ecranul de alarma: ce scrie si, daca exista, poza cutiei.
+ *
+ * Un tip in loc de doua liste paralele — la doua liste, o desincronizare intre
+ * ele ar pune poza gresita langa medicamentul gresit, iar asta e exact opusul
+ * scopului pentru care exista poza.
+ */
+data class RandAlarma(val text: String, val pozaCale: String?)
 
 /** Fereastra in care doua doze se considera „la aceeasi ora". */
 private val TOLERANTA_SIMULTANE: Duration = Duration.ofSeconds(60)
@@ -29,7 +38,7 @@ class PregatireAlarma @Inject constructor(
         val randuri = grup.map { doza ->
             val tratament = tratamente.dupaId(doza.tratamentId)
             val persoana = persoane.dupaId(doza.persoanaId)
-            buildString {
+            val text = buildString {
                 persoana?.let { append(it.nume).append(" — ") }
                 append(tratament?.denumire ?: "Medicament")
                 tratament?.doza?.let { append(", ").append(it) }
@@ -37,6 +46,7 @@ class PregatireAlarma @Inject constructor(
                     ?.takeIf { it != RelatieMasa.INDIFERENT }
                     ?.let { append(" · ").append(etichetaMasa(it)) }
             }
+            RandAlarma(text = text, pozaCale = tratament?.pozaCale)
         }
 
         val titlu = if (grup.size == 1) "Este ora medicamentului" else "${grup.size} medicamente"

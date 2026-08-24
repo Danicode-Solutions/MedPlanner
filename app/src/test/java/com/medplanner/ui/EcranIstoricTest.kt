@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.google.common.truth.Truth.assertThat
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.model.StareDoza
@@ -11,6 +12,7 @@ import com.medplanner.fixturi.persoana
 import com.medplanner.ui.istoric.EcranIstoric
 import com.medplanner.ui.istoric.RandIstoric
 import com.medplanner.ui.istoric.StareIstoric
+import com.medplanner.ui.istoric.numeRaport
 import com.medplanner.ui.istoric.textStare
 import com.medplanner.ui.istoric.textStatistici
 import org.junit.Rule
@@ -192,5 +194,61 @@ class EcranIstoricTest {
         compose.onNodeWithText("Ion").performClick()
 
         assertThat(ales).isEqualTo("pers-2")
+    }
+
+    @Test
+    fun `butonul de raport apare cand e aleasa o persoana`() {
+        compose.setContent {
+            TemaMedPlanner {
+                EcranIstoric(
+                    stare = StareIstoric(
+                        zile = listOf(azi to listOf(rand())),
+                        persoanaFiltrata = "pers-1",
+                    ),
+                    azi = azi,
+                    laPersoana = {},
+                    laInterval = {},
+                    laRaport = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Raport pentru medic").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `fara persoana aleasa butonul spune ce lipseste`() {
+        compose.setContent {
+            TemaMedPlanner {
+                EcranIstoric(
+                    stare = StareIstoric(
+                        zile = listOf(azi to listOf(rand())),
+                        persoanaFiltrata = null,
+                    ),
+                    azi = azi,
+                    laPersoana = {},
+                    laInterval = {},
+                    laRaport = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Alege o persoană ca să poți genera raportul.")
+            .performScrollTo()
+            .assertExists()
+    }
+
+    @Test
+    fun `numele fisierului poarta persoana si data, in forma sortabila`() {
+        assertThat(numeRaport("Maria Popescu", LocalDate.of(2026, 9, 1)))
+            .isEqualTo("medplanner-maria-popescu-2026-09-01.pdf")
+    }
+
+    @Test
+    fun `diacriticele si spatiile din nume nu ajung in numele fisierului`() {
+        // Un nume de fisier cu „ș" sau spatii supravietuieste pe Android, dar se
+        // sparge la primul client de e-mail mai vechi care il primeste.
+        assertThat(numeRaport("Ștefan Ionescu", LocalDate.of(2026, 9, 1)))
+            .isEqualTo("medplanner-stefan-ionescu-2026-09-01.pdf")
     }
 }

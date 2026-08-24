@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -83,6 +84,7 @@ fun EcranIstoric(
     laPersoana: (String?) -> Unit,
     laInterval: (Int) -> Unit,
     laInapoi: (() -> Unit)? = null,
+    laRaport: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -145,6 +147,22 @@ fun EcranIstoric(
                     textStatistici(stare.statistici).forEach {
                         Text(it, style = MaterialTheme.typography.bodyLarge)
                     }
+                }
+            }
+
+            if (laRaport != null) {
+                if (stare.persoanaFiltrata != null) {
+                    Button(onClick = laRaport, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.raport_buton))
+                    }
+                } else {
+                    // Un raport „pentru toata lumea" n-are sens la medic — fiecare
+                    // pacient are propria hartie. De-asta lipsa persoanei nu ascunde
+                    // butonul in tacere, ci spune ce lipseste.
+                    Text(
+                        text = stringResource(R.string.raport_alege_persoana),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
 

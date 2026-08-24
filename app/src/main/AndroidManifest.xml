@@ -120,6 +120,24 @@
             android:exported="false"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
+        <!-- Doua nevoi, acelasi provider: aplicatia de camera scrie poza direct
+             in fisierul nostru, iar clientul de e-mail citeste PDF-ul raportului.
+             In ambele cazuri altcineva atinge un fisier din stocarea noastra
+             interna, ceea ce fara provider e imposibil.
+
+             exported="false" plus grantUriPermissions="true": nimeni nu are
+             acces din oficiu, doar cine primeste un URI insotit de
+             FLAG_GRANT_READ_URI_PERMISSION, si doar cat traieste acel intent. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fisiere"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/cai_fisiere" />
+        </provider>
+
     </application>
 
 </manifest>

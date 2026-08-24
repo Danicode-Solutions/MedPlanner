@@ -6,16 +6,21 @@ import androidx.lifecycle.viewModelScope
 import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
+import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.istoric.IntrareIstoric
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.istoric.statisticiDin
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.StareDoza
+import com.medplanner.domain.prezentare.descrie
+import com.medplanner.domain.raport.AntetRaport
+import com.medplanner.domain.raport.RaportMedic
+import com.medplanner.domain.raport.TratamentInRaport
+import com.medplanner.domain.raport.construiesteRaport as construiesteRaportDinDomeniu
 import com.medplanner.ui.Rute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +65,7 @@ data class StareIstoric(
 class ModelIstoric @Inject constructor(
     doze: DozaRepository,
     persoane: PersoanaRepository,
+    private val tratamente: TratamentRepository,
     private val ceas: Ceas,
     stareSalvata: SavedStateHandle,
 ) : ViewModel() {
@@ -73,8 +79,11 @@ class ModelIstoric @Inject constructor(
     /**
      * Filtrele schimba interogarea, nu doar ce se afiseaza. Un `filter` peste un
      * flux fix ar aduce mereu 90 de zile de randuri si ar arunca ce nu foloseste.
+     *
+     * StateFlow, nu Flow simplu: `construiesteRaport` are nevoie de intrarile deja
+     * incarcate, citite sincron, nu de o noua interogare a bazei.
      */
-    private val randuri: Flow<List<DozaCuContext>> =
+    private val randuri: StateFlow<List<DozaCuContext>> =
         combine(filtru, zileInapoi) { persoanaId, zile -> persoanaId to zile }
             .flatMapLatest { (persoanaId, zile) ->
                 val acum = ceas.acum()
@@ -84,6 +93,7 @@ class ModelIstoric @Inject constructor(
                     panaLa = sfarsitulZilei(acum),
                 )
             }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val stare: StateFlow<StareIstoric> = combine(
         randuri,
@@ -127,6 +137,42 @@ class ModelIstoric @Inject constructor(
 
     fun seteazaInterval(zile: Int) {
         zileInapoi.value = zile
+    }
+
+    /**
+     * Raportul dus la medic: aceeasi persoana, acelasi interval, aceleasi intrari
+     * deja incarcate ca ecranul de fata — nicio noua interogare, niciun al doilea
+     * calcul al aderentei.
+     *
+     * `null` cand nu e aleasa nicio persoana: un raport „pentru toata lumea"
+     * n-are sens la medic, fiecare pacient are propria hartie.
+     */
+    suspend fun construiesteRaport(): RaportMedic? {
+        val persoanaId = filtru.value ?: return null
+        val persoana = stare.value.persoane.firstOrNull { it.id == persoanaId } ?: return null
+        val acum = ceas.acum()
+        val zona = ceas.zona()
+
+        val antet = AntetRaport(
+            numePersoana = persoana.nume,
+            dataNasterii = persoana.dataNasterii,
+            medicNume = persoana.medicNume,
+            de = acum.minus(Duration.ofDays(zileInapoi.value.toLong())).atZone(zona).toLocalDate(),
+            panaLa = acum.atZone(zona).toLocalDate(),
+            generatLa = acum.atZone(zona).toLocalDate(),
+        )
+
+        val tratamenteRaport = tratamente.alePersoaneiAcum(persoanaId).map {
+            TratamentInRaport(denumire = it.denumire, doza = it.doza, descriere = descrie(it))
+        }
+
+        return construiesteRaportDinDomeniu(
+            antet = antet,
+            tratamente = tratamenteRaport,
+            intrari = randuri.value.map { it.spreIntrare() },
+            acum = acum,
+            zona = zona,
+        )
     }
 
     private fun DozaCuContext.spreIntrare() = IntrareIstoric(

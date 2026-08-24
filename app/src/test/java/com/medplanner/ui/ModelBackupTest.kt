@@ -12,6 +12,7 @@ import com.medplanner.data.IdentitateDispozitiv
 import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.backup.ArhivaBackup
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.poze.StocarePoze
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -86,6 +87,7 @@ class ModelBackupTest {
             miscari = db.miscareStocDao(),
             servicii = servicii,
             ceas = ceas,
+            poze = StocarePoze(context),
         )
 
         persoane.salveaza(persoana(nume = "Maria"))

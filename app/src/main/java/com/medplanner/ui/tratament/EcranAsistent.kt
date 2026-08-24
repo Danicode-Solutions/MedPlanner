@@ -33,12 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.medplanner.R
 import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.TiparZile
 import com.medplanner.domain.prezentare.descrie
+import com.medplanner.ui.comun.AlegePoza
 import com.medplanner.ui.comun.BaraCuInapoi
 import com.medplanner.ui.comun.DialogData
 import com.medplanner.ui.comun.dataInCuvinte
@@ -58,6 +61,10 @@ fun EcranAsistent(
     laInainte: () -> Unit,
     laInapoi: () -> Unit,
     laSalvare: () -> Unit,
+    laPozaNoua: (android.net.Uri) -> Unit = {},
+    laStergerePoza: () -> Unit = {},
+    eroarePoza: String? = null,
+    laEroarePozaVazuta: () -> Unit = {},
     laInchidere: () -> Unit = {},
 ) {
     Column(
@@ -85,7 +92,9 @@ fun EcranAsistent(
         )
 
         when (stare.pasCurent) {
-            PasAsistent.PERSOANA -> PasPersoana(stare, persoane, laActualizare)
+            PasAsistent.PERSOANA -> PasPersoana(
+                stare, persoane, laActualizare, laPozaNoua, laStergerePoza, eroarePoza, laEroarePozaVazuta,
+            )
             PasAsistent.PROGRAM -> PasProgram(stare, laActualizare)
             PasAsistent.PERIOADA -> PasPerioada(stare, laActualizare)
             PasAsistent.STOC -> PasStoc(stare, laActualizare)
@@ -132,6 +141,10 @@ private fun PasPersoana(
     stare: StareAsistent,
     persoane: List<Persoana>,
     laActualizare: ((StareAsistent) -> StareAsistent) -> Unit,
+    laPozaNoua: (android.net.Uri) -> Unit,
+    laStergerePoza: () -> Unit,
+    eroarePoza: String?,
+    laEroarePozaVazuta: () -> Unit,
 ) {
     Text("Cine și ce medicament", style = MaterialTheme.typography.headlineSmall)
 
@@ -173,10 +186,21 @@ private fun PasPersoana(
         }
     }
 
-    Text(
-        text = "Poza cutiei — în faza 4",
-        style = MaterialTheme.typography.bodySmall,
+    AlegePoza(
+        pozaCale = stare.pozaCale,
+        laPozaNoua = laPozaNoua,
+        laStergere = laStergerePoza,
     )
+
+    // Semn text, nu doar culoare — regula din spec, sectiunea 8.7. Fisierul
+    // ales din galerie poate fi orice, inclusiv unul corupt sau nefotografic.
+    if (eroarePoza != null) {
+        Text("! $eroarePoza", style = MaterialTheme.typography.bodyMedium)
+        TextButton(
+            onClick = laEroarePozaVazuta,
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.backup_am_inteles)) }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

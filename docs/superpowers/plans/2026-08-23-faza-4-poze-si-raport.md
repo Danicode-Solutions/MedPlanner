@@ -276,7 +276,9 @@ git commit -m "feat: regula de dimensiune a pozelor, pura"
 **Interfaces:**
 - Consumes: `dimensiuniTinta`, `esantionare`, `CALITATE_JPEG` (Task 1)
 - Produces:
-  - `class StocarePoze` cu `suspend fun salveaza(sursa: InputStream): String?`, `fun fisier(cale: String): File`, `fun exista(cale: String): Boolean`, `suspend fun sterge(cale: String)`, `fun toateCaile(): List<String>`, `val folder: File`
+  - `class StocarePoze` cu `suspend fun salveaza(intrare: InputStream): String?`, `fun fisier(cale: String): File`, `fun exista(cale: String): Boolean`, `fun sterge(cale: String)`, `suspend fun toateCaile(): List<String>`, `val folder: File`
+
+> `sterge` nu e `suspend`, iar `toateCaile` este — invers față de ce ar sugera numele. Motivul e locul de apel: ștergerea vine dintr-un buton, unde un `File.delete()` de sub o milisecundă nu justifică o corutină; enumerarea vine din arhivare și din curățător, care sunt deja pe `Dispatchers.IO` și pot ajunge la zeci de fișiere.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -472,13 +474,13 @@ class StocarePoze @Inject constructor(
         return fisier.exists() && fisier.parentFile == folder
     }
 
-    suspend fun sterge(cale: String) = withContext(Dispatchers.IO) {
+    fun sterge(cale: String) {
         runCatching { fisier(cale).delete() }
-        Unit
     }
 
-    fun toateCaile(): List<String> =
+    suspend fun toateCaile(): List<String> = withContext(Dispatchers.IO) {
         folder.listFiles()?.map { "$SUBFOLDER/${it.name}" } ?: emptyList()
+    }
 
     companion object {
         const val SUBFOLDER = "photos"
@@ -1308,7 +1310,9 @@ git commit -m "feat: HTML-ul raportului, escapat"
 
 Partea delicată a fazei. Spec §9.2 cere și `PrintManager`, și distribuire prin `ACTION_SEND` — care se bat cap în cap dacă lași dialogul de imprimare să salveze unde vrea utilizatorul, fiindcă nu mai știi calea fișierului.
 
-Soluția e să folosești `PrintDocumentAdapter`-ul produs de `WebView`, dar să-l conduci tu, cu un descriptor spre un fișier din cache-ul aplicației.
+**Traseul evident nu se compilează.** Ideea firească — iei `PrintDocumentAdapter`-ul de la `WebView.createPrintDocumentAdapter` și îl conduci tu, cu un descriptor spre fișierul tău — e imposibilă: `PrintDocumentAdapter.LayoutResultCallback` și `WriteResultCallback` au constructori vizibili doar în pachetul `android.print`, deci nu pot fi subclasate din `com.medplanner`. Adaptorul poate fi condus exclusiv de sistem.
+
+Ce rămâne: randezi HTML-ul într-un `WebView`, îl măsori la lățime A4, și îl desenezi pe canvasul fiecărei pagini dintr-un `PdfDocument`. Ruta HTML se păstrează pentru motivul ei original — `WebView` rezolvă tabelele, fonturile și diacriticele; noi rezolvăm doar tăierea în pagini.
 
 **Files:**
 - Create: `app/src/main/java/com/medplanner/ui/istoric/GenerarePdf.kt`
@@ -1322,30 +1326,34 @@ Soluția e să folosești `PrintDocumentAdapter`-ul produs de `WebView`, dar să
 /**
  * HTML → PDF, fara dialogul de imprimare.
  *
- * `WebView.createPrintDocumentAdapter` produce adaptorul pe care PrintManager
- * l-ar conduce; aici il conducem noi, cu un descriptor catre un fisier propriu.
- * Asa obtinem o cale pe care o putem da mai departe prin ACTION_SEND — ceea ce
- * dialogul de sistem nu ne-ar spune niciodata, fiindca utilizatorul alege acolo
- * unde salveaza.
+ * Avem nevoie de calea fisierului ca sa-l putem trimite mai departe prin
+ * ACTION_SEND. Dialogul PrintManager n-ar spune-o niciodata: utilizatorul alege
+ * acolo unde salveaza, iar noi ramanem fara nimic in mana.
  *
- * Ruta HTML si nu PdfDocument cu desenare pe Canvas: aceasta din urma cere
- * pozitionarea manuala a fiecarei linii, iar tabelele, paginarea si diacriticele
- * ar trebui rezolvate de mana. Vezi spec, sectiunea 9.2.
+ * Traseul evident — `WebView.createPrintDocumentAdapter` condus de noi — nu se
+ * poate compila. `PrintDocumentAdapter.LayoutResultCallback` si
+ * `WriteResultCallback` au constructori vizibili doar in pachetul
+ * `android.print`, deci adaptorul poate fi condus exclusiv de sistem. Ramane
+ * desenarea WebView-ului deja randat pe canvasul fiecarei pagini.
  *
- * Trebuie sa ruleze pe firul principal: WebView nu exista in afara lui.
+ * Ruta HTML si nu desenarea textului de mana: WebView-ul rezolva tabelele,
+ * fonturile si diacriticele. Noi rezolvam doar taierea in pagini. Vezi spec,
+ * sectiunea 9.2.
+ *
+ * Ruleaza pe firul principal — WebView nu exista in afara lui.
  */
 suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): File? =
     withContext(Dispatchers.Main) {
-        val fisier = File(context.cacheDir, "rapoarte").apply { mkdirs() }
-            .let { File(it, numeFisier) }
+        val folder = File(context.cacheDir, "rapoarte").apply { mkdirs() }
+        val fisier = File(folder, numeFisier)
 
         val webView = WebView(context)
 
-        // Asteptam randarea inainte de a cere adaptorul: un WebView neincarcat
-        // produce un PDF cu o pagina alba.
-        val incarcat = suspendCancellableCoroutine { continuare ->
+        // Asteptam randarea: un WebView neincarcat deseneaza o pagina alba, iar
+        // esecul ar fi tacut — un PDF valid, gol, trimis medicului.
+        val incarcat: Boolean = suspendCancellableCoroutine { continuare ->
             webView.webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView, url: String) {
+                override fun onPageFinished(view: WebView, url: String?) {
                     if (continuare.isActive) continuare.resume(true)
                 }
             }
@@ -1353,58 +1361,77 @@ suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): Fi
         }
         if (!incarcat) return@withContext null
 
-        val adaptor = webView.createPrintDocumentAdapter("raport")
-        val atribute = PrintAttributes.Builder()
-            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-            .setResolution(PrintAttributes.Resolution("pdf", "pdf", 300, 300))
-            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-            .build()
+        val latimeUtila = LATIME_PAGINA - 2 * MARGINE
+        val inaltimeUtila = INALTIME_PAGINA - 2 * MARGINE
 
-        // Doua faze, in ordinea pe care o cere contractul: layout, apoi write.
-        val gata = suspendCancellableCoroutine { continuare ->
-            adaptor.onLayout(
-                null, atribute, null,
-                object : PrintDocumentAdapter.LayoutResultCallback() {
-                    override fun onLayoutFinished(info: PrintDocumentInfo?, schimbat: Boolean) {
-                        val descriptor = ParcelFileDescriptor.open(
-                            fisier,
-                            ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_READ_WRITE,
-                        )
-                        adaptor.onWrite(
-                            arrayOf(PageRange.ALL_PAGES), descriptor, null,
-                            object : PrintDocumentAdapter.WriteResultCallback() {
-                                override fun onWriteFinished(pagini: Array<out PageRange>?) {
-                                    runCatching { descriptor.close() }
-                                    if (continuare.isActive) continuare.resume(true)
-                                }
+        // Latime fixa, inaltime cat iese: asa aflam cate pagini trebuie.
+        webView.measure(
+            View.MeasureSpec.makeMeasureSpec(latimeUtila, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        webView.layout(0, 0, latimeUtila, webView.measuredHeight)
 
-                                override fun onWriteFailed(eroare: CharSequence?) {
-                                    runCatching { descriptor.close() }
-                                    if (continuare.isActive) continuare.resume(false)
-                                }
-                            },
-                        )
-                    }
+        val inaltimeContinut = webView.measuredHeight
+        if (inaltimeContinut <= 0) return@withContext null
 
-                    override fun onLayoutFailed(eroare: CharSequence?) {
-                        if (continuare.isActive) continuare.resume(false)
-                    }
-                },
-                null,
-            )
-        }
+        val document = PdfDocument()
+        val numarPagini = ceil(inaltimeContinut.toDouble() / inaltimeUtila)
+            .toInt()
+            .coerceAtLeast(1)
 
-        if (gata && fisier.length() > 0) fisier else null
+        val scris = runCatching {
+            for (index in 0 until numarPagini) {
+                val pagina = document.startPage(
+                    PdfDocument.PageInfo.Builder(LATIME_PAGINA, INALTIME_PAGINA, index + 1).create()
+                )
+
+                // Clip inainte de translatare: fara el, inceputul paginii
+                // urmatoare s-ar desena in marginea de jos a acesteia.
+                pagina.canvas.save()
+                pagina.canvas.clipRect(
+                    MARGINE,
+                    MARGINE,
+                    LATIME_PAGINA - MARGINE,
+                    INALTIME_PAGINA - MARGINE,
+                )
+                pagina.canvas.translate(
+                    MARGINE.toFloat(),
+                    (MARGINE - index * inaltimeUtila).toFloat(),
+                )
+                webView.draw(pagina.canvas)
+                pagina.canvas.restore()
+
+                document.finishPage(pagina)
+            }
+            FileOutputStream(fisier).use { document.writeTo(it) }
+        }.isSuccess
+
+        document.close()
+
+        if (scris && fisier.length() > 0) fisier else null
     }
 ```
 
-> **Nu există test JVM pentru asta.** `WebView` nu randează sub Robolectric, deci un test ar verifica doar că funcția întoarce `null` — ceea ce nu spune nimic. Partea verificabilă e HTML-ul, acoperit în Task 9; generarea PDF intră în matricea manuală ca proba R1.
+cu constantele, în capul fișierului:
+
+```kotlin
+/** A4 in puncte PostScript, 72 pe inch — unitatea in care masoara PdfDocument. */
+private const val LATIME_PAGINA = 595
+private const val INALTIME_PAGINA = 842
+
+/** Jumatate de inch de jur imprejur. Sub atat, imprimantele taie din text. */
+private const val MARGINE = 36
+```
+
+> **Nu există test JVM pentru asta.** `WebView` nu randează sub Robolectric, deci un test ar verifica doar că funcția întoarce `null` — ceea ce nu spune nimic. Partea verificabilă e HTML-ul, acoperit în Task 9; generarea PDF intră în matricea manuală ca probele R1 și R2.
+>
+> Tăierea în pagini e compromisul acestei rute: un rând de tabel prins exact pe hotar se taie în două. `page-break-inside: avoid` din CSS nu ajută — el vorbește cu paginatorul de imprimare, iar noi desenăm direct. Dacă la proba R1 se vede urât, leacul e o marjă mai generoasă în HTML, nu o schimbare de arhitectură.
 
 - [ ] **Step 2: Commit**
 
 ```bash
 git add app/src/main/java/com/medplanner/ui/istoric/GenerarePdf.kt
-git commit -m "feat: HTML in PDF, cu adaptorul condus manual"
+git commit -m "feat: HTML in PDF, desenat pagina cu pagina"
 ```
 
 ---

@@ -41,6 +41,7 @@ import com.medplanner.domain.model.Tratament
 import com.medplanner.domain.prezentare.descrie
 import com.medplanner.ui.comun.BaraCuInapoi
 import com.medplanner.ui.comun.DialogData
+import com.medplanner.ui.comun.MiniaturaPoza
 import com.medplanner.ui.comun.PastilaPersoana
 import com.medplanner.ui.comun.dataInCuvinte
 import java.time.LocalDate
@@ -308,7 +309,13 @@ private fun CardTratament(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Miniatura, inaintea denumirii: utilitatea reala e
+                // identificarea cutiei corecte dintre mai multe asemanatoare.
+                MiniaturaPoza(cale = intrare.tratament.pozaCale, descriere = intrare.tratament.denumire)
                 Text(
                     text = intrare.tratament.denumire,
                     style = MaterialTheme.typography.titleMedium,

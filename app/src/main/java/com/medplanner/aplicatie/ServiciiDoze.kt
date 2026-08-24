@@ -4,6 +4,7 @@ import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.MotorVeghe
 import com.medplanner.data.RegeneratorDoze
 import com.medplanner.data.db.dao.MiscareStocDao
+import com.medplanner.data.poze.CuratatorPoze
 import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
@@ -49,6 +50,8 @@ class ServiciiDoze @Inject constructor(
      * ServiciiDoze manual nu se schimba, iar Hilt il injecteaza in productie.
      */
     private val veghe: MotorVeghe? = null,
+    /** Nulabil cu valoare implicita, ca `veghe` si `cerere`: acelasi motiv. */
+    private val curatator: CuratatorPoze? = null,
 ) {
 
     /**
@@ -214,6 +217,10 @@ class ServiciiDoze @Inject constructor(
     /** Pornirea aplicatiei sau a telefonului: extinde orizontul, apoi re-armeaza. */
     suspend fun laPornire(sursa: String) {
         regenerator.regenereazaTot()
+        // Ieftin: cateva zeci de fisiere, o data la pornire. Aici si nu intr-un
+        // Worker separat, ca sa nu existe inca o piesa in miscare pentru un
+        // lucru care dureaza milisecunde. O curatare esuata nu opreste pornirea.
+        runCatching { curatator?.curata() }
         dupaMutatie(sursa)
     }
 

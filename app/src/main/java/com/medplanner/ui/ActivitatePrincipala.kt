@@ -2,11 +2,15 @@ package com.medplanner.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -14,6 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -29,8 +38,13 @@ import com.medplanner.ui.configurare.ActivitateConfigurare
 import com.medplanner.ui.configurare.citestePermisiuni
 import com.medplanner.ui.sanatate.ActivitateSanatate
 import com.medplanner.BuildConfig
+import com.medplanner.R
+import com.medplanner.domain.raport.htmlRaport
 import com.medplanner.ui.istoric.EcranIstoric
 import com.medplanner.ui.istoric.ModelIstoric
+import com.medplanner.ui.istoric.genereazaPdf
+import com.medplanner.ui.istoric.numeRaport
+import com.medplanner.ui.istoric.trimitePdf
 import com.medplanner.ui.setari.EcranSetari
 import com.medplanner.ui.setari.ModelBackup
 import com.medplanner.ui.setari.ModelSetari
@@ -53,6 +67,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class ActivitatePrincipala : ComponentActivity() {
@@ -80,13 +95,7 @@ class ActivitatePrincipala : ComponentActivity() {
 
                         composable(Destinatie.ISTORIC.ruta) {
                             val model: ModelIstoric = hiltViewModel()
-                            val stare by model.stare.collectAsState()
-                            EcranIstoric(
-                                stare = stare,
-                                azi = LocalDate.now(),
-                                laPersoana = model::filtreazaPersoana,
-                                laInterval = model::seteazaInterval,
-                            )
+                            EcranIstoricCuRaport(model = model, azi = LocalDate.now())
                         }
                         composable(
                             route = Rute.ISTORIC_PERSOANA,
@@ -95,12 +104,9 @@ class ActivitatePrincipala : ComponentActivity() {
                             ),
                         ) {
                             val model: ModelIstoric = hiltViewModel()
-                            val stare by model.stare.collectAsState()
-                            EcranIstoric(
-                                stare = stare,
+                            EcranIstoricCuRaport(
+                                model = model,
                                 azi = LocalDate.now(),
-                                laPersoana = model::filtreazaPersoana,
-                                laInterval = model::seteazaInterval,
                                 laInapoi = { navController.popBackStack() },
                             )
                         }
@@ -217,6 +223,71 @@ class ActivitatePrincipala : ComponentActivity() {
                         ) { RutaAsistent(navController) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Ecranul de Istoric plus lantul raportului: construiesteRaport() -> htmlRaport()
+ * -> genereazaPdf() -> trimitePdf().
+ *
+ * Factorizat in afara `NavHost`-ului fiindca ruta cu si fara persoana
+ * preselectata au nevoie de exact acelasi lant — doar `laInapoi` difera.
+ */
+@Composable
+private fun EcranIstoricCuRaport(
+    model: ModelIstoric,
+    azi: LocalDate,
+    laInapoi: (() -> Unit)? = null,
+) {
+    val stare by model.stare.collectAsState()
+    val context = LocalContext.current
+    val scop = rememberCoroutineScope()
+    var seGenereazaRaport by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        EcranIstoric(
+            stare = stare,
+            azi = azi,
+            laPersoana = model::filtreazaPersoana,
+            laInterval = model::seteazaInterval,
+            laInapoi = laInapoi,
+            laRaport = {
+                scop.launch {
+                    seGenereazaRaport = true
+                    val raport = model.construiesteRaport()
+                    val fisier = raport?.let {
+                        genereazaPdf(
+                            context = context,
+                            html = htmlRaport(it),
+                            numeFisier = numeRaport(it.antet.numePersoana, it.antet.generatLa),
+                        )
+                    }
+                    seGenereazaRaport = false
+
+                    if (fisier != null) {
+                        trimitePdf(context, fisier)
+                    } else {
+                        Toast.makeText(context, R.string.raport_esuat, Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+        )
+
+        // Indicatorul acopera ecranul cat timp WebView-ul randeaza HTML-ul in
+        // PDF — pe un telefon modest poate dura cateva secunde, iar fara semn
+        // vizibil utilizatorul apasa butonul a doua oara.
+        if (seGenereazaRaport) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CircularProgressIndicator()
+                Text(stringResource(R.string.raport_se_pregateste))
             }
         }
     }

@@ -12,6 +12,7 @@ import com.medplanner.data.backup.ArhivaBackup
 import com.medplanner.data.backup.FormatBackup
 import com.medplanner.data.backup.RezultatCitire
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.poze.StocarePoze
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
@@ -79,6 +80,7 @@ class ArhivaScriereTest {
             miscari = db.miscareStocDao(),
             servicii = servicii,
             ceas = ceas,
+            poze = StocarePoze(context),
         )
 
         persoane.salveaza(persoana(nume = "Maria"))

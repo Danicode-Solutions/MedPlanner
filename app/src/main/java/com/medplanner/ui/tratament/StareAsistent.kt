@@ -32,6 +32,7 @@ data class StareAsistent(
     val denumire: String = "",
     val doza: String = "",
     val forma: FormaMedicament = FormaMedicament.PASTILA,
+    val pozaCale: String? = null,
 
     // Pasul 2
     val alegereProgram: AlegereProgram = AlegereProgram.ORE_FIXE,
@@ -78,6 +79,7 @@ fun StareAsistent.spreTratament(
         denumire = denumire.trim(),
         doza = doza.trim(),
         forma = forma,
+        pozaCale = pozaCale,
         relatieMasa = relatieMasa,
         dataStart = dataStart,
         terminare = when (alegereTerminare) {

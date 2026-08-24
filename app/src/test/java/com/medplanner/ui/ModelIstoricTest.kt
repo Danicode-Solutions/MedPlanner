@@ -101,6 +101,7 @@ class ModelIstoricTest {
     private fun creeazaModel(persoanaId: String? = null) = ModelIstoric(
         doze = doze,
         persoane = persoane,
+        tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),
         ceas = ceas,
         stareSalvata = SavedStateHandle(
             if (persoanaId == null) emptyMap() else mapOf("persoanaId" to persoanaId)
@@ -198,5 +199,38 @@ class ModelIstoricTest {
         val zile = model.stare.value.zile.map { it.first }
 
         assertThat(zile).isInOrder(compareByDescending<LocalDate> { it })
+    }
+
+    @Test
+    fun `construiesteRaport intoarce null fara persoana aleasa`() = runTest {
+        // Un raport „pentru toata lumea" n-are sens la medic: fiecare pacient
+        // are propria hartie.
+        assertThat(creeazaModel().construiesteRaport()).isNull()
+    }
+
+    @Test
+    fun `construiesteRaport aduna persoana, tratamentele si intrarile deja incarcate`() = runTest {
+        val model = creeazaModel(persoanaId = "pers-1")
+
+        val raport = model.construiesteRaport()
+
+        assertThat(raport).isNotNull()
+        assertThat(raport!!.antet.numePersoana).isEqualTo("Maria")
+        assertThat(raport.tratamente.map { it.denumire }).containsExactly("Test")
+    }
+
+    @Test
+    fun `construiesteRaport foloseste aceleasi statistici ca ecranul`() = runTest {
+        ceas.avanseaza(4 * 3600) // e 10:00: a trecut doza de 08:00
+        val prima = db.dozaDao().aleTratamentului("tr-1").first().id
+        servicii.confirma(prima)
+
+        val model = creeazaModel(persoanaId = "pers-1")
+
+        val raport = model.construiesteRaport()
+
+        // Doua procente diferite — unul pe ecran, altul pe hartia dusa la
+        // medic — ar fi mai rau decat niciun raport.
+        assertThat(raport!!.statistici).isEqualTo(model.stare.value.statistici)
     }
 }

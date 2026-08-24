@@ -62,7 +62,7 @@ class ServiciuAlarma : Service() {
                 opreste()
                 return@launch
             }
-            actualizeaza(notificare(continut.titlu, continut.randuri, continut.dozaIds))
+            actualizeaza(notificare(continut.titlu, continut.randuri.map { it.text }, continut.dozaIds))
             deschideEcranulDeAlarma(continut.dozaIds)
         }
 

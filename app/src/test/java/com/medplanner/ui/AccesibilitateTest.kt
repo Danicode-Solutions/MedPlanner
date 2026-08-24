@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import com.medplanner.alarm.ContinutAlarma
+import com.medplanner.alarm.RandAlarma
 import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.domain.model.RelatieMasa
@@ -121,7 +122,7 @@ class AccesibilitateTest {
                 continut = ContinutAlarma(
                     dozaIds = listOf("d1"),
                     titlu = "Este ora medicamentului",
-                    randuri = listOf("Maria — Nolpaza, 1 pastilă · După masă"),
+                    randuri = listOf(RandAlarma("Maria — Nolpaza, 1 pastilă · După masă", pozaCale = null)),
                 ),
                 amanari = listOf(15, 30),
                 laAmLuatTot = {},

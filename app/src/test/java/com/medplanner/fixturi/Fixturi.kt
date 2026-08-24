@@ -7,12 +7,16 @@ import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.db.entitate.PersoanaEntity
+import com.medplanner.data.db.entitate.TipProgram
+import com.medplanner.data.db.entitate.TipTerminare
+import com.medplanner.data.db.entitate.TratamentEntity
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Doza
 import com.medplanner.domain.model.MotivStoc
 import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Program
+import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Terminare
 import com.medplanner.domain.model.TiparZile
@@ -144,6 +148,51 @@ fun persoanaEntity(
     activa = true,
     dispozitivProprietarId = null,
     escaladareMinute = null,
+    creatLa = 1L,
+    modificatLa = modificatLa,
+    dispozitivOrigine = dispozitivOrigine,
+    sters = sters,
+    sincronizatLa = sincronizatLa,
+)
+
+/** Entitate directa, ca `persoanaEntity` — necesara acolo unde testul are nevoie de campuri (`sters`, `pozaCale`) pe care modelul de domeniu nu le expune direct la constructie. */
+fun tratamentEntity(
+    id: String,
+    pozaCale: String? = null,
+    sters: Boolean = false,
+    persoanaId: String = "pers-1",
+    denumire: String = "Test",
+    modificatLa: Long = 1L,
+    sincronizatLa: Long? = null,
+    gospodarieId: String = GOSPODARIE,
+    dispozitivOrigine: String = DISPOZITIV,
+): TratamentEntity = TratamentEntity(
+    id = id,
+    gospodarieId = gospodarieId,
+    persoanaId = persoanaId,
+    denumire = denumire,
+    doza = "1 pastila",
+    forma = FormaMedicament.PASTILA,
+    pozaCale = pozaCale,
+    note = null,
+    relatieMasa = RelatieMasa.INDIFERENT,
+    dataStart = LocalDate.of(2026, 1, 1),
+    tipTerminare = TipTerminare.FARA_TERMEN,
+    dataStop = null,
+    numarZile = null,
+    tipProgram = TipProgram.PROGRAMAT,
+    ore = listOf(LocalTime.of(8, 0)),
+    tiparZile = TiparZile.ZILNIC,
+    zileSaptamana = emptySet(),
+    intervalZile = null,
+    oraAncora = null,
+    intervalOre = null,
+    intervalMinimMinute = null,
+    maximZilnic = null,
+    stocCurent = null,
+    unitatePeDoza = 1.0,
+    pragZile = null,
+    activ = true,
     creatLa = 1L,
     modificatLa = modificatLa,
     dispozitivOrigine = dispozitivOrigine,

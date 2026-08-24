@@ -123,6 +123,32 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 
 ---
 
+## Faza 4 — pozele și raportul
+
+| # | Proba | Cum se verifică | Rezultat |
+|---|---|---|---|
+| F1 | Poză cu camera | Asistent → „Fă o poză" → poza apare în pasul 1 și rămâne după salvare | |
+| F2 | Poză din galerie | Aceeași, prin selectorul de sistem. **Fără niciun prompt de permisiuni** | |
+| F3 | Dimensiunea fișierului | `adb shell run-as com.medplanner ls -l files/photos/` — sub ~200 KB per poză | |
+| F4 | **Poza pe alarmă** | Alarmă cu poză, ecran blocat: cutia se vede mare, fără deblocare | |
+| F5 | Poza în backup | Arhivă cu poze → `pm clear` → restaurare: poza revine | |
+| F6 | Fișier care nu e imagine | Din galerie sau selector, alege un PDF: apare mesajul, asistentul rămâne în picioare | |
+| F7 | Poză fără fișier | Șterge manual din `files/photos/` un fișier încă referit: fișa și alarma arată textul, nu se prăbușesc | |
+| R1 | PDF generat | Istoric → alege persoana → „Raport pentru medic": PDF-ul se deschide, tabelele sunt întregi | |
+| R2 | Diacritice în PDF | „Ștefan", „ă", „î" se văd corect, nu ca pătrate — **și pe hârtie, nu doar pe ecran** | |
+| R3 | Trimiterea | Selectorul se deschide, fișierul chiar ajunge în Gmail sau Drive | |
+| R4 | Raport pe mai multe pagini | Interval de 30 de zile cu multe doze: paginile se succed, nimic important nu e tăiat la hotar | |
+
+**F4 justifică jumătate din fază** — e singurul motiv pentru care pozele există: cineva trezit la 3 dimineața, cu patru cutii albe pe noptieră, trebuie să vadă care.
+
+**F6 și F7 nu au acoperire în teste.** `ShadowBitmapFactory` din Robolectric întoarce un bitmap indiferent ce octeți primește, deci ramurile „nu e o imagine" din `StocarePoze` și `ModelAsistent` sunt inaccesibile pe JVM. Codul le tratează; doar dovada lipsește până la aceste probe.
+
+**R2 poate să pice tăcut.** Un PDF cu pătrate în loc de diacritice arată perfect pe telefon și prost abia la imprimantă — verifică-l printat, nu doar deschis.
+
+**R4 e compromisul rutei alese.** Paginile se taie geometric, nu semantic: `page-break-inside: avoid` nu are efect, fiindcă desenăm direct pe canvas în loc să trecem prin paginatorul de imprimare. Dacă un rând important cade fix pe hotar, leacul e mai mult aer în HTML.
+
+---
+
 ## Rezultate
 
 | Telefon | Android | Interfață | P1 Doze | P2 Reboot | P3 Update | P4 Fus | P5 Ora de vară | P6 Noaptea | P7 Auto-test | B1 Backup | B2 Restaurare | B3 Re-armare | Reglaje necesare |

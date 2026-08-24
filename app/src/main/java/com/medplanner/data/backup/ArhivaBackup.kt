@@ -7,6 +7,7 @@ import com.medplanner.data.db.dao.DozaDao
 import com.medplanner.data.db.dao.MiscareStocDao
 import com.medplanner.data.db.dao.PersoanaDao
 import com.medplanner.data.db.dao.TratamentDao
+import com.medplanner.data.poze.StocarePoze
 import com.medplanner.domain.Ceas
 import java.io.InputStream
 import java.io.OutputStream
@@ -37,6 +38,7 @@ class ArhivaBackup @Inject constructor(
     private val miscari: MiscareStocDao,
     private val servicii: ServiciiDoze,
     private val ceas: Ceas,
+    private val poze: StocarePoze,
 ) {
 
     suspend fun scrie(iesire: OutputStream) {
@@ -54,10 +56,19 @@ class ArhivaBackup @Inject constructor(
             zip.write(FormatBackup.codeaza(continut).toByteArray(Charsets.UTF_8))
             zip.closeEntry()
 
-            // Gol acum, dar prezent: un backup facut azi se restaureaza fara
-            // tratament special dupa ce pozele apar in faza 4.
+            // Prezenta acestei intrari, nu numarul de poze gasite, e semnalul pe
+            // care restaurarea il foloseste ca sa decida daca sterge pozele
+            // locale neregasite in arhiva (vezi ContinutArhiva.declaraPoze).
             zip.putNextEntry(ZipEntry(FormatBackup.FOLDER_POZE))
             zip.closeEntry()
+
+            poze.toateCaile().forEach { cale ->
+                val fisier = poze.fisier(cale)
+                if (!fisier.exists()) return@forEach
+                zip.putNextEntry(ZipEntry(cale))
+                fisier.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
         }
     }
 
@@ -70,7 +81,8 @@ class ArhivaBackup @Inject constructor(
      * si ar face orice sincronizare viitoare de nedescurcat.
      */
     suspend fun restaureaza(intrare: InputStream): RezultatRestaurare {
-        val text = citesteJson(intrare) ?: return RezultatRestaurare.Nevalid
+        val arhivaCitita = citesteArhiva(intrare)
+        val text = arhivaCitita.json ?: return RezultatRestaurare.Nevalid
 
         val continut = when (val rezultat = FormatBackup.decodeaza(text)) {
             is RezultatCitire.Bun -> rezultat.continut
@@ -90,6 +102,23 @@ class ArhivaBackup @Inject constructor(
             miscari.insereazaToate(continut.miscariStoc)
         }
 
+        // In afara tranzactiei de mai sus — fisierele nu participa la ea. Ordinea
+        // e deliberata: intai randurile, apoi fisierele. O restaurare intrerupta
+        // intre ele lasa tratamente cu poze lipsa — neplacut, dar recuperabil;
+        // ordinea inversa ar lasa fisiere fara nimic care sa le refere, adica
+        // gunoi invizibil.
+        //
+        // Doar cand arhiva DECLARA poze (contine intrarea FOLDER_POZE): o arhiva
+        // veche, scrisa inainte de faza 4, nu stie nimic despre poze si nu are
+        // voie sa le stearga pe cele existente — utilizatorul restaureaza date,
+        // nu renunta la poze.
+        if (arhivaCitita.declaraPoze) {
+            poze.folder.listFiles()?.forEach { it.delete() }
+            arhivaCitita.poze.forEach { (cale, octeti) ->
+                runCatching { poze.fisier(cale).writeBytes(octeti) }
+            }
+        }
+
         // Obligatoriu, nu optional. Dozele s-au schimbat sub picioarele motorului;
         // fara asta, alarma ramane armata pe o doza care poate nu mai exista.
         servicii.laPornire("restaurare")
@@ -101,16 +130,35 @@ class ArhivaBackup @Inject constructor(
         )
     }
 
-    private fun citesteJson(intrare: InputStream): String? = runCatching {
+    /** Ce s-a citit dintr-o arhiva `.zip`, inainte de decodarea JSON-ului. */
+    private data class ContinutArhiva(
+        val json: String?,
+        val poze: Map<String, ByteArray>,
+        /**
+         * Fals pentru arhivele scrise inainte de faza 4. Ele nu contin intrarea
+         * FOLDER_POZE, deci nu declara nimic despre poze, iar restaurarea nu are
+         * voie sa le stearga pe cele existente.
+         */
+        val declaraPoze: Boolean,
+    )
+
+    private fun citesteArhiva(intrare: InputStream): ContinutArhiva = runCatching {
+        var json: String? = null
+        val pozeGasite = mutableMapOf<String, ByteArray>()
+        var declaraPoze = false
+
         ZipInputStream(intrare).use { zip ->
             var intrareZip = zip.nextEntry
             while (intrareZip != null) {
-                if (intrareZip.name == FormatBackup.NUME_JSON) {
-                    return zip.readBytes().toString(Charsets.UTF_8)
+                when (intrareZip.name) {
+                    FormatBackup.NUME_JSON -> json = zip.readBytes().toString(Charsets.UTF_8)
+                    FormatBackup.FOLDER_POZE -> declaraPoze = true
+                    else -> if (!intrareZip.isDirectory) pozeGasite[intrareZip.name] = zip.readBytes()
                 }
                 intrareZip = zip.nextEntry
             }
         }
-        null
-    }.getOrNull()
+
+        ContinutArhiva(json = json, poze = pozeGasite, declaraPoze = declaraPoze)
+    }.getOrElse { ContinutArhiva(json = null, poze = emptyMap(), declaraPoze = false) }
 }
