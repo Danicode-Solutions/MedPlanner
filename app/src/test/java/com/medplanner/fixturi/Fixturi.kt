@@ -1,7 +1,11 @@
 package com.medplanner.fixturi
 
+import com.medplanner.data.IdentitateDispozitiv
+import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.db.entitate.DispozitivEntity
 import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.entitate.MiscareStocEntity
+import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.db.entitate.PersoanaEntity
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Doza
@@ -173,6 +177,53 @@ fun dozaEntity(
     creatLa = 1L,
     modificatLa = modificatLa,
     dispozitivOrigine = dispozitivOrigine,
+    sters = false,
+    sincronizatLa = sincronizatLa,
+)
+
+fun identitateFixa(
+    dispozitivId: String = DISPOZITIV,
+    gospodarieId: String = GOSPODARIE,
+): IdentitateDispozitiv = object : IdentitateDispozitiv {
+    override val dispozitivId = dispozitivId
+    override val gospodarieId = gospodarieId
+}
+
+/**
+ * Constructorul de repository pentru teste.
+ *
+ * Exista ca o schimbare de semnatura sa atinga un singur loc, nu douazeci de
+ * fisiere de test — cum s-a intamplat cand rutarea a adaugat doi parametri.
+ */
+fun dozaRepository(
+    db: MedPlannerDatabase,
+    ceas: Ceas,
+    dispozitivId: String = DISPOZITIV,
+): DozaRepository = DozaRepository(
+    db.dozaDao(),
+    ceas,
+    db.dispozitivDao(),
+    identitateFixa(dispozitivId),
+)
+
+fun dispozitiv(
+    id: String,
+    nume: String = id,
+    esteIngrijitor: Boolean = false,
+    ultimaSincronizare: Long? = null,
+    modificatLa: Long = 1L,
+    sincronizatLa: Long? = null,
+): DispozitivEntity = DispozitivEntity(
+    id = id,
+    gospodarieId = GOSPODARIE,
+    nume = nume,
+    tokenFCM = null,
+    esteIngrijitor = esteIngrijitor,
+    ultimaSincronizare = ultimaSincronizare,
+    ultimulSemnDeViata = ultimaSincronizare,
+    creatLa = 1L,
+    modificatLa = modificatLa,
+    dispozitivOrigine = id,
     sters = false,
     sincronizatLa = sincronizatLa,
 )

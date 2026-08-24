@@ -19,6 +19,7 @@ import com.medplanner.domain.dozare.RezultatGarda
 import com.medplanner.domain.model.Program
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ReguliDispatcherPrincipal
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.persoana
@@ -78,7 +79,7 @@ class ModelAziTest {
             .build()
 
         programator = ProgramatorFals()
-        doze = DozaRepository(db.dozaDao(), ceas)
+        doze = dozaRepository(db, ceas)
         tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate)
         persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate)
         servicii = ServiciiDoze(

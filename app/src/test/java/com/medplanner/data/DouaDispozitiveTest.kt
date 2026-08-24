@@ -70,7 +70,7 @@ class DouaDispozitiveTest {
                 override val gospodarieId = "gosp"
             }
 
-            val doze = DozaRepository(db.dozaDao(), ceas)
+            val doze = DozaRepository(db.dozaDao(), ceas, db.dispozitivDao(), identitate)
             servicii = ServiciiDoze(
                 doze = doze,
                 tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),

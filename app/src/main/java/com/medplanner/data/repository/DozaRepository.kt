@@ -1,5 +1,7 @@
 package com.medplanner.data.repository
 
+import com.medplanner.data.IdentitateDispozitiv
+import com.medplanner.data.db.dao.DispozitivDao
 import com.medplanner.data.db.dao.DozaDao
 import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.data.mapper.spreDomeniu
@@ -16,6 +18,8 @@ import javax.inject.Inject
 class DozaRepository @Inject constructor(
     private val dao: DozaDao,
     private val ceas: Ceas,
+    private val dispozitive: DispozitivDao,
+    private val identitate: IdentitateDispozitiv,
 ) {
 
     suspend fun dupaId(id: String): Doza? = dao.dupaId(id)?.spreDomeniu()
@@ -25,11 +29,28 @@ class DozaRepository @Inject constructor(
 
     suspend fun creeaza(doza: Doza) = dao.insereaza(listOf(doza.spreEntitate()))
 
-    suspend fun urmatoareaScadenta(): Doza? =
-        dao.urmatoareaScadenta(ceas.acum().toEpochMilli())?.spreDomeniu()
+    /**
+     * Semnatura publica nu se schimba: motorul de alarme si cainele de paza
+     * cheama exact ce chemau, iar rutarea se intampla dedesubt. Asa nu exista un
+     * apelant care sa poata uita s-o aplice.
+     */
+    suspend fun urmatoareaScadenta(): Doza? = dao.urmatoareaScadentaRutata(
+        acum = ceas.acum().toEpochMilli(),
+        eu = identitate.dispozitivId,
+        pentruToti = armezPentruToti(),
+    )?.spreDomeniu()
 
-    suspend fun ratateNedeclansate(): List<Doza> =
-        dao.ratateNedeclansate(ceas.acum().toEpochMilli()).map { it.spreDomeniu() }
+    suspend fun ratateNedeclansate(): List<Doza> = dao.ratateNedeclansateRutate(
+        acum = ceas.acum().toEpochMilli(),
+        eu = identitate.dispozitivId,
+        pentruToti = armezPentruToti(),
+    ).map { it.spreDomeniu() }
+
+    /**
+     * O gospodarie cu cel mult un dispozitiv inregistrat armeaza pentru toata
+     * lumea — inclusiv inainte de prima inrolare, cand tabela e goala.
+     */
+    private suspend fun armezPentruToti(): Boolean = dispozitive.numar() <= 1
 
     /**
      * Proiectiile pentru ecranul Azi se expun ca atare, fara mapare spre domeniu:

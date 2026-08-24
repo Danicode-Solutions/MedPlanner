@@ -18,6 +18,7 @@ import com.medplanner.data.sincronizare.Outbox
 import com.medplanner.data.sincronizare.Sincronizator
 import com.medplanner.data.sincronizare.TransportNeconfigurat
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.dozaEntity
 import com.medplanner.fixturi.persoanaEntity
@@ -60,7 +61,7 @@ class SincronizatorTest {
 
         programator = ProgramatorFals()
         transport = TransportFals()
-        val doze = DozaRepository(db.dozaDao(), ceas)
+        val doze = dozaRepository(db, ceas)
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),

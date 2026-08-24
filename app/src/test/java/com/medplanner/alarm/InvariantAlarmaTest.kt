@@ -14,6 +14,9 @@ import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.model.Program
 import com.medplanner.domain.model.TiparZile
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dispozitiv
+import com.medplanner.fixturi.dozaRepository
+import com.medplanner.fixturi.persoanaEntity
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.tratamentProgramat
 import kotlinx.coroutines.test.runTest
@@ -43,6 +46,7 @@ class InvariantAlarmaTest {
     private lateinit var db: MedPlannerDatabase
     private lateinit var servicii: ServiciiDoze
     private lateinit var doze: DozaRepository
+    private lateinit var persoane: PersoanaRepository
     private lateinit var programator: ProgramatorFals
 
     private val start: Instant = LocalDateTime.of(2026, 9, 1, 12, 0).atZone(ZONA_RO).toInstant()
@@ -65,12 +69,13 @@ class InvariantAlarmaTest {
             .allowMainThreadQueries()
             .build()
         programator = ProgramatorFals()
-        doze = DozaRepository(db.dozaDao(), ceas)
+        doze = dozaRepository(db, ceas)
+        persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate)
         val jurnal = JurnalAlarme(db.evenimentAlarmaDao(), ceas)
         servicii = ServiciiDoze(
             doze = doze,
             tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate),
-            persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate),
+            persoane = persoane,
             regenerator = RegeneratorDoze(db.tratamentDao(), db.dozaDao(), ceas, identitate),
             motor = MotorAlarme(doze, programator, jurnal, ceas),
             ceas = ceas,
@@ -207,5 +212,51 @@ class InvariantAlarmaTest {
         val armata = programator.armata()!!
         val doza = db.dozaDao().dupaId(armata.dozaId)!!
         assertThat(doza.tratamentId).isEqualTo("tr-2")
+    }
+
+    @Test
+    fun `invariantul tine si cand doza cea mai apropiata e a altcuiva`() = runTest {
+        db.dispozitivDao().insereaza(dispozitiv("disp"))
+        db.dispozitivDao().insereaza(dispozitiv("alt-telefon"))
+
+        db.persoanaDao().insereaza(
+            persoanaEntity(id = "pers-strain", modificatLa = 1L, sincronizatLa = null)
+                .copy(dispozitivProprietarId = "alt-telefon")
+        )
+        // A altcuiva, la 13:00 — mai apropiata decat a mea, de la 14:00.
+        servicii.salveazaTratament(
+            tratamentProgramat(
+                id = "tr-strain",
+                ore = listOf(LocalTime.of(13, 0)),
+                dataStart = LocalDate.of(2026, 9, 1),
+            ).copy(persoanaId = "pers-strain")
+        )
+        servicii.salveazaTratament(tratament)
+
+        verificaInvariantul()
+
+        // „Prima doza scadenta" inseamna prima DINTRE CELE CARE MA PRIVESC.
+        val armata = programator.armata()
+        assertThat(armata).isNotNull()
+        assertThat(db.dozaDao().dupaId(armata!!.dozaId)?.persoanaId).isNotEqualTo("pers-strain")
+    }
+
+    @Test
+    fun `renuntarea la o persoana in favoarea altui telefon dezarmeaza`() = runTest {
+        db.dispozitivDao().insereaza(dispozitiv("disp"))
+        db.dispozitivDao().insereaza(dispozitiv("alt-telefon"))
+        db.persoanaDao().insereaza(
+            persoanaEntity(id = "pers-1", modificatLa = 1L, sincronizatLa = null)
+        )
+        servicii.salveazaTratament(tratament)
+        assertThat(programator.armata()).isNotNull()
+
+        val persoana = persoane.dupaId("pers-1")!!
+        servicii.salveazaPersoana(persoana.copy(dispozitivProprietarId = "alt-telefon"))
+
+        // Mutarea persoanei pe alt telefon trebuie sa se vada imediat, nu la
+        // urmatoarea confirmare — altfel telefonul gresit suna toata ziua.
+        verificaInvariantul()
+        assertThat(programator.armata()).isNull()
     }
 }

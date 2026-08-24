@@ -15,6 +15,7 @@ import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.fixturi.CeasFix
+import com.medplanner.fixturi.dozaRepository
 import com.medplanner.fixturi.ZONA_RO
 import com.medplanner.fixturi.persoana
 import com.medplanner.fixturi.tratamentProgramat
@@ -62,7 +63,7 @@ class ArhivaRestaurareTest {
             .build()
 
         programator = ProgramatorFals()
-        val doze = DozaRepository(db.dozaDao(), ceas)
+        val doze = dozaRepository(db, ceas)
         val tratamente = TratamentRepository(db.tratamentDao(), ceas, identitate)
         persoane = PersoanaRepository(db.persoanaDao(), ceas, identitate)
         servicii = ServiciiDoze(
