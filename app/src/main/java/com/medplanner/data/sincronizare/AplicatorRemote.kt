@@ -2,7 +2,9 @@ package com.medplanner.data.sincronizare
 
 import androidx.room.withTransaction
 import com.medplanner.data.db.MedPlannerDatabase
+import com.medplanner.data.db.dao.DispozitivDao
 import com.medplanner.data.db.dao.DozaDao
+import com.medplanner.data.db.dao.GospodarieDao
 import com.medplanner.data.db.dao.MiscareStocDao
 import com.medplanner.data.db.dao.PersoanaDao
 import com.medplanner.data.db.dao.StareSincronizareDao
@@ -43,6 +45,8 @@ class AplicatorRemote @Inject constructor(
     private val tratamente: TratamentDao,
     private val doze: DozaDao,
     private val miscari: MiscareStocDao,
+    private val dispozitive: DispozitivDao,
+    private val gospodarii: GospodarieDao,
     private val stare: StareSincronizareDao,
 ) {
 
@@ -115,6 +119,38 @@ class AplicatorRemote @Inject constructor(
                     local != null &&
                         local.copy(sincronizatLa = null) != remote.copy(sincronizatLa = null) -> {
                         miscari.insereaza(local.copy(sincronizatLa = null))
+                        respinse++
+                    }
+                    else -> respinse++
+                }
+            }
+
+            lot.dispozitive.forEach { remote ->
+                val local = dispozitive.dupaIdInclusivSters(remote.id)
+                when {
+                    castigator(local, remote) === remote -> {
+                        dispozitive.insereaza(remote.copy(sincronizatLa = remote.modificatLa))
+                        scrise++
+                    }
+                    local != null &&
+                        local.copy(sincronizatLa = null) != remote.copy(sincronizatLa = null) -> {
+                        dispozitive.insereaza(local.copy(sincronizatLa = null))
+                        respinse++
+                    }
+                    else -> respinse++
+                }
+            }
+
+            lot.gospodarii.forEach { remote ->
+                val local = gospodarii.dupaIdInclusivSters(remote.id)
+                when {
+                    castigator(local, remote) === remote -> {
+                        gospodarii.insereaza(remote.copy(sincronizatLa = remote.modificatLa))
+                        scrise++
+                    }
+                    local != null &&
+                        local.copy(sincronizatLa = null) != remote.copy(sincronizatLa = null) -> {
+                        gospodarii.insereaza(local.copy(sincronizatLa = null))
                         respinse++
                     }
                     else -> respinse++

@@ -82,13 +82,18 @@ class DouaDispozitiveTest {
             )
 
             sincronizator = Sincronizator(
-                outbox = Outbox(db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(), ceas),
+                outbox = Outbox(
+                    db.persoanaDao(), db.tratamentDao(), db.dozaDao(), db.miscareStocDao(),
+                    db.dispozitivDao(), db.gospodarieDao(), ceas,
+                ),
                 aplicator = AplicatorRemote(
                     baza = db,
                     persoane = db.persoanaDao(),
                     tratamente = db.tratamentDao(),
                     doze = db.dozaDao(),
                     miscari = db.miscareStocDao(),
+                    dispozitive = db.dispozitivDao(),
+                    gospodarii = db.gospodarieDao(),
                     stare = db.stareSincronizareDao(),
                 ),
                 transport = cloud.transport(),

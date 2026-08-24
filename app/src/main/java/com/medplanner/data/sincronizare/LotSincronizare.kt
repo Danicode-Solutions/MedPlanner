@@ -1,6 +1,8 @@
 package com.medplanner.data.sincronizare
 
+import com.medplanner.data.db.entitate.DispozitivEntity
 import com.medplanner.data.db.entitate.DozaEntity
+import com.medplanner.data.db.entitate.GospodarieEntity
 import com.medplanner.data.db.entitate.MiscareStocEntity
 import com.medplanner.data.db.entitate.PersoanaEntity
 import com.medplanner.data.db.entitate.TratamentEntity
@@ -17,6 +19,13 @@ data class LotSincronizare(
     val tratamente: List<TratamentEntity> = emptyList(),
     val doze: List<DozaEntity> = emptyList(),
     val miscariStoc: List<MiscareStocEntity> = emptyList(),
+    /**
+     * Dispozitivele se replica de la faza 3B: `ultimaSincronizare` a fiecarui
+     * telefon e singura informatie pe care un ingrijitor o are despre cat de
+     * proaspete sunt datele celuilalt.
+     */
+    val dispozitive: List<DispozitivEntity> = emptyList(),
+    val gospodarii: List<GospodarieEntity> = emptyList(),
     val pana: Long = 0L,
     /**
      * Pana unde a citit transportul, in secventa LUI, nu in `modificatLa`.
@@ -30,9 +39,10 @@ data class LotSincronizare(
     val cursorNou: Long = 0L,
 ) {
     val esteGol: Boolean
-        get() = persoane.isEmpty() && tratamente.isEmpty() &&
-            doze.isEmpty() && miscariStoc.isEmpty()
+        get() = persoane.isEmpty() && tratamente.isEmpty() && doze.isEmpty() &&
+            miscariStoc.isEmpty() && dispozitive.isEmpty() && gospodarii.isEmpty()
 
     val numarRanduri: Int
-        get() = persoane.size + tratamente.size + doze.size + miscariStoc.size
+        get() = persoane.size + tratamente.size + doze.size + miscariStoc.size +
+            dispozitive.size + gospodarii.size
 }
