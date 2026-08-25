@@ -73,6 +73,15 @@ class ActivitateConfigurare : ComponentActivity() {
                             explicatie = stringResource(R.string.pas_ecran_plin_explicatie),
                             gata = curenta.ecranPlin,
                             actiune = { deschide(intentEcranPlin()) },
+                            // Butonul ramane la vedere chiar cand pasul pare
+                            // gata: pe Android 16, `canUseFullScreenIntent()` a
+                            // raportat adevarat pentru o permisiune pe care
+                            // sistemul o respingea la fiecare declansare
+                            // (appop USE_FULL_SCREEN_INTENT in modul „default").
+                            // Alarma se degrada tacut la o notificare obisnuita,
+                            // iar butonul care ar fi reparat-o statea ascuns
+                            // tocmai fiindca starea parea buna.
+                            butonMereu = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
                         ),
                         PasConfigurare(
                             titlu = stringResource(R.string.pas_nu_deranja),

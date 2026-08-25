@@ -29,12 +29,16 @@ import com.medplanner.ui.comun.BaraCuInapoi
  * [gata] este `null` cand starea nu poate fi citita — cazul autostart-ului.
  * A inventa `false` acolo ar face utilizatorul sa creada ca aplicatia stie ceva
  * ce nu stie.
+ *
+ * [butonMereu] tine butonul la vedere chiar si cand pasul pare gata, pentru
+ * pasii unde starea citita nu e de incredere. Vezi pasul „ecran plin".
  */
 data class PasConfigurare(
     val titlu: String,
     val explicatie: String,
     val gata: Boolean?,
     val actiune: () -> Unit,
+    val butonMereu: Boolean = false,
 )
 
 @Composable
@@ -86,15 +90,18 @@ fun EcranConfigurare(
                     }
                     Text(pas.explicatie, style = MaterialTheme.typography.bodyMedium)
 
-                    if (pas.gata != true) {
+                    if (pas.gata != true || pas.butonMereu) {
                         OutlinedButton(
                             onClick = pas.actiune,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(
                                 stringResource(
-                                    if (pas.gata == null) R.string.configurare_verifica
-                                    else R.string.configurare_deschide
+                                    if (pas.gata == null || pas.butonMereu) {
+                                        R.string.configurare_verifica
+                                    } else {
+                                        R.string.configurare_deschide
+                                    }
                                 )
                             )
                         }

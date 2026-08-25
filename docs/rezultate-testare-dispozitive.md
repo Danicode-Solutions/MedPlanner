@@ -127,21 +127,28 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 
 | # | Proba | Cum se verifică | Rezultat |
 |---|---|---|---|
-| F1 | Poză cu camera | Asistent → „Fă o poză" → poza apare în pasul 1 și rămâne după salvare | |
+| F1 | Poză cu camera | Asistent → „Fă o poză" → poza apare în pasul 1 și rămâne după salvare | ✓ S23 Ultra |
 | F2 | Poză din galerie | Aceeași, prin selectorul de sistem. **Fără niciun prompt de permisiuni** | |
-| F3 | Dimensiunea fișierului | `adb shell run-as com.medplanner ls -l files/photos/` — sub ~200 KB per poză | |
-| F4 | **Poza pe alarmă** | Alarmă cu poză, ecran blocat: cutia se vede mare, fără deblocare | |
+| F3 | Dimensiunea fișierului | `adb shell run-as com.medplanner ls -l files/photos/` — sub ~200 KB per poză | ✓ 133 KB |
+| F4 | **Poza pe alarmă** | Alarmă cu poză, ecran blocat: cutia se vede mare, fără deblocare | ✓ S23 Ultra, după acordarea ecranului plin |
 | F5 | Poza în backup | Arhivă cu poze → `pm clear` → restaurare: poza revine | |
 | F6 | Fișier care nu e imagine | Din galerie sau selector, alege un PDF: apare mesajul, asistentul rămâne în picioare | |
 | F7 | Poză fără fișier | Șterge manual din `files/photos/` un fișier încă referit: fișa și alarma arată textul, nu se prăbușesc | |
-| F8 | **Orientarea** | Fotografiază cutia ținând telefonul în picioare: poza apare în picioare, nu culcată — în fișă și pe alarmă | |
+| F8 | **Orientarea** | Fotografiază cutia ținând telefonul în picioare: poza apare în picioare, nu culcată — în fișă și pe alarmă | ✓ S23 Ultra |
 | F9 | Backup fără poze | Restaurează o arhivă făcută înainte de faza 4: pozele existente rămân | |
+| F10 | Curățarea capturii | După o poză cu camera, repornește aplicația: `captura_temp.jpg` dispare din `files/photos/` | ✓ 2,18 MB eliberați |
 | R1 | PDF generat | Istoric → alege persoana → „Raport pentru medic": PDF-ul se deschide, tabelele sunt întregi | |
 | R2 | Diacritice în PDF | „Ștefan", „ă", „î" se văd corect, nu ca pătrate — **și pe hârtie, nu doar pe ecran** | |
 | R3 | Trimiterea | Selectorul se deschide, fișierul chiar ajunge în Gmail sau Drive | |
 | R4 | Raport pe mai multe pagini | Interval de 30 de zile cu multe doze: paginile se succed, nimic important nu e tăiat la hotar | |
 
 **F4 justifică jumătate din fază** — e singurul motiv pentru care pozele există: cineva trezit la 3 dimineața, cu patru cutii albe pe noptieră, trebuie să vadă care.
+
+**F4 a picat prima dată, pe 25 august 2026, și motivul merită reținut.** Alarma a sunat, dar ecranul plin n-a apărut: doar după deblocare se vedea poza. `adb shell appops get com.medplanner USE_FULL_SCREEN_INTENT` a arătat `default; rejectTime=` chiar la ora declanșării — sistemul respinsese cererea. Pe Android 14 și mai nou, `default` **nu** înseamnă permis pentru această operație; permisiunea se acordă automat doar aplicațiilor pe care sistemul le recunoaște ca fiind de tip ceas sau apel, iar un APK instalat lateral nu intră acolo.
+
+Partea urâtă: `NotificationManager.canUseFullScreenIntent()` a raportat `true`. Ecranul de configurare a desenat bifă, iar butonul care ar fi dus la setarea potrivită se ascunde exact când pasul pare gata — deci nu exista niciun drum prin interfață către reparație. Alarma se degrada tăcut la o notificare obișnuită, adică fix comportamentul pe care faza 4 trebuia să-l înlocuiască.
+
+Reparat prin păstrarea butonului la vedere pe API 34+, cu textul „Verifică" și o explicație care spune că bifa nu e de încredere. **La fiecare telefon nou, verifică F4 pe teren, nu prin ce raportează ecranul de configurare.**
 
 **F6, F7 și F8 nu au acoperire în teste.** `ShadowBitmapFactory` din Robolectric întoarce un bitmap indiferent ce octeți primește — deci și ramura „nu e o imagine" (`decodeByteArray == null`) **și** garda de dimensiuni (`outWidth <= 0`) din `StocarePoze` sunt inaccesibile pe JVM; sunt căi de cod distincte, F6 trebuie să le atingă pe amândouă. Din același motiv, `compress` nu produce un JPEG real sub Robolectric, deci nici rotirea EXIF (F8) nu se poate verifica acolo, nici calitatea 80 și mărimea reală pe disc — `CALITATE_JPEG` ar putea deveni 100 fără ca nimic să se facă roșu.
 
@@ -157,7 +164,7 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 
 | # | Proba | Cum se verifică | Rezultat |
 |---|---|---|---|
-| U1 | **Tastatura** | În fiecare ecran cu câmpuri — asistentul de tratament, fișa persoanei, adăugarea unei persoane, numele telefonului din Setări — deschide tastatura și verifică: partea de jos a formularului rămâne accesibilă prin derulare | |
+| U1 | **Tastatura** | În fiecare ecran cu câmpuri — asistentul de tratament, fișa persoanei, adăugarea unei persoane, numele telefonului din Setări — deschide tastatura și verifică: partea de jos a formularului rămâne accesibilă prin derulare | ✓ S23 Ultra (asistent) |
 | U2 | Tastatura în dialoguri | Dialogul de adăugare a unei persoane și cel de editare a fișei: câmpul și butoanele rămân vizibile cu tastatura deschisă | |
 | U3 | Rotirea ecranului | Într-un formular pe jumătate completat, rotește telefonul: datele introduse supraviețuiesc | |
 

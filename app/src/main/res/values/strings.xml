@@ -39,7 +39,7 @@
     <string name="pas_notificari">Notificări</string>
     <string name="pas_notificari_explicatie">Alarma se afișează ca notificare. Fără permisiune, nu vezi nimic.</string>
     <string name="pas_ecran_plin">Ecran plin</string>
-    <string name="pas_ecran_plin_explicatie">Permite aprinderea ecranului peste ecranul blocat, ca la un ceas deșteptător.</string>
+    <string name="pas_ecran_plin_explicatie">Permite aprinderea ecranului peste ecranul blocat, ca la un ceas deșteptător. Verifică-l chiar dacă apare bifat: Android poate spune că e acordat și totuși să-l refuze, iar atunci alarma se vede doar ca notificare.</string>
     <string name="pas_nu_deranja">Trece peste „Nu deranjați”</string>
     <string name="pas_nu_deranja_explicatie">Ca alarma să sune și când telefonul e pe silențios.</string>
     <string name="pas_baterie">Fără optimizare de baterie</string>
