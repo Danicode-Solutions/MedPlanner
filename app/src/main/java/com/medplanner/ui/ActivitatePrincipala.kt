@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.NavigationBar
@@ -32,7 +33,10 @@ import com.medplanner.ui.persoane.ModelFisa
 import com.medplanner.ui.persoane.ModelPersoane
 import com.medplanner.ui.tratament.RutaAsistent
 import com.medplanner.alarm.Paza
+import androidx.lifecycle.lifecycleScope
+import com.medplanner.data.poze.CuratatorPoze
 import com.medplanner.data.sincronizare.Sincronizare
+import javax.inject.Inject
 import com.medplanner.ui.azi.RutaAzi
 import com.medplanner.ui.configurare.ActivitateConfigurare
 import com.medplanner.ui.configurare.citestePermisiuni
@@ -72,6 +76,8 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class ActivitatePrincipala : ComponentActivity() {
 
+    @Inject lateinit var curatatorPoze: CuratatorPoze
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -80,10 +86,29 @@ class ActivitatePrincipala : ComponentActivity() {
         runCatching { Paza.programeaza(this) }
         runCatching { Sincronizare.programeaza(this) }
 
+        // Aici, si nu in ServiciiDoze.laPornire — care, in ciuda numelui, se
+        // executa doar dupa o restaurare de backup. Repornirea telefonului
+        // trece prin `laSchimbareDeTimp`, iar deschiderea aplicatiei nu chema
+        // nimic. Curatatorul ar fi fost cod mort, iar capturile brute ale
+        // camerei — cate doua megaocteti fiecare — s-ar fi adunat la nesfarsit.
+        lifecycleScope.launch { runCatching { curatatorPoze.curata() } }
+
         setContent {
             TemaMedPlanner {
                 val navController = rememberNavController()
                 Scaffold(
+                    // Fara asta, tastatura acopera partea de jos a formularelor
+                    // si nici derularea n-o mai poate aduce in vizor: incepand
+                    // cu Android 15, o aplicatie cu targetSdk 35 sau mai mare
+                    // primeste edge-to-edge din oficiu, iar fereastra nu se mai
+                    // redimensioneaza cand se deschide tastatura. Scaffold-ul
+                    // stie de barele de sistem, dar nu si de tastatura.
+                    //
+                    // Pe intreg Scaffold-ul, nu doar pe continut: asa urca si
+                    // bara de jos, in loc sa ramana ascunsa sub tastatura si
+                    // sa-si iroseasca inaltimea intr-un spatiu pe care nimeni
+                    // nu-l vede.
+                    modifier = Modifier.imePadding(),
                     bottomBar = { BaraDeJos(navController) },
                 ) { padding ->
                     NavHost(

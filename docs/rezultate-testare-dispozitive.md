@@ -153,6 +153,20 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 
 ---
 
+## Interfața — probe pe care numai un telefon le poate da
+
+| # | Proba | Cum se verifică | Rezultat |
+|---|---|---|---|
+| U1 | **Tastatura** | În fiecare ecran cu câmpuri — asistentul de tratament, fișa persoanei, adăugarea unei persoane, numele telefonului din Setări — deschide tastatura și verifică: partea de jos a formularului rămâne accesibilă prin derulare | |
+| U2 | Tastatura în dialoguri | Dialogul de adăugare a unei persoane și cel de editare a fișei: câmpul și butoanele rămân vizibile cu tastatura deschisă | |
+| U3 | Rotirea ecranului | Într-un formular pe jumătate completat, rotește telefonul: datele introduse supraviețuiesc | |
+
+**U1 a găsit un defect real, pe 24 august 2026, la prima instalare pe telefon.** Tastatura acoperea partea de jos a asistentului, iar derularea nu o mai putea aduce în vizor. Cauza: din Android 15, o aplicație cu `targetSdk` 35 sau mai mare primește edge-to-edge din oficiu, iar fereastra nu se mai redimensionează la deschiderea tastaturii; `Scaffold` știe de barele de sistem, dar nu și de tastatură. Reparat cu `Modifier.imePadding()`.
+
+**De ce n-a prins-o nimic până atunci:** cele 571 de teste rulează pe JVM, unde nu există tastatură de sistem, iar pe emulator se scrie cu tastatura calculatorului — care nu deschide IME-ul deloc. Niciun test automat din acest proiect nu poate vedea o tastatură. De aceea proba stă aici, nu în suită.
+
+---
+
 ## Rezultate
 
 | Telefon | Android | Interfață | P1 Doze | P2 Reboot | P3 Update | P4 Fus | P5 Ora de vară | P6 Noaptea | P7 Auto-test | B1 Backup | B2 Restaurare | B3 Re-armare | Reglaje necesare |
