@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Prim-planul iconitei: o capsula asezata pe diagonala.
+
+    Panza unei iconite adaptive are 108x108, dar sistemul poate decupa din ea
+    pana la o zona sigura de 66x66 in centru — colturile se pierd pe telefoanele
+    care taie rotund. Capsula sta in interiorul acelui patrat, de aceea pare
+    mica fata de panza.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45">
+
+        <!-- Corpul, dintr-o bucata: doua capete rotunjite complet. -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M43,40 L65,40 A14,14 0 0 1 65,68 L43,68 A14,14 0 0 1 43,40 Z" />
+
+        <!-- Jumatatea de jos, mai stinsa: fara ea, capsula ar arata ca o simpla
+             pastila alungita si si-ar pierde silueta de medicament. -->
+        <path
+            android:fillColor="#D6E4F0"
+            android:pathData="M54,40 L65,40 A14,14 0 0 1 65,68 L54,68 Z" />
+
+    </group>
+</vector>

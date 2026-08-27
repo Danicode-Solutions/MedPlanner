@@ -58,7 +58,19 @@ data class StareIstoric(
     val persoane: List<Persoana> = emptyList(),
     val persoanaFiltrata: String? = null,
     val zileInapoi: Int = 30,
-)
+) {
+    /**
+     * Persoana despre care ar fi raportul.
+     *
+     * Cand exista o singura persoana, ea e subinteleasa: filtrul nici nu se
+     * afiseaza in acel caz — n-are rost o alegere intre una singura — deci
+     * `persoanaFiltrata` ramane goala si nimic n-ar mai putea-o umple. Fara
+     * regula asta, raportul e imposibil de generat exact in gospodaria cea mai
+     * obisnuita, cu un singur pacient.
+     */
+    val persoanaPentruRaport: String?
+        get() = persoanaFiltrata ?: persoane.singleOrNull()?.id
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -148,7 +160,7 @@ class ModelIstoric @Inject constructor(
      * n-are sens la medic, fiecare pacient are propria hartie.
      */
     suspend fun construiesteRaport(): RaportMedic? {
-        val persoanaId = filtru.value ?: return null
+        val persoanaId = stare.value.persoanaPentruRaport ?: return null
         val persoana = stare.value.persoane.firstOrNull { it.id == persoanaId } ?: return null
         val acum = ceas.acum()
         val zona = ceas.zona()

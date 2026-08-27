@@ -217,12 +217,13 @@ class EcranIstoricTest {
     }
 
     @Test
-    fun `fara persoana aleasa butonul spune ce lipseste`() {
+    fun `cu mai multe persoane si niciuna aleasa, butonul spune ce lipseste`() {
         compose.setContent {
             TemaMedPlanner {
                 EcranIstoric(
                     stare = StareIstoric(
                         zile = listOf(azi to listOf(rand())),
+                        persoane = listOf(persoana("pers-1", "Maria"), persoana("pers-2", "Ion")),
                         persoanaFiltrata = null,
                     ),
                     azi = azi,
@@ -236,6 +237,32 @@ class EcranIstoricTest {
         compose.onNodeWithText("Alege o persoană ca să poți genera raportul.")
             .performScrollTo()
             .assertExists()
+    }
+
+    @Test
+    fun `cu o singura persoana raportul nu mai cere o alegere`() {
+        compose.setContent {
+            TemaMedPlanner {
+                EcranIstoric(
+                    stare = StareIstoric(
+                        zile = listOf(azi to listOf(rand())),
+                        persoane = listOf(persoana("pers-1", "Maria")),
+                        persoanaFiltrata = null,
+                    ),
+                    azi = azi,
+                    laPersoana = {},
+                    laInterval = {},
+                    laRaport = {},
+                )
+            }
+        }
+
+        // Filtrul de persoane nu se deseneaza cand exista una singura, deci
+        // `persoanaFiltrata` nu are cum sa se umple. Cerand o alegere aici, am
+        // fi facut raportul imposibil de generat in gospodaria cea mai
+        // obisnuita — cea cu un singur pacient.
+        compose.onNodeWithText("Raport pentru medic").performScrollTo().assertExists()
+        compose.onNodeWithText("Alege o persoană ca să poți genera raportul.").assertDoesNotExist()
     }
 
     @Test

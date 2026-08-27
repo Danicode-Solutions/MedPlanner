@@ -152,7 +152,11 @@ fun EcranIstoric(
             }
 
             if (laRaport != null) {
-                if (stare.persoanaFiltrata != null) {
+                // `persoanaPentruRaport`, nu `persoanaFiltrata`: cu o singura
+                // persoana in gospodarie filtrul nici nu se deseneaza, deci
+                // nimeni n-ar putea alege, iar mesajul de mai jos ar cere ceva
+                // imposibil.
+                if (stare.persoanaPentruRaport != null) {
                     Button(onClick = laRaport, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.raport_buton))
                     }

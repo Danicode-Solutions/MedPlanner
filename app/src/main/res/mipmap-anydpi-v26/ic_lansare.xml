@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Iconita adaptiva. Nu exista variante PNG pentru densitati fixe fiindca
+    `minSdk` e 26, iar de la 26 in sus toate lansatoarele stiu formatul asta.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_lansare_fundal" />
+    <foreground android:drawable="@drawable/ic_lansare_prim_plan" />
+    <monochrome android:drawable="@drawable/ic_lansare_prim_plan" />
+</adaptive-icon>

@@ -27,6 +27,8 @@
     <application
         android:name=".MedPlannerApp"
         android:allowBackup="false"
+        android:icon="@mipmap/ic_lansare"
+        android:roundIcon="@mipmap/ic_lansare_rotund"
         android:label="@string/nume_aplicatie"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="false"

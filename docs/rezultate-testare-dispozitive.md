@@ -137,9 +137,10 @@ Singurele probe din tot proiectul care cer **două telefoane reale**. Nimic din 
 | F8 | **Orientarea** | Fotografiază cutia ținând telefonul în picioare: poza apare în picioare, nu culcată — în fișă și pe alarmă | ✓ S23 Ultra |
 | F9 | Backup fără poze | Restaurează o arhivă făcută înainte de faza 4: pozele existente rămân | |
 | F10 | Curățarea capturii | După o poză cu camera, repornește aplicația: `captura_temp.jpg` dispare din `files/photos/` | ✓ 2,18 MB eliberați |
-| R1 | PDF generat | Istoric → alege persoana → „Raport pentru medic": PDF-ul se deschide, tabelele sunt întregi | |
+| R1 | PDF generat | Istoric → alege persoana → „Raport pentru medic": PDF-ul se deschide, tabelele sunt întregi | ✓ S23 Ultra |
 | R2 | Diacritice în PDF | „Ștefan", „ă", „î" se văd corect, nu ca pătrate — **și pe hârtie, nu doar pe ecran** | |
-| R3 | Trimiterea | Selectorul se deschide, fișierul chiar ajunge în Gmail sau Drive | |
+| R3 | Trimiterea | Selectorul se deschide, fișierul chiar ajunge în Gmail sau Drive | ✓ S23 Ultra |
+| R5 | **Primul raport din viața procesului** | Închide aplicația complet, deschide-o, cere raportul imediat: trebuie să reușească din prima | ✓ S23 Ultra |
 | R4 | Raport pe mai multe pagini | Interval de 30 de zile cu multe doze: paginile se succed, nimic important nu e tăiat la hotar | |
 
 **F4 justifică jumătate din fază** — e singurul motiv pentru care pozele există: cineva trezit la 3 dimineața, cu patru cutii albe pe noptieră, trebuie să vadă care.
@@ -157,6 +158,15 @@ Reparat prin păstrarea butonului la vedere pe API 34+, cu textul „Verifică" 
 **R2 poate să pice tăcut.** Un PDF cu pătrate în loc de diacritice arată perfect pe telefon și prost abia la imprimantă — verifică-l printat, nu doar deschis.
 
 **R4 e compromisul rutei alese.** Paginile se taie geometric, nu semantic: `page-break-inside: avoid` nu are efect, fiindcă desenăm direct pe canvas în loc să trecem prin paginatorul de imprimare. Dacă un rând important cade fix pe hotar, leacul e mai mult aer în HTML.
+
+**Generarea PDF-ului a fost cea mai scumpă parte a fazei, și niciun eșec n-a fost vizibil din suită.** Patru probleme înlănțuite, fiecare descoperită doar pe telefon, în ordinea asta:
+
+1. `PrintDocumentAdapter` nu poate fi condus din afara pachetului `android.print` — abordarea din plan era imposibilă, nu doar greșită.
+2. Un `WebView` **neatașat** la o fereastră nu randează: `draw()` iese fără să scrie nimic, iar `measure`/`layout` chemate de mână nu țin locul atașării. Rezultatul era un PDF valid, cu pagini de dimensiunea corectă, complet albe — greu de bănuit, fiindcă fișierul exista și avea octeți în el.
+3. Atașat cu un pixel înălțime, ierarhia își reface layout-ul înainte de desenare și îl readuce la acel pixel: din tot raportul se desena o dungă orizontală. Înălțimea reală trebuie pusă în `layoutParams`, nu doar în `layout()`.
+4. La prima folosire din viața procesului, `WebView` își pornește motorul, iar măsurătoarea rămâne zero mult după `onPageFinished` — deci primul raport eșua mereu și abia al doilea reușea. De aici proba R5.
+
+Toate patru sunt invizibile pe JVM: Robolectric nu randează `WebView`. Verifică R1 și R5 pe fiecare telefon nou, nu presupune că merg pentru că merg aici.
 
 ---
 
