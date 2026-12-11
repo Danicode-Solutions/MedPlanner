@@ -85,7 +85,7 @@ MedPlanner este un instrument de evidență și memorie, nu un dispozitiv medica
 
 ## Licență
 
-Copyright (C) 2026 Petrica Danila
+Copyright (C) 2026 Danicode Solutions
 
 MedPlanner este software liber: îl poți redistribui și/sau modifica în condițiile [GNU General Public License versiunea 3](LICENSE) sau, la alegerea ta, ale oricărei versiuni ulterioare. Pe scurt: îl poți folosi, studia, modifica și distribui, dar orice aplicație distribuită care pornește de la acest cod trebuie publicată tot sub GPL, cu tot cu codul sursă.
 

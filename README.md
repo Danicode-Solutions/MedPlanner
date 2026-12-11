@@ -108,7 +108,7 @@ MedPlanner is a record-keeping and reminder tool, not a medical device. It gives
 
 ## License
 
-Copyright (C) 2026 Petrica Danila
+Copyright (C) 2026 Danicode Solutions
 
 MedPlanner is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License version 3](LICENSE) or, at your option, any later version. In short: you may use, study, change and share it, but any app you distribute that is built on this code must also be released under the GPL, with its source code.
 
