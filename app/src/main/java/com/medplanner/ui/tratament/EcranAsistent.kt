@@ -141,8 +141,8 @@ fun EcranAsistent(
                     )
                 } else {
                     ButonPrincipal(
-                        // Pasul de stoc se poate sari: butonul o spune explicit.
-                        text = if (stare.pasCurent == PasAsistent.STOC) "Sar peste" else "Continuă",
+                        // Pasul de stoc se poate sari doar cat e gol: butonul o spune.
+                        text = etichetaButonInainte(stare),
                         laApasare = laInainte,
                         modifier = Modifier
                             .weight(1f)

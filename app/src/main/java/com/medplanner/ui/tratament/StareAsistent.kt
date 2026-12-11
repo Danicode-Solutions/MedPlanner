@@ -65,6 +65,17 @@ data class StareAsistent(
     val campuriInvalide: Map<String, String> = emptyMap(),
 )
 
+/**
+ * Eticheta butonului principal de jos. Pasul de stoc se poate sari, dar numai
+ * cat campul „Câte unități ai" e gol: dupa ce ai scris ceva (chiar si un text
+ * gresit, pe care campul il arata in rosu), „Sar peste" ar minti.
+ */
+fun etichetaButonInainte(stare: StareAsistent): String {
+    if (stare.pasCurent != PasAsistent.STOC) return "Continuă"
+    val completat = stare.stocCurent != null || "stocCurent" in stare.campuriInvalide
+    return if (completat) "Continuă" else "Sar peste"
+}
+
 /** Pune sau scoate textul invalid al unui camp optional. */
 fun StareAsistent.cuTextInvalid(cheie: String, text: String?): StareAsistent =
     copy(campuriInvalide = if (text == null) campuriInvalide - cheie else campuriInvalide + (cheie to text))

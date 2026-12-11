@@ -13,6 +13,8 @@ import com.medplanner.ui.tratament.AlegereProgram
 import com.medplanner.ui.tratament.EcranAsistent
 import com.medplanner.ui.tratament.PasAsistent
 import com.medplanner.ui.tratament.StareAsistent
+import com.medplanner.ui.tratament.cuTextInvalid
+import com.medplanner.ui.tratament.etichetaButonInainte
 import com.medplanner.ui.tratament.valideaza
 import org.junit.Rule
 import org.junit.Test
@@ -144,6 +146,41 @@ class EcranAsistentCampuriTest {
 
         assertThat(stare.campuriInvalide).containsKey("stocCurent")
         assertThat(valideaza(stare.copy(persoanaId = "p", denumire = "x", doza = "1"))).isNotEmpty()
+    }
+
+    @Test
+    fun `la stoc gol butonul de jos spune Sar peste`() {
+        randeaza(StareAsistent(pasCurent = PasAsistent.STOC))
+
+        // Butonul e sub pliu in fereastra mica a testului: conteaza ca exista.
+        compose.onNodeWithText("Sar peste").assertExists()
+        assertThat(etichetaButonInainte(stare)).isEqualTo("Sar peste")
+    }
+
+    @Test
+    fun `dupa ce stocul e completat butonul de jos spune Continua`() {
+        randeaza(StareAsistent(pasCurent = PasAsistent.STOC))
+
+        compose.onNodeWithText("Câte unități ai").performTextInput("19")
+
+        compose.onNodeWithText("Continuă").assertExists()
+        compose.onNodeWithText("Sar peste").assertDoesNotExist()
+        assertThat(etichetaButonInainte(stare)).isEqualTo("Continuă")
+    }
+
+    @Test
+    fun `stoc cu text gresit nu mai poate fi sarit`() {
+        val stareGresita = StareAsistent(pasCurent = PasAsistent.STOC)
+            .cuTextInvalid("stocCurent", "12,,5")
+
+        assertThat(etichetaButonInainte(stareGresita)).isEqualTo("Continuă")
+    }
+
+    @Test
+    fun `la celelalte pasi butonul ramane Continua`() {
+        PasAsistent.entries.filter { it != PasAsistent.STOC }.forEach {
+            assertThat(etichetaButonInainte(StareAsistent(pasCurent = it))).isEqualTo("Continuă")
+        }
     }
 
     @Test
