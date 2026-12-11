@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.domain.prezentare.cuNumar
+import com.medplanner.domain.prezentare.etichetaRelatieMasa
 import com.medplanner.domain.prezentare.progresZilei
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
@@ -521,10 +522,5 @@ private fun textProgres(progres: ProgresZi): String = buildString {
 
 private fun etichetaRestante(numar: Int): String = cuNumar(numar, "restanță", "restanțe")
 
-private fun etichetaMasa(doza: DozaCuContext): String? = when (doza.relatieMasa) {
-    RelatieMasa.INDIFERENT -> null
-    RelatieMasa.INAINTE_MASA -> "Înainte de masă"
-    RelatieMasa.IN_TIMPUL_MESEI -> "În timpul mesei"
-    RelatieMasa.DUPA_MASA -> "După masă"
-    RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
-}
+private fun etichetaMasa(doza: DozaCuContext): String? =
+    doza.relatieMasa.takeIf { it != RelatieMasa.INDIFERENT }?.let(::etichetaRelatieMasa)

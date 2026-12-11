@@ -72,7 +72,10 @@ fun SectiuneSincronizare(
 
                 if (stare.deTrimis > 0) {
                     Text(
-                        text = stringResource(R.string.sincronizare_de_trimis, stare.deTrimis),
+                        text = stringResource(
+                            R.string.sincronizare_de_trimis,
+                            cuNumar(stare.deTrimis, "modificare", "modificări"),
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

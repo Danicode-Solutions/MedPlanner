@@ -161,10 +161,11 @@ private fun verdict(rezumat: RezumatSanatate): String = when {
         "Alarmele au sunat la timp în ultimele 7 zile."
 
     else -> {
+        fun recuperate(n: Int) = if (n == 1) "una a fost recuperată" else "$n din ele au fost recuperate"
         val maxim = (rezumat.intarziereMaximaMs ?: 0L) / 60_000
         val alarme = cuNumar(rezumat.intarziate, "alarmă a sunat", "alarme au sunat")
         "În ultimele 7 zile, $alarme târziu (cel mult ${cuNumar(maxim.toInt(), "minut", "minute")}) " +
-            "și ${rezumat.recuperate} din ele au fost recuperate de câinele de pază. " +
+            "și ${recuperate(rezumat.recuperate)} de câinele de pază. " +
             "Verifică setările de pornire automată."
     }
 }
