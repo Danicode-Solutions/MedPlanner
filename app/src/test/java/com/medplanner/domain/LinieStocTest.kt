@@ -70,6 +70,22 @@ class LinieStocTest {
     }
 
     @Test
+    fun `resturile binare ale scaderilor nu se vad`() {
+        assertThat(liniaDeStoc(cu(19.799999999999997, ore = una, unitate = 0.2)))
+            .isEqualTo("Stoc: 19,8 comprimate · ajunge 99 de zile")
+    }
+
+    @Test
+    fun `tratamentul oprit arata doar stocul`() {
+        assertThat(liniaDeStoc(cu(19.0).copy(activ = false))).isEqualTo("Stoc: 19 comprimate")
+    }
+
+    @Test
+    fun `stoc infinit nu darama nimic`() {
+        assertThat(liniaDeStoc(cu(Double.POSITIVE_INFINITY))).isNull()
+    }
+
+    @Test
     fun `stoc zero sau negativ spune ca s-a terminat`() {
         assertThat(liniaDeStoc(cu(0.0))).isEqualTo("Stoc epuizat")
         assertThat(liniaDeStoc(cu(-1.0))).isEqualTo("Stoc epuizat")

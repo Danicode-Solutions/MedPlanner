@@ -96,7 +96,13 @@ class ModelAsistent @Inject constructor(
     }
 
     private fun incarca(id: String) = viewModelScope.launch {
-        val tratament = tratamente.dupaId(id) ?: return@launch
+        val tratament = tratamente.dupaId(id)
+        if (tratament == null) {
+            // Nimic de incarcat (sters intre timp): ce completeaza omul de aici
+            // incolo e o modificare reala, deci iesirea trebuie sa intrebe.
+            _incarcat.value = true
+            return@launch
+        }
         val incarcata = dinTratament(tratament)
         _stareInitiala.value = incarcata
         _stare.value = incarcata

@@ -1,6 +1,7 @@
 package com.medplanner.ui
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class IesireAsistentTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val initiala = StareAsistent(persoanaId = "p1")
 
@@ -105,6 +106,18 @@ class IesireAsistentTest {
         compose.onNodeWithText("Continuă completarea").performClick()
 
         compose.onNodeWithText("Renunți la modificări?").assertDoesNotExist()
+        assertThat(inchis).isEqualTo(0)
+    }
+
+    @Test
+    fun `butonul Inapoi al sistemului intreaba cand s-a schimbat ceva`() {
+        var inchis = 0
+        randeaza(areModificari = true) { inchis++ }
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Renunți la modificări?").assertExists()
         assertThat(inchis).isEqualTo(0)
     }
 

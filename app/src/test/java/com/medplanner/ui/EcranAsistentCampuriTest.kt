@@ -169,11 +169,21 @@ class EcranAsistentCampuriTest {
     }
 
     @Test
-    fun `stoc cu text gresit nu mai poate fi sarit`() {
+    fun `stoc cu text gresit are butonul Continua, nu Sar peste`() {
         val stareGresita = StareAsistent(pasCurent = PasAsistent.STOC)
             .cuTextInvalid("stocCurent", "12,,5")
 
         assertThat(etichetaButonInainte(stareGresita)).isEqualTo("Continuă")
+    }
+
+    @Test
+    fun `pragul de zile completat sau gresit are tot Continua`() {
+        val prag = StareAsistent(pasCurent = PasAsistent.STOC, pragZile = 3)
+        val pragGresit = StareAsistent(pasCurent = PasAsistent.STOC)
+            .cuTextInvalid("pragZile", "x")
+
+        assertThat(etichetaButonInainte(prag)).isEqualTo("Continuă")
+        assertThat(etichetaButonInainte(pragGresit)).isEqualTo("Continuă")
     }
 
     @Test

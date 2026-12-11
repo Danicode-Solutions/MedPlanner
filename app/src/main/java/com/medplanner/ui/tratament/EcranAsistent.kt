@@ -96,7 +96,15 @@ fun EcranAsistent(
         AlertDialog(
             onDismissRequest = { confirmaIesirea = false },
             title = { Text("Renunți la modificări?") },
-            text = { Text("Ce ai completat până acum nu se salvează și se pierde.") },
+            text = {
+                Text(
+                    if (stare.idExistent != null) {
+                        "Tratamentul rămâne cum era; schimbările de acum se pierd."
+                    } else {
+                        "Ce ai completat până acum nu se salvează și se pierde."
+                    }
+                )
+            },
             confirmButton = {
                 ButonText(
                     text = "Renunță la modificări",
@@ -761,7 +769,8 @@ private fun CampZecimal(
     laSchimbare: (Double?, String?) -> Unit,
     explicatie: String? = null,
     obligatoriu: Boolean = false,
-    valid: (Double) -> Boolean = { it >= 0.0 },
+    // isFinite: un sir lung de cifre lipit in camp se parseaza ca Infinity.
+    valid: (Double) -> Boolean = { it >= 0.0 && it.isFinite() },
     mesajInvalid: String = "Scrie un număr, de exemplu 1 sau 0,5.",
     textBrut: String? = null,
 ) {

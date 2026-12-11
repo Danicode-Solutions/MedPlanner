@@ -72,7 +72,10 @@ data class StareAsistent(
  */
 fun etichetaButonInainte(stare: StareAsistent): String {
     if (stare.pasCurent != PasAsistent.STOC) return "Continuă"
-    val completat = stare.stocCurent != null || "stocCurent" in stare.campuriInvalide
+    // Orice camp al pasului completat (sau cu text gresit) il face nesarit:
+    // validarea de la rezumat se uita la toate trei.
+    val completat = stare.stocCurent != null || stare.pragZile != null ||
+        "stocCurent" in stare.campuriInvalide || "pragZile" in stare.campuriInvalide
     return if (completat) "Continuă" else "Sar peste"
 }
 

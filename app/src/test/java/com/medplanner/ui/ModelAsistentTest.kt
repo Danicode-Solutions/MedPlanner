@@ -263,11 +263,14 @@ class ModelAsistentTest {
     }
 
     @Test
-    fun `la editare, cat tratamentul nu s-a incarcat, nu exista modificari false`() = runTest {
-        // Id inexistent: incarcarea nu se termina niciodata, starea ramane cea implicita.
+    fun `tratament disparut la editare, ce scrie omul dupa aceea e modificare`() = runTest {
+        // Id inexistent: nu se incarca nimic, dar asistentul ramane folosibil.
         val model = creeazaModel(mapOf("id" to "nu-exista"))
-
         assertThat(model.areModificari.value).isFalse()
+
+        model.actualizeaza { it.copy(denumire = "Nolpaza") }
+
+        assertThat(model.areModificari.value).isTrue()
     }
 
     @Test

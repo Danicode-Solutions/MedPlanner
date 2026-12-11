@@ -4,6 +4,7 @@ import com.medplanner.domain.model.FormaMedicament
 import com.medplanner.domain.model.Tratament
 import com.medplanner.domain.stoc.CalculStoc
 import java.math.BigDecimal
+import java.math.RoundingMode
 import kotlin.math.floor
 
 /**
@@ -15,10 +16,15 @@ import kotlin.math.floor
  * La tratamentele „la nevoie" consumul nu se poate estima, deci apare doar stocul.
  */
 fun liniaDeStoc(tratament: Tratament): String? {
-    val stoc = tratament.stocCurent ?: return null
+    val brut = tratament.stocCurent?.takeIf { it.isFinite() } ?: return null
+    // Scaderile repetate de 0,1 lasa resturi binare (19,799999999999997): doua
+    // zecimale sunt de ajuns pentru un stoc de pastile.
+    val stoc = BigDecimal.valueOf(brut).setScale(2, RoundingMode.HALF_UP).toDouble()
     if (stoc <= 0.0) return "Stoc epuizat"
 
     val cantitate = "Stoc: ${cantitateCuUnitate(stoc, tratament.forma)}"
+    // Un tratament oprit nu consuma nimic: o estimare de zile ar minti.
+    if (!tratament.activ) return cantitate
     val zile = CalculStoc.zileRamase(tratament)?.takeIf { it.isFinite() } ?: return cantitate
 
     // Epsilon: 0,3 / 0,1 da 2,9999999999999996 in virgula mobila, nu 3 zile.
