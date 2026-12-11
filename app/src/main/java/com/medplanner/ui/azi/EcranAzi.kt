@@ -40,6 +40,7 @@ import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.ui.comun.AntetEcran
 import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.BannerPermisiuni
 import com.medplanner.ui.comun.BaraProgresAntet
 import com.medplanner.ui.comun.ButonPrincipal
 import com.medplanner.ui.comun.ButonSecundar
@@ -70,6 +71,9 @@ fun EcranAzi(
     laAmLuatRapid: (DozaCuContext) -> Unit = {},
     dataCurenta: LocalDate = LocalDate.now(),
     garda: GardaAtingeriDuble = remember { GardaAtingeriDuble() },
+    permisiuniIncomplete: Boolean = false,
+    laConfigurare: () -> Unit = {},
+    laPersoanaNoua: () -> Unit = {},
 ) {
     // Id-urile restantelor la deschiderea dialogului (null = dialog inchis): ecranul
     // se reciteste la minut, iar o doza devenita restanta intre timp nu a fost
@@ -145,6 +149,16 @@ fun EcranAzi(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Fara permisiuni, alarmele pot sa nu sune: avertismentul sta in capul
+            // primului ecran, cu drumul spre configurare, nu doar in Setari.
+            if (permisiuniIncomplete) {
+                item(key = "banner-permisiuni") { BannerPermisiuni(laConfigurare) }
+            }
+
+            if (stare.arataPrimiiPasi()) {
+                item(key = "primii-pasi") { CardPrimiiPasi(laPersoanaNoua) }
+            }
+
             if (stare.restante.isNotEmpty()) {
                 item(key = "banner-restante") {
                     Banner(
@@ -208,7 +222,11 @@ fun EcranAzi(
                 }
             }
 
-            if (grupe.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty()) {
+            // La o instalare noua cardul „Primii pasi" ia locul starii goale: ar
+            // spune de doua ori acelasi lucru, iar „Nimic de luat" nu da niciun pas.
+            if (grupe.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty() &&
+                !stare.arataPrimiiPasi()
+            ) {
                 item(key = "gol") {
                     StareGoala(
                         titlu = "Nimic de luat azi.",
@@ -218,6 +236,36 @@ fun EcranAzi(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Primul lucru pe care il vede cine instaleaza aplicatia: ce face ea si ce are
+ * de facut el acum. Fara persoana nu exista tratament, deci nici doze.
+ */
+@Composable
+private fun CardPrimiiPasi(laPersoanaNoua: () -> Unit) {
+    CardMp {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Primii pași", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "MedPlanner te ajută să nu uiți niciun medicament: sună alarma la ora dozei, " +
+                    "iar tu bifezi ce ai luat.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "Începe cu persoana care ia medicamentele, tu sau cineva apropiat. " +
+                    "După ce o adaugi, îi pui tratamentele, iar dozele apar aici.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ButonPrincipal(
+                text = "Adaugă o persoană",
+                laApasare = laPersoanaNoua,
+                mare = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

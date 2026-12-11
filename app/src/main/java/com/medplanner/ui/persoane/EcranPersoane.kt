@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,8 +60,19 @@ fun EcranPersoane(
     laAdaugare: (String, Int) -> Unit,
     laArhivare: (String) -> Unit,
     laReactivare: (String) -> Unit,
+    deschideDialogulLaIntrare: Boolean = false,
+    laDialogDeschis: () -> Unit = {},
 ) {
     var adaugaDeschis by remember { mutableStateOf(false) }
+
+    // Venit din „Primii pasi" de pe Azi: dialogul „Persoana noua" se deschide
+    // singur, ca omul sa nu mai caute butonul. Cererea se consuma o data.
+    LaunchedEffect(deschideDialogulLaIntrare) {
+        if (deschideDialogulLaIntrare) {
+            adaugaDeschis = true
+            laDialogDeschis()
+        }
+    }
 
     val active = persoane.filter { it.persoana.activa }
     val arhivate = persoane.filterNot { it.persoana.activa }

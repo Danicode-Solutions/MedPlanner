@@ -23,7 +23,12 @@ import java.time.LocalDateTime
  * [EcranAzi] ramane pur: stare in, apeluri afara, ca sa poata fi testat.
  */
 @Composable
-fun RutaAzi(model: ModelAzi = hiltViewModel()) {
+fun RutaAzi(
+    model: ModelAzi = hiltViewModel(),
+    permisiuniIncomplete: Boolean = false,
+    laConfigurare: () -> Unit = {},
+    laPersoanaNoua: () -> Unit = {},
+) {
     val stare by model.stare.collectAsState()
     val avertisment by model.avertismentLaNevoie.collectAsState()
     var dozaDeschisa by remember { mutableStateOf<DozaCuContext?>(null) }
@@ -67,6 +72,9 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
         // re-armeaza alarma si scade stocul ca oricare confirmare.
         laAmLuatRapid = { model.confirma(it.doza.id) },
         garda = garda,
+        permisiuniIncomplete = permisiuniIncomplete,
+        laConfigurare = laConfigurare,
+        laPersoanaNoua = laPersoanaNoua,
     )
 
     // Avertismentul gardii: doza s-a inregistrat deja, textul doar informeaza.
