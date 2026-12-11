@@ -1,5 +1,6 @@
 package com.medplanner.ui.azi
 
+import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -63,47 +65,64 @@ fun EcranAzi(
     oraCurenta: LocalTime,
     laApasareDoza: (DozaCuContext) -> Unit,
     laFiltrare: (String?) -> Unit,
-    laMarcheazaToate: () -> Unit,
+    laMarcheazaToate: (List<String>) -> Unit,
     laAmLuatAcum: (String) -> Unit = {},
     laAmLuatRapid: (DozaCuContext) -> Unit = {},
     dataCurenta: LocalDate = LocalDate.now(),
     garda: GardaAtingeriDuble = remember { GardaAtingeriDuble() },
 ) {
-    var ceremonieMarcare by remember { mutableStateOf(false) }
+    // Id-urile restantelor la deschiderea dialogului (null = dialog inchis): ecranul
+    // se reciteste la minut, iar o doza devenita restanta intre timp nu a fost
+    // vazuta de utilizator si nu are voie sa fie marcata odata cu celelalte.
+    var ceremonieMarcare by remember { mutableStateOf<List<String>?>(null) }
     val acum = LocalDateTime.of(dataCurenta, oraCurenta)
 
     // A doua atingere imediat dupa o bifare nu mai bifeaza nimic: vezi
     // [GardaAtingeriDuble]. Garda vine din RutaAzi, comuna cu panoul.
-    val bifeazaRapid: (DozaCuContext) -> Unit = { doza ->
-        if (garda.permite()) laAmLuatRapid(doza)
+    // Cand atingerea e refuzata, un mesaj scurt spune de ce nu s-a intamplat nimic.
+    val context = LocalContext.current
+    val dacaPermite: (() -> Unit) -> Unit = { actiune ->
+        if (garda.permite()) {
+            actiune()
+        } else {
+            Toast.makeText(context, "Așteaptă o clipă", Toast.LENGTH_SHORT).show()
+        }
     }
+    val bifeazaRapid: (DozaCuContext) -> Unit = { doza -> dacaPermite { laAmLuatRapid(doza) } }
 
-    if (ceremonieMarcare) {
+    ceremonieMarcare?.let { idDeMarcat ->
         AlertDialog(
-            onDismissRequest = { ceremonieMarcare = false },
+            onDismissRequest = { ceremonieMarcare = null },
             title = {
                 Text(
-                    if (stare.restante.size == 1) {
+                    if (idDeMarcat.size == 1) {
                         "Marchezi doza restantă ca sărită?"
                     } else {
-                        "Marchezi ${stare.restante.size} doze ca sărite?"
+                        "Marchezi ${idDeMarcat.size} doze ca sărite?"
                     }
                 )
             },
             text = { Text("Acțiunea nu se poate anula.") },
             confirmButton = {
                 TextButton(onClick = {
-                    ceremonieMarcare = false
-                    laMarcheazaToate()
+                    ceremonieMarcare = null
+                    laMarcheazaToate(idDeMarcat)
                 }) { Text("Confirmă") }
             },
             dismissButton = {
-                TextButton(onClick = { ceremonieMarcare = false }) { Text("Renunță") }
+                TextButton(onClick = { ceremonieMarcare = null }) { Text("Renunță") }
             },
         )
     }
 
     val grupe = remember(stare.aziDupaOra, stare.restante) { grupeFaraRestante(stare) }
+
+    // Pe tratament, doar doza eligibila cea mai apropiata de acum primeste „Am luat".
+    val cuButonRapid = dozeCuConfirmareRapida(
+        restante = stare.restante,
+        deAzi = grupe.flatMap { it.second },
+        acum = acum,
+    )
 
     // Prima ora inca nevenita care mai are ceva de luat: grupul ei se scrie
     // „urmeaza", ca sa se vada dintr-o privire unde e ziua. O ora bifata deja
@@ -135,7 +154,7 @@ fun EcranAzi(
                         actiuni = {
                             ButonSecundar(
                                 text = "Marchează toate ca sărite",
-                                laApasare = { ceremonieMarcare = true },
+                                laApasare = { ceremonieMarcare = stare.restante.map { it.doza.id } },
                                 ton = Ton.AVERTIZARE,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -147,6 +166,7 @@ fun EcranAzi(
                         doza = doza,
                         acum = acum,
                         esteRestanta = true,
+                        rapid = doza.doza.id in cuButonRapid,
                         laApasare = laApasareDoza,
                         laAmLuatRapid = bifeazaRapid,
                     )
@@ -170,6 +190,7 @@ fun EcranAzi(
                         doza = doza,
                         acum = acum,
                         esteRestanta = false,
+                        rapid = doza.doza.id in cuButonRapid,
                         laApasare = laApasareDoza,
                         laAmLuatRapid = bifeazaRapid,
                     )
@@ -179,7 +200,11 @@ fun EcranAzi(
             if (stare.laNevoie.isNotEmpty()) {
                 item(key = "titlu-la-nevoie") { TitluSectiune("La nevoie") }
                 items(stare.laNevoie, key = { it.tratament.id }) { intrare ->
-                    CardLaNevoie(intrare) { laAmLuatAcum(intrare.tratament.id) }
+                    CardLaNevoie(intrare) {
+                        // Aceeasi garda ca „Am luat" rapid: a doua atingere, venita
+                        // imediat dupa „Am luat" din panou, nu mai inregistreaza nimic.
+                        dacaPermite { laAmLuatAcum(intrare.tratament.id) }
+                    }
                 }
             }
 
@@ -273,10 +298,10 @@ private fun RandDoza(
     doza: DozaCuContext,
     acum: LocalDateTime,
     esteRestanta: Boolean,
+    rapid: Boolean,
     laApasare: (DozaCuContext) -> Unit,
     laAmLuatRapid: (DozaCuContext) -> Unit,
 ) {
-    val rapid = poateConfirmaRapid(doza, acum, esteRestanta)
     // Fara butoane vizibile, sageata spune ca atingerea cardului deschide
     // variantele (alta ora, amanare, sar peste) — nimeni nu trebuie sa ghiceasca.
     val areSageata = !rapid && doza.doza.stare == StareDoza.IN_ASTEPTARE
@@ -326,6 +351,15 @@ private fun RandDoza(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                }
+                // O restanta fara buton nu spune de ce: vezi ce are de facut.
+                if (esteRestanta && !rapid && doza.doza.stare == StareDoza.IN_ASTEPTARE) {
+                    Text(
+                        text = "Atinge cardul ca să alegi ora la care ai luat-o.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
             }

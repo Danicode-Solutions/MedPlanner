@@ -44,7 +44,11 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
             value = LocalDateTime.now()
             while (true) {
                 val momentul = LocalDateTime.now()
-                if (momentul.toLocalDate() != value.toLocalDate()) model.reciteste()
+                // La fiecare minut, nu doar la miezul noptii: o doza a carei ora a
+                // trecut trece in restante fara sa astepte o revenire pe ecran.
+                // Doar mutarea unui Instant intr-un flux; filtrul si doza deschisa
+                // in panou nu se ating.
+                model.reciteste()
                 value = momentul
                 delay(60_000L - System.currentTimeMillis() % 60_000L)
             }
@@ -57,7 +61,7 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
         dataCurenta = acum.toLocalDate(),
         laApasareDoza = { dozaDeschisa = it },
         laFiltrare = model::filtreazaPersoana,
-        laMarcheazaToate = { model.marcheazaToateSarite() },
+        laMarcheazaToate = { model.marcheazaToateSarite(it) },
         laAmLuatAcum = { model.amLuatAcum(it) },
         // Aceeasi scriere ca „Am luat" din panou: trece prin ServiciiDoze, deci
         // re-armeaza alarma si scade stocul ca oricare confirmare.

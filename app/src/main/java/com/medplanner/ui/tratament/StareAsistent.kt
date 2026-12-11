@@ -56,7 +56,18 @@ data class StareAsistent(
     val stocCurent: Double? = null,
     val unitatePeDoza: Double = 1.0,
     val pragZile: Int? = null,
+
+    /**
+     * Campurile optionale al caror text tastat nu e un numar valid (cheie -> text).
+     * Fara ele, un text gresit ar arata ca „necompletat" si tratamentul s-ar
+     * salva fara stoc sau fara limite, desi campul e rosu.
+     */
+    val campuriInvalide: Map<String, String> = emptyMap(),
 )
+
+/** Pune sau scoate textul invalid al unui camp optional. */
+fun StareAsistent.cuTextInvalid(cheie: String, text: String?): StareAsistent =
+    copy(campuriInvalide = if (text == null) campuriInvalide - cheie else campuriInvalide + (cheie to text))
 
 /**
  * Tratamentul, sau `null` cat timp validarea are probleme.
@@ -98,7 +109,9 @@ fun StareAsistent.spreTratament(
             AlegereProgram.LA_NEVOIE -> Program.LaNevoie(intervalMinimMinute, maximZilnic)
         },
         stocCurent = stocCurent,
-        unitatePeDoza = unitatePeDoza,
+        // Fara stoc urmarit, consumul pe doza nu conteaza; un camp golit (0) nu
+        // ajunge ca 0 in baza.
+        unitatePeDoza = unitatePeDoza.takeIf { it > 0.0 } ?: 1.0,
         pragZile = pragZile,
         creatLa = acum,
         modificatLa = acum,

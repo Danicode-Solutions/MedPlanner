@@ -151,6 +151,37 @@ class ModelAziTest {
     }
 
     @Test
+    fun `marcarea ca sarite atinge doar dozele din dialog, nu cele devenite restante intre timp`() = runTest {
+        pregatesteDate() // 12:00: restanta de la 08:00
+        val model = creeazaModel()
+        val dinDialog = model.stare.value.restante.map { it.doza.id }
+
+        ceas.avanseaza(2 * 3600 + 60) // 14:01: si doza de la 14:00 e acum restanta
+        model.reciteste()
+        assertThat(model.stare.value.restante).hasSize(2)
+
+        model.marcheazaToateSarite(dinDialog)
+
+        assertThat(model.stare.value.restante.map { it.doza.programatLocal.toLocalTime() })
+            .containsExactly(LocalTime.of(14, 0))
+    }
+
+    @Test
+    fun `o doza confirmata cat timp dialogul e deschis nu devine sarita`() = runTest {
+        pregatesteDate() // 12:00: restanta de la 08:00
+        val model = creeazaModel()
+        val dinDialog = model.stare.value.restante.map { it.doza.id }
+
+        // Intre deschiderea dialogului si „Confirma": „Am luat" de pe alarma
+        // unei doze amanate, sau bifarea venita de pe alt telefon.
+        servicii.confirma(dinDialog.single())
+
+        model.marcheazaToateSarite(dinDialog)
+
+        assertThat(model.stare.value.progres.luate).isEqualTo(1)
+    }
+
+    @Test
     fun `doza de la 08 apare ca restanta la ora 12`() = runTest {
         pregatesteDate()
 

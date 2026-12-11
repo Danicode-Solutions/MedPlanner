@@ -146,8 +146,8 @@ fun EcranFisaPersoana(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    // Data nasterii e optionala; butonul spune ce face, iar dialogul are
-                    // „Sterge data" pentru cazul in care a fost completata din greseala.
+                    // Data nasterii e optionala; butonul spune ce face, iar sub el
+                    // „Sterge data nasterii" pentru cazul in care a fost completata din greseala.
                     Text(
                         text = "Data nașterii e opțională.",
                         style = MaterialTheme.typography.bodySmall,
@@ -161,6 +161,16 @@ fun EcranFisaPersoana(
                         pictograma = Icons.Rounded.DateRange,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    // Stergerea nu mai sta ascunsa doar in dialogul de data.
+                    if (dataNasterii != null) {
+                        ButonText(
+                            text = "Șterge data nașterii",
+                            laApasare = { dataNasterii = null },
+                            pictograma = Icons.Rounded.Delete,
+                            ton = Ton.EROARE,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     OutlinedTextField(
                         value = note,
                         onValueChange = { note = it },
@@ -198,11 +208,17 @@ fun EcranFisaPersoana(
                         }
                         // Efectul alegerii, scris langa ea.
                         val numeProprietar = stare.dispozitive.firstOrNull { it.id == proprietar }?.nume
+                        // „După salvare": alegerea se aplică abia la „Salvează fișa".
+                        // Telefonul ales poate lipsi din lista (scos din gospodarie):
+                        // rutarea suna atunci doar pe el, deci pe niciun telefon.
                         Text(
-                            text = if (proprietar == null || numeProprietar == null) {
-                                "Alarmele sună pe toate telefoanele din gospodărie."
-                            } else {
-                                "Alarmele sună doar pe $numeProprietar."
+                            text = when {
+                                proprietar == null ->
+                                    "După salvare, alarmele sună pe toate telefoanele din gospodărie."
+                                numeProprietar == null ->
+                                    "Telefonul ales nu mai face parte din gospodărie, deci alarmele nu " +
+                                        "sună pe niciun telefon. Alege un telefon din listă și salvează fișa."
+                                else -> "După salvare, alarmele sună doar pe $numeProprietar."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -229,8 +245,8 @@ fun EcranFisaPersoana(
                         }
                         Text(
                             text = escaladare?.let {
-                                "Dacă doza nu e confirmată în $it min, îngrijitorul primește o alertă."
-                            } ?: "Îngrijitorul nu primește nicio alertă dacă doza nu e confirmată.",
+                                "După salvare, dacă doza nu e confirmată în $it min, îngrijitorul primește o alertă."
+                            } ?: "După salvare, îngrijitorul nu primește nicio alertă dacă doza nu e confirmată.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

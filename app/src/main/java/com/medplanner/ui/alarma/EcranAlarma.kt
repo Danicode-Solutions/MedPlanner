@@ -34,6 +34,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.alarm.ContinutAlarma
@@ -67,13 +69,17 @@ fun EcranAlarma(
     // Pe un ecran scund — telefon culcat — zona fixa de jos ar lua tot locul,
     // iar butoanele ei ar iesi taiate din ecran, fara derulare. Atunci totul
     // deruleaza impreuna, ca nimic sa nu ramana de neatins.
-    val actiuniFixe = LocalConfiguration.current.screenHeightDp >= INALTIME_MINIMA_ACTIUNI_FIXE_DP
+    // Inaltimea se socoteste cu scala de font: la 200%, un ecran de 600dp are loc
+    // cat unul de 300dp la text normal, iar zona fixa ar manca tot locul.
+    val configuratie = LocalConfiguration.current
+    val actiuniFixe = configuratie.screenHeightDp / configuratie.fontScale >= INALTIME_MINIMA_ACTIUNI_FIXE_DP
     val derulareComuna = if (actiuniFixe) Modifier else Modifier.verticalScroll(rememberScrollState())
 
     Column(modifier = Modifier.fillMaxSize().then(derulareComuna)) {
         // Pe un ecran obisnuit, antetul ramane fix sus si deruleaza doar
         // continutul de sub el.
-        AntetEcran(titlu = continut.titlu)
+        // Titlu mare: ecranul se citeste noaptea, de cineva pe jumatate treaz.
+        AntetEcran(titlu = continut.titlu, stilTitlu = MaterialTheme.typography.headlineLarge)
 
         Column(
             modifier = Modifier
@@ -90,24 +96,30 @@ fun EcranAlarma(
         ) {
             continut.randuri.forEachIndexed { index, rand ->
                 CardMp {
+                    // Textul (persoana, medicament, doza) primul: la font mare pe
+                    // un ecran scund, poza ar putea impinge numele din vedere.
+                    Text(
+                        text = rand.text,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                    )
+
                     // Mare, nu miniatura. Cineva pe jumatate treaz, la 3
                     // dimineata, cu patru cutii albe pe noptiera, trebuie sa vada
                     // CARE. O miniatura de 48dp n-ar ajuta cu nimic acolo.
                     PozaMare(cale = rand.pozaCale, descriere = rand.text)
 
-                    Text(
-                        text = rand.text,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                    )
                     if (continut.dozaIds.size > 1) {
+                        val amLuatDespre = stringResource(R.string.alarma_am_luat) + " " + rand.text
                         ButonSecundar(
                             text = stringResource(R.string.alarma_am_luat),
                             laApasare = { laConfirmareIndividuala(continut.dozaIds[index]) },
                             pictograma = Icons.Rounded.Check,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { contentDescription = amLuatDespre },
                         )
                     }
                 }
@@ -170,7 +182,7 @@ fun EcranAlarma(
 private const val INALTIME_MINIMA_ACTIUNI_FIXE_DP = 520
 
 /**
- * Poza cutiei, mare — nu miniatura — deasupra textului randului.
+ * Poza cutiei, mare — nu miniatura — sub textul randului.
  *
  * Fara fisier, nu deseneaza nimic: nici chenar, nici pictograma de eroare.
  * Motivul e concret: `pozaCale` se sincronizeaza deja ca orice camp de
@@ -196,6 +208,7 @@ private fun PozaMare(cale: String?, descriere: String) {
     }
 
     bitmap?.let { poza ->
+        Spacer(Modifier.heightIn(min = 8.dp))
         Image(
             bitmap = poza.asImageBitmap(),
             contentDescription = descriere,

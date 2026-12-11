@@ -12,6 +12,9 @@ data class ProblemaValidare(
     val mesaj: String,
 )
 
+const val MAXIM_INTERVAL_ORE = 24
+const val MESAJ_INTERVAL_ORE_PESTE_MAXIM = "Pentru intervale mai mari de 24 de ore, folosește „la fiecare N zile”."
+
 fun valideaza(stare: StareAsistent): List<ProblemaValidare> = buildList {
     if (stare.persoanaId.isNullOrBlank()) {
         add(ProblemaValidare(PasAsistent.PERSOANA, "Alege persoana."))
@@ -40,12 +43,19 @@ fun valideaza(stare: StareAsistent): List<ProblemaValidare> = buildList {
             if (stare.intervalOre < 1) {
                 add(ProblemaValidare(PasAsistent.PROGRAM, "Intervalul în ore trebuie să fie cel puțin 1."))
             }
-            if (stare.intervalOre > 24) {
-                add(ProblemaValidare(PasAsistent.PROGRAM, "Pentru intervale mai mari de 24 de ore, folosește „la fiecare N zile”."))
+            if (stare.intervalOre > MAXIM_INTERVAL_ORE) {
+                add(ProblemaValidare(PasAsistent.PROGRAM, MESAJ_INTERVAL_ORE_PESTE_MAXIM))
             }
         }
 
-        AlegereProgram.LA_NEVOIE -> Unit // ambele limite sunt optionale
+        AlegereProgram.LA_NEVOIE -> { // ambele limite sunt optionale, dar daca s-au scris trebuie sa fie numere
+            if ("intervalMinimMinute" in stare.campuriInvalide) {
+                add(ProblemaValidare(PasAsistent.PROGRAM, "Intervalul minim între doze nu e un număr valid."))
+            }
+            if ("maximZilnic" in stare.campuriInvalide) {
+                add(ProblemaValidare(PasAsistent.PROGRAM, "Maximul pe zi nu e un număr valid."))
+            }
+        }
     }
 
     when (stare.alegereTerminare) {
@@ -64,6 +74,13 @@ fun valideaza(stare: StareAsistent): List<ProblemaValidare> = buildList {
         }
     }
 
+    // Un text gresit in campurile de stoc nu se salveaza ca „necompletat".
+    if ("stocCurent" in stare.campuriInvalide) {
+        add(ProblemaValidare(PasAsistent.STOC, "Stocul nu e un număr valid."))
+    }
+    if ("pragZile" in stare.campuriInvalide) {
+        add(ProblemaValidare(PasAsistent.STOC, "Numărul de zile pentru avertizare nu e valid."))
+    }
     // Stocul e optional, dar daca l-ai completat trebuie sa aiba sens.
     if (stare.stocCurent != null && stare.unitatePeDoza <= 0.0) {
         add(ProblemaValidare(PasAsistent.STOC, "Consumul pe doză trebuie să fie mai mare decât zero."))

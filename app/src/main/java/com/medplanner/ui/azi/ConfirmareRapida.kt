@@ -3,6 +3,7 @@ package com.medplanner.ui.azi
 import android.os.SystemClock
 import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.domain.model.StareDoza
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -76,15 +77,54 @@ fun poateConfirmaRapid(
 ): Boolean {
     if (doza.doza.stare != StareDoza.IN_ASTEPTARE) return false
 
-    // O doza amanata se socoteste de la ora pana la care a fost amanata, nu de
-    // la cea programata: amanata de la 08:00 la 15:00, la pranz nu e „acum".
-    val momentul = doza.doza.amanatPanaLa
-        ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zona) }
-        ?: doza.doza.programatLocal
+    val momentul = momentulDozei(doza, zona)
 
     if (esteRestanta) {
         return !momentul.isBefore(acum.minusHours(VECHIME_MAXIMA_RESTANTA_RAPIDA_ORE))
     }
     return momentul.toLocalDate() == acum.toLocalDate() &&
         !momentul.isAfter(acum.plusMinutes(FEREASTRA_CONFIRMARE_RAPIDA_MINUTE))
+}
+
+/**
+ * O doza amanata se socoteste de la ora pana la care a fost amanata, nu de la
+ * cea programata: amanata de la 08:00 la 15:00, la pranz nu e „acum".
+ */
+private fun momentulDozei(doza: DozaCuContext, zona: ZoneId): LocalDateTime =
+    doza.doza.amanatPanaLa
+        ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zona) }
+        ?: doza.doza.programatLocal
+
+/**
+ * Id-urile dozelor care primesc butonul „Am luat" pe card.
+ *
+ * Pe tratament, doar doza eligibila ([poateConfirmaRapid]) cea mai apropiata de
+ * „acum" il pastreaza. Altfel, la 19:30, restanta de la 08:00 si doza de la 20:00 ar avea
+ * amandoua „Am luat", iar cine tocmai a luat pastila de seara ar bifa-o pe cea
+ * de dimineata (scrisa ca luata la 19:30) si ar lasa-o in asteptare pe cea de
+ * seara: risc de doza dubla. Cele fara buton se confirma din panou, unde se
+ * alege ora.
+ *
+ * [restante] sunt dozele din sectiunea de restante; [deAzi] cele din lista zilei,
+ * fara restantele deja prezente sus (vezi [grupeFaraRestante]).
+ */
+fun dozeCuConfirmareRapida(
+    restante: List<DozaCuContext>,
+    deAzi: List<DozaCuContext>,
+    acum: LocalDateTime,
+    zona: ZoneId = ZoneId.systemDefault(),
+): Set<String> {
+    val eligibile = restante.filter { poateConfirmaRapid(it, acum, esteRestanta = true, zona = zona) } +
+        deAzi.filter { poateConfirmaRapid(it, acum, esteRestanta = false, zona = zona) }
+    return eligibile
+        .groupBy { it.doza.tratamentId }
+        .values
+        .mapTo(HashSet()) { grup ->
+            // Cea mai apropiata de „acum", nu cea mai tarzie: la 10:01, restanta de
+            // la 10:00 e doza pe care omul tocmai a luat-o, nu cea de la 11:00
+            // (care e in fereastra de 60 de minute). La egalitate, cea de mai tarziu.
+            grup.sortedByDescending { momentulDozei(it, zona) }
+                .minByOrNull { Math.abs(Duration.between(acum, momentulDozei(it, zona)).seconds) }!!
+                .doza.id
+        }
 }

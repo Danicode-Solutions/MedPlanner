@@ -379,12 +379,12 @@ private fun BaraDeJos(navController: NavHostController) {
                     selected = rutaCurenta == destinatie.ruta ||
                         (destinatie == Destinatie.PERSOANE && rutaCurenta in RUTE_DIN_PERSOANE),
                     onClick = {
-                        if (destinatie == Destinatie.PERSOANE && rutaCurenta in RUTE_DIN_PERSOANE) {
-                            // Fila e deja aprinsa: atingerea duce inapoi la
-                            // lista persoanelor. Navigarea obisnuita ar salva si
-                            // restaura aceeasi stiva, deci n-ar face nimic vizibil.
-                            navController.popBackStack(destinatie.ruta, inclusive = false)
-                        } else {
+                        // Fila e deja aprinsa: nu se intampla nimic. O revenire
+                        // fortata la lista ar arunca asistentul de tratament
+                        // (modelul lui sta pe intrarea din stiva) sau fisa
+                        // nesalvata, fara sa intrebe.
+                        val dejaAprinsa = destinatie == Destinatie.PERSOANE && rutaCurenta in RUTE_DIN_PERSOANE
+                        if (!dejaAprinsa) {
                             navController.navigate(destinatie.ruta) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true

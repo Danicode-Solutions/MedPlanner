@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.medplanner.ui.TemaMp
@@ -112,6 +113,7 @@ fun AntetEcran(
     modifier: Modifier = Modifier,
     subtitlu: String? = null,
     laInapoi: (() -> Unit)? = null,
+    stilTitlu: TextStyle = MaterialTheme.typography.titleLarge,
     actiuni: @Composable RowScope.() -> Unit = {},
     continut: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -149,7 +151,7 @@ fun AntetEcran(
                     // Titlu pentru cititorul de ecran: navigarea pe titluri sare direct aici.
                     Text(
                         titlu,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = stilTitlu,
                         modifier = Modifier.semantics { heading() },
                     )
                     if (subtitlu != null) {
@@ -271,7 +273,7 @@ fun Eticheta(
             if (pictograma != null) {
                 Icon(pictograma, contentDescription = null, modifier = Modifier.size(14.dp))
             }
-            Text(text, style = MaterialTheme.typography.labelMedium)
+            Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

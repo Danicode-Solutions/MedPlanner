@@ -10,11 +10,15 @@ import com.medplanner.data.db.entitate.DozaEntity
 import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
+import com.medplanner.domain.model.Program
+import com.medplanner.fixturi.tratamentProgramat
 import com.medplanner.ui.azi.EcranAzi
+import com.medplanner.ui.azi.TratamentLaNevoie
 import com.medplanner.ui.azi.GardaAtingeriDuble
 import com.medplanner.ui.azi.ProgresZi
 import com.medplanner.ui.azi.StareAzi
 import com.medplanner.ui.azi.grupeFaraRestante
+import com.medplanner.ui.azi.dozeCuConfirmareRapida
 import com.medplanner.ui.azi.poateConfirmaRapid
 import org.junit.Rule
 import org.junit.Test
@@ -41,11 +45,12 @@ class EcranAziTest {
         stare: StareDoza = StareDoza.IN_ASTEPTARE,
         amanatPanaLa: Long? = null,
         data: LocalDate = ziua,
+        tratament: String = "t",
     ): DozaCuContext = DozaCuContext(
         doza = DozaEntity(
             id = id,
             gospodarieId = "g",
-            tratamentId = "t",
+            tratamentId = tratament,
             persoanaId = "p",
             programatLa = 0L,
             programatLocal = data.atTime(ora, minut),
@@ -71,7 +76,7 @@ class EcranAziTest {
 
     private fun randeaza(
         stare: StareAzi,
-        laMarcheazaToate: () -> Unit = {},
+        laMarcheazaToate: (List<String>) -> Unit = {},
         laAmLuatRapid: (DozaCuContext) -> Unit = {},
     ) {
         compose.setContent {
@@ -116,6 +121,31 @@ class EcranAziTest {
         compose.onNodeWithText("Am luat").performClick()
 
         assertThat(bifari).isEqualTo(1)
+    }
+
+    @Test
+    fun `Am luat acum la nevoie trece prin garda, deci a doua atingere din pauza e ignorata`() {
+        var inregistrari = 0
+        val tratament = tratamentProgramat(ore = listOf(LocalTime.of(8, 0)), dataStart = ziua)
+            .copy(program = Program.LaNevoie(intervalMinimMinute = 240, maximZilnic = 2))
+        compose.setContent {
+            TemaMedPlanner {
+                EcranAzi(
+                    stare = StareAzi(laNevoie = listOf(TratamentLaNevoie(tratament, null))),
+                    oraCurenta = LocalTime.of(12, 0),
+                    laApasareDoza = {},
+                    laFiltrare = {},
+                    laMarcheazaToate = {},
+                    laAmLuatAcum = { inregistrari++ },
+                    dataCurenta = ziua,
+                )
+            }
+        }
+
+        compose.onNodeWithText("Am luat acum").performClick()
+        compose.onNodeWithText("Am luat acum").performClick()
+
+        assertThat(inregistrari).isEqualTo(1)
     }
 
     @Test
@@ -216,6 +246,51 @@ class EcranAziTest {
         assertThat(poateConfirmaRapid(amanata, laOra(14), esteRestanta = false, zona = utc)).isTrue()
     }
 
+    private fun cuButon(restante: List<DozaCuContext>, deAzi: List<DozaCuContext>, acum: LocalDateTime) =
+        dozeCuConfirmareRapida(restante, deAzi, acum)
+
+    @Test
+    fun `restanta de la 08 si doza de la 20 la 19 30, doar cea de la 20 are buton`() {
+        val restanta = dozaContext("r8", 8)
+        val seara = dozaContext("s20", 20)
+        assertThat(cuButon(listOf(restanta), listOf(seara), laOra(19, 30))).containsExactly("s20")
+    }
+
+    @Test
+    fun `restanta de la 08 si doza de la 20 la 10, doar cea de la 08 are buton`() {
+        val restanta = dozaContext("r8", 8)
+        val seara = dozaContext("s20", 20)
+        assertThat(cuButon(listOf(restanta), listOf(seara), laOra(10))).containsExactly("r8")
+    }
+
+    @Test
+    fun `restanta de ieri la 20 si doza de azi la 08, la 07 30 doar cea de azi are buton`() {
+        val ieri = dozaContext("i20", 20, data = ziua.minusDays(1))
+        val azi = dozaContext("a8", 8)
+        assertThat(cuButon(listOf(ieri), listOf(azi), laOra(7, 30))).containsExactly("a8")
+    }
+
+    @Test
+    fun `tratament din ora in ora, la 10 01 butonul ramane pe restanta de la 10, nu pe doza de la 11`() {
+        val restanta = dozaContext("r10", 10)
+        val urmatoarea = dozaContext("u11", 11)
+        assertThat(cuButon(listOf(restanta), listOf(urmatoarea), laOra(10, 1))).containsExactly("r10")
+    }
+
+    @Test
+    fun `la egalitate de distanta castiga doza de mai tarziu`() {
+        val restanta = dozaContext("r10", 10)
+        val urmatoarea = dozaContext("u11", 11)
+        assertThat(cuButon(listOf(restanta), listOf(urmatoarea), laOra(10, 30))).containsExactly("u11")
+    }
+
+    @Test
+    fun `doua tratamente diferite pastreaza ambele butonul`() {
+        val a = dozaContext("a", 8, tratament = "t1")
+        val b = dozaContext("b", 11, tratament = "t2")
+        assertThat(cuButon(listOf(a), listOf(b), laOra(11))).containsExactly("a", "b")
+    }
+
     @Test
     fun `o restanta de azi nu apare a doua oara in lista zilei`() {
         val restanta = dozaContext("d1", 8)
@@ -289,6 +364,34 @@ class EcranAziTest {
 
         compose.onNodeWithText("Confirmă").performClick()
         assertThat(apelat).isTrue()
+    }
+
+    @Test
+    fun `dialogul marcheaza doar restantele vazute cand s-a deschis`() {
+        val stare = androidx.compose.runtime.mutableStateOf(
+            StareAzi(restante = listOf(dozaContext("d1", 8)))
+        )
+        var marcate: List<String>? = null
+        compose.setContent {
+            TemaMedPlanner {
+                EcranAzi(
+                    stare = stare.value,
+                    oraCurenta = LocalTime.of(12, 0),
+                    laApasareDoza = {},
+                    laFiltrare = {},
+                    laMarcheazaToate = { marcate = it },
+                    dataCurenta = ziua,
+                )
+            }
+        }
+
+        compose.onNodeWithText("Marchează toate ca sărite").performClick()
+        // Dialogul e deschis; ecranul se reciteste si apare o a doua restanta.
+        stare.value = StareAzi(restante = listOf(dozaContext("d1", 8), dozaContext("d2", 12)))
+        compose.waitForIdle()
+        compose.onNodeWithText("Confirmă").performClick()
+
+        assertThat(marcate).containsExactly("d1")
     }
 
     @Test

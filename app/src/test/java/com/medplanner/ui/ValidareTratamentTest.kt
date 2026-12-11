@@ -110,6 +110,27 @@ class ValidareTratamentTest {
     }
 
     @Test
+    fun `text gresit in campul de stoc nu trece drept necompletat`() {
+        val stare = valid.copy(stocCurent = null, campuriInvalide = mapOf("stocCurent" to "12,,5"))
+        assertThat(pasi(stare)).containsExactly(PasAsistent.STOC)
+    }
+
+    @Test
+    fun `text gresit in pragul de zile blocheaza salvarea`() {
+        val stare = valid.copy(campuriInvalide = mapOf("pragZile" to "99999999999"))
+        assertThat(pasi(stare)).containsExactly(PasAsistent.STOC)
+    }
+
+    @Test
+    fun `text gresit in limitele la nevoie trimite la pasul program`() {
+        val stare = valid.copy(
+            alegereProgram = AlegereProgram.LA_NEVOIE,
+            campuriInvalide = mapOf("intervalMinimMinute" to "99999999999", "maximZilnic" to "99999999999"),
+        )
+        assertThat(pasi(stare)).containsExactly(PasAsistent.PROGRAM, PasAsistent.PROGRAM)
+    }
+
+    @Test
     fun `mai multe probleme se raporteaza deodata`() {
         val stare = valid.copy(persoanaId = null, denumire = "", ore = emptyList())
 

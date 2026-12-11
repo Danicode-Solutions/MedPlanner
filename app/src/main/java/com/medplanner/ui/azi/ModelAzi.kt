@@ -198,9 +198,20 @@ class ModelAzi @Inject constructor(
         _avertismentLaNevoie.value = null
     }
 
-    /** Paleativul pentru restantele care se aduna: dozele nu expira automat. */
-    fun marcheazaToateSarite() = viewModelScope.launch {
-        stare.value.restante.forEach { servicii.sari(it.doza.id) }
+    /**
+     * Paleativul pentru restantele care se aduna: dozele nu expira automat.
+     *
+     * Primeste id-urile aratate in dialogul de confirmare, nu restantele de
+     * „acum": ecranul se reciteste la fiecare minut, iar o doza devenita restanta
+     * dupa deschiderea dialogului nu a fost vazuta de utilizator.
+     *
+     * Din ele se sar doar cele care sunt inca restante: cat timp dialogul sta
+     * deschis, o doza poate fi confirmata altfel („Am luat" de pe alarma, sau
+     * de pe alt telefon), iar o doza luata nu are voie sa devina sarita.
+     */
+    fun marcheazaToateSarite(dozaIds: List<String>) = viewModelScope.launch {
+        val incaRestante = stare.value.restante.mapTo(HashSet()) { it.doza.id }
+        dozaIds.filter { it in incaRestante }.forEach { servicii.sari(it) }
     }
 
     fun amana(dozaId: String, minute: Long) = viewModelScope.launch {

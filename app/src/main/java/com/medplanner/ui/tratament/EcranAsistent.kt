@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -27,12 +28,14 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.model.FormaMedicament
@@ -99,14 +102,18 @@ fun EcranAsistent(
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            when (stare.pasCurent) {
-                PasAsistent.PERSOANA -> PasPersoana(
-                    stare, persoane, laActualizare, laPozaNoua, laStergerePoza, eroarePoza, laEroarePozaVazuta,
-                )
-                PasAsistent.PROGRAM -> PasProgram(stare, laActualizare)
-                PasAsistent.PERIOADA -> PasPerioada(stare, laActualizare)
-                PasAsistent.STOC -> PasStoc(stare, laActualizare)
-                PasAsistent.REZUMAT -> PasRezumat(stare, probleme, areIstoric, previzualizare, laPas)
+            // Cheia: cand se incarca un tratament existent, campurile cu text
+            // propriu se recreeaza din starea noua.
+            key(stare.idExistent) {
+                when (stare.pasCurent) {
+                    PasAsistent.PERSOANA -> PasPersoana(
+                        stare, persoane, laActualizare, laPozaNoua, laStergerePoza, eroarePoza, laEroarePozaVazuta,
+                    )
+                    PasAsistent.PROGRAM -> PasProgram(stare, laActualizare)
+                    PasAsistent.PERIOADA -> PasPerioada(stare, laActualizare)
+                    PasAsistent.STOC -> PasStoc(stare, laActualizare)
+                    PasAsistent.REZUMAT -> PasRezumat(stare, probleme, areIstoric, previzualizare, laPas)
+                }
             }
 
             Row(
@@ -353,8 +360,12 @@ private fun ConfigurareOreFixe(
             CampNumeric(
                 eticheta = "La câte zile",
                 explicatie = "De exemplu 2 = o zi da, una nu.",
-                valoare = stare.intervalZile,
-                laSchimbare = { nou -> laActualizare { it.copy(intervalZile = nou ?: 1) } },
+                // 0 = camp gol sau invalid: validarea (intervalul < 1) il refuza.
+                valoare = stare.intervalZile.takeIf { it >= 1 },
+                laSchimbare = { nou, _ -> laActualizare { it.copy(intervalZile = nou ?: 0) } },
+                obligatoriu = true,
+                minim = 1,
+                mesajInvalid = "Scrie un număr întreg, cel puțin 1.",
             )
         }
     }
@@ -391,8 +402,14 @@ private fun ConfigurareInterval(
         CampNumeric(
             eticheta = "La câte ore",
             explicatie = "De exemplu 8 = trei doze pe zi, la 8 ore distanță.",
-            valoare = stare.intervalOre,
-            laSchimbare = { nou -> laActualizare { it.copy(intervalOre = nou ?: 1) } },
+            // 0 = camp gol sau invalid: validarea (intervalul < 1) il refuza.
+            valoare = stare.intervalOre.takeIf { it >= 1 },
+            laSchimbare = { nou, _ -> laActualizare { it.copy(intervalOre = nou ?: 0) } },
+            obligatoriu = true,
+            minim = 1,
+            mesajInvalid = "Scrie un număr întreg, cel puțin 1.",
+            maxim = MAXIM_INTERVAL_ORE,
+            mesajPesteMaxim = MESAJ_INTERVAL_ORE_PESTE_MAXIM,
         )
     }
 
@@ -419,13 +436,19 @@ private fun ConfigurareLaNevoie(
             eticheta = "Interval minim între doze (minute)",
             explicatie = "Cât trebuie să treacă între două doze.",
             valoare = stare.intervalMinimMinute,
-            laSchimbare = { nou -> laActualizare { it.copy(intervalMinimMinute = nou) } },
+            laSchimbare = { nou, brut ->
+                laActualizare { it.copy(intervalMinimMinute = nou).cuTextInvalid("intervalMinimMinute", brut) }
+            },
+            textBrut = stare.campuriInvalide["intervalMinimMinute"],
         )
         CampNumeric(
             eticheta = "Maxim pe zi",
             explicatie = "Câte doze se pot lua într-o zi.",
             valoare = stare.maximZilnic,
-            laSchimbare = { nou -> laActualizare { it.copy(maximZilnic = nou) } },
+            laSchimbare = { nou, brut ->
+                laActualizare { it.copy(maximZilnic = nou).cuTextInvalid("maximZilnic", brut) }
+            },
+            textBrut = stare.campuriInvalide["maximZilnic"],
         )
     }
     Banner(
@@ -482,7 +505,10 @@ private fun PasPerioada(
                 eticheta = "Câte zile",
                 explicatie = "Numărul de zile de la început, cât ține tratamentul.",
                 valoare = stare.numarZile,
-                laSchimbare = { nou -> laActualizare { it.copy(numarZile = nou) } },
+                laSchimbare = { nou, _ -> laActualizare { it.copy(numarZile = nou) } },
+                obligatoriu = true,
+                minim = 1,
+                mesajInvalid = "Scrie un număr întreg, cel puțin 1.",
             )
         }
     }
@@ -539,19 +565,31 @@ private fun PasStoc(
             eticheta = "Câte unități ai",
             explicatie = "Câte pastile, capsule sau doze au mai rămas acum.",
             valoare = stare.stocCurent,
-            laSchimbare = { nou -> laActualizare { it.copy(stocCurent = nou) } },
+            laSchimbare = { nou, brut ->
+                laActualizare { it.copy(stocCurent = nou).cuTextInvalid("stocCurent", brut) }
+            },
+            mesajInvalid = "Scrie un număr, de exemplu 30 sau 12,5.",
+            textBrut = stare.campuriInvalide["stocCurent"],
         )
         CampZecimal(
             eticheta = "Cât se consumă pe doză",
             explicatie = "De exemplu 1 sau 0,5 (jumătate de pastilă).",
-            valoare = stare.unitatePeDoza,
-            laSchimbare = { nou -> laActualizare { it.copy(unitatePeDoza = nou ?: 1.0) } },
+            // 0 = camp gol sau invalid: cu stoc completat, validarea il refuza.
+            valoare = stare.unitatePeDoza.takeIf { it > 0.0 },
+            laSchimbare = { nou, _ -> laActualizare { it.copy(unitatePeDoza = nou ?: 0.0) } },
+            obligatoriu = stare.stocCurent != null,
+            valid = { it > 0.0 },
+            mesajInvalid = "Scrie un număr mai mare decât zero, de exemplu 1 sau 0,5.",
         )
         CampNumeric(
             eticheta = "Avertizează cu câte zile înainte",
             explicatie = "Cu câte zile înainte să se termine primești anunțul.",
             valoare = stare.pragZile,
-            laSchimbare = { nou -> laActualizare { it.copy(pragZile = nou) } },
+            laSchimbare = { nou, brut ->
+                laActualizare { it.copy(pragZile = nou).cuTextInvalid("pragZile", brut) }
+            },
+            mesajInvalid = "Scrie un număr întreg de zile.",
+            textBrut = stare.campuriInvalide["pragZile"],
         )
     }
 }
@@ -626,48 +664,107 @@ private fun PasRezumat(
     }
 }
 
+/**
+ * Camp numeric intreg. Textul ramane asa cum e tastat; modelul primeste valoarea
+ * doar cand textul e valid, altfel `null`.
+ *
+ * Un camp golit nu sare la 1: din „8" in „6" se sterge 8 si se scrie 6, nu „16".
+ * [minim] e cea mai mica valoare acceptata. Daca textul lipseste intr-un camp
+ * [obligatoriu], sau nu e un numar acceptat, [mesajInvalid] apare chiar sub camp.
+ */
 @Composable
 private fun CampNumeric(
     eticheta: String,
     valoare: Int?,
-    laSchimbare: (Int?) -> Unit,
+    laSchimbare: (Int?, String?) -> Unit,
     explicatie: String? = null,
+    obligatoriu: Boolean = false,
+    minim: Int = 0,
+    mesajInvalid: String = "Scrie un număr întreg.",
+    textBrut: String? = null,
+    maxim: Int? = null,
+    mesajPesteMaxim: String = "",
 ) {
+    val parseaza = { text: String -> text.toIntOrNull()?.takeIf { it >= minim } }
+    // Textul e al campului: nu se rescrie din model. O rescriere intarziata ar
+    // lua tastele venite intre cadru si efect („605" ar deveni „650"). Singura
+    // schimbare externa — tratamentul incarcat la editare — recreeaza campurile
+    // (vezi `key` in EcranAsistent). [textBrut] reface un text invalid la revenire.
+    var text by remember { mutableStateOf(textBrut ?: valoare?.toString().orEmpty()) }
+    val parsat = parseaza(text)
+    val peste = parsat != null && maxim != null && parsat > maxim
+    val invalid = (if (text.isBlank()) obligatoriu else parsat == null) || peste
+
     OutlinedTextField(
-        value = valoare?.toString().orEmpty(),
-        onValueChange = { text -> laSchimbare(text.filter(Char::isDigit).toIntOrNull()) },
-        label = { Text(eticheta) },
-        // Null, nu o functie goala: altfel campul rezerva spatiu sub el degeaba.
-        supportingText = if (explicatie != null) {
-            { Text(explicatie) }
-        } else {
-            null
+        value = text,
+        onValueChange = { nou ->
+            text = nou.filter(Char::isDigit)
+            val p = parseaza(text)
+            // Textul invalid se raporteaza, ca validarea sa nu-l ia drept „necompletat".
+            laSchimbare(p, text.takeIf { it.isNotBlank() && p == null })
         },
+        label = { Text(eticheta) },
+        isError = invalid,
+        supportingText = textSub(
+            when {
+                peste -> mesajPesteMaxim
+                invalid -> mesajInvalid
+                else -> explicatie
+            }
+        ),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
 }
 
+/**
+ * Camp zecimal, cu virgula sau punct. „0," ramane „0," cat timp se scrie, ca
+ * „0,5" sa se poata tasta. Aceleasi reguli ca la [CampNumeric]; [valid] spune
+ * ce valori se accepta.
+ */
 @Composable
 private fun CampZecimal(
     eticheta: String,
     valoare: Double?,
-    laSchimbare: (Double?) -> Unit,
+    laSchimbare: (Double?, String?) -> Unit,
     explicatie: String? = null,
+    obligatoriu: Boolean = false,
+    valid: (Double) -> Boolean = { it >= 0.0 },
+    mesajInvalid: String = "Scrie un număr, de exemplu 1 sau 0,5.",
+    textBrut: String? = null,
 ) {
+    val parseaza = { text: String ->
+        text.replace(',', '.').toDoubleOrNull()?.takeIf(valid)
+    }
+    val formateaza = { d: Double? ->
+        d?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString().replace('.', ',') }
+            .orEmpty()
+    }
+    // Fara rescriere din model: vezi [CampNumeric].
+    var text by remember { mutableStateOf(textBrut ?: formateaza(valoare)) }
+    val parsat = parseaza(text)
+    val invalid = if (text.isBlank()) obligatoriu else parsat == null
+
     OutlinedTextField(
-        value = valoare?.toString().orEmpty(),
-        onValueChange = { text -> laSchimbare(text.replace(',', '.').toDoubleOrNull()) },
-        label = { Text(eticheta) },
-        supportingText = if (explicatie != null) {
-            { Text(explicatie) }
-        } else {
-            null
+        value = text,
+        onValueChange = { nou ->
+            text = nou.filter { it.isDigit() || it == ',' || it == '.' }
+            val p = parseaza(text)
+            laSchimbare(p, text.takeIf { it.isNotBlank() && p == null })
         },
+        label = { Text(eticheta) },
+        isError = invalid,
+        supportingText = textSub(if (invalid) mesajInvalid else explicatie),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+/** Null, nu o functie goala: altfel campul rezerva spatiu sub el degeaba. */
+private fun textSub(text: String?): (@Composable () -> Unit)? =
+    text?.let { { Text(it) } }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
