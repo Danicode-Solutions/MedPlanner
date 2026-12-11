@@ -19,9 +19,10 @@ fun liniaDeStoc(tratament: Tratament): String? {
     if (stoc <= 0.0) return "Stoc epuizat"
 
     val cantitate = "Stoc: ${cantitateCuUnitate(stoc, tratament.forma)}"
-    val zile = CalculStoc.zileRamase(tratament) ?: return cantitate
+    val zile = CalculStoc.zileRamase(tratament)?.takeIf { it.isFinite() } ?: return cantitate
 
-    val ajunge = when (val intregi = floor(zile).toInt()) {
+    // Epsilon: 0,3 / 0,1 da 2,9999999999999996 in virgula mobila, nu 3 zile.
+    val ajunge = when (val intregi = floor(zile + 1e-9).toInt()) {
         0 -> "ajunge mai puțin de o zi"
         1 -> "ajunge 1 zi"
         else -> "ajunge ${if (cuDe(intregi)) "$intregi de zile" else "$intregi zile"}"

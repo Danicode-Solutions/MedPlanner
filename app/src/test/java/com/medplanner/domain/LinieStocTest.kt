@@ -63,6 +63,13 @@ class LinieStocTest {
     }
 
     @Test
+    fun `zecimalele binare nu fac pierde o zi`() {
+        // 0,3 / (1 x 0,1) = 2,9999999999999996 in virgula mobila.
+        assertThat(liniaDeStoc(cu(0.3, ore = una, unitate = 0.1)))
+            .isEqualTo("Stoc: 0,3 comprimate · ajunge 3 zile")
+    }
+
+    @Test
     fun `stoc zero sau negativ spune ca s-a terminat`() {
         assertThat(liniaDeStoc(cu(0.0))).isEqualTo("Stoc epuizat")
         assertThat(liniaDeStoc(cu(-1.0))).isEqualTo("Stoc epuizat")

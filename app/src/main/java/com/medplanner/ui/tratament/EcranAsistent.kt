@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,7 +88,7 @@ fun EcranAsistent(
     // Iesirea din asistent (sageata de sus si butonul Inapoi al sistemului)
     // intreaba doar cand ar pierde ceva; altfel iese direct. Butonul „Inapoi"
     // de jos ramane pasul anterior si nu trece pe aici.
-    var confirmaIesirea by remember { mutableStateOf(false) }
+    var confirmaIesirea by rememberSaveable { mutableStateOf(false) }
     val cereIesirea = { if (areModificari) confirmaIesirea = true else laInchidere() }
     BackHandler(enabled = areModificari && !confirmaIesirea) { confirmaIesirea = true }
 
