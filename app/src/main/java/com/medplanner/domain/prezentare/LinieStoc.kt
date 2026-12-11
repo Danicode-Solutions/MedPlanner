@@ -31,7 +31,7 @@ fun liniaDeStoc(tratament: Tratament): String? {
     val ajunge = when (val intregi = floor(zile + 1e-9).toInt()) {
         0 -> "ajunge mai puțin de o zi"
         1 -> "ajunge 1 zi"
-        else -> "ajunge ${if (cuDe(intregi)) "$intregi de zile" else "$intregi zile"}"
+        else -> "ajunge ${cuNumar(intregi, "zi", "zile")}"
     }
     return "$cantitate · $ajunge"
 }

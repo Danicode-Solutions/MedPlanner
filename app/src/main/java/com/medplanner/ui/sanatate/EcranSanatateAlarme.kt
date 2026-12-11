@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.alarm.RezumatSanatate
+import com.medplanner.domain.prezentare.cuNumar
 import com.medplanner.data.db.entitate.TipEvenimentAlarma
 import com.medplanner.ui.comun.Banner
 import com.medplanner.ui.comun.BaraCuInapoi
@@ -161,8 +162,9 @@ private fun verdict(rezumat: RezumatSanatate): String = when {
 
     else -> {
         val maxim = (rezumat.intarziereMaximaMs ?: 0L) / 60_000
-        "În ultimele 7 zile, ${rezumat.intarziate} alarme au sunat târziu (cel mult $maxim minute) " +
-            "și ${rezumat.recuperate} au fost recuperate de câinele de pază. " +
+        val alarme = cuNumar(rezumat.intarziate, "alarmă a sunat", "alarme au sunat")
+        "În ultimele 7 zile, $alarme târziu (cel mult ${cuNumar(maxim.toInt(), "minut", "minute")}) " +
+            "și ${rezumat.recuperate} din ele au fost recuperate de câinele de pază. " +
             "Verifică setările de pornire automată."
     }
 }

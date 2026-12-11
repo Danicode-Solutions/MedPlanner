@@ -4,6 +4,8 @@ import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.data.repository.TratamentRepository
 import com.medplanner.domain.model.RelatieMasa
+import com.medplanner.domain.prezentare.cuNumar
+import com.medplanner.domain.prezentare.etichetaRelatieMasa
 import java.time.Duration
 import javax.inject.Inject
 
@@ -44,25 +46,21 @@ class PregatireAlarma @Inject constructor(
                 tratament?.doza?.let { append(", ").append(it) }
                 tratament?.relatieMasa
                     ?.takeIf { it != RelatieMasa.INDIFERENT }
-                    ?.let { append(" · ").append(etichetaMasa(it)) }
+                    ?.let { append(" · ").append(etichetaRelatieMasa(it)) }
             }
             RandAlarma(text = text, pozaCale = tratament?.pozaCale)
         }
 
-        val titlu = if (grup.size == 1) "Este ora medicamentului" else "${grup.size} medicamente"
+        val titlu = if (grup.size == 1) {
+            "Este ora medicamentului"
+        } else {
+            cuNumar(grup.size, "medicament", "medicamente")
+        }
 
         return ContinutAlarma(
             dozaIds = grup.map { it.id },
             titlu = titlu,
             randuri = randuri,
         )
-    }
-
-    private fun etichetaMasa(relatie: RelatieMasa): String = when (relatie) {
-        RelatieMasa.INDIFERENT -> ""
-        RelatieMasa.INAINTE_MASA -> "Inainte de masa"
-        RelatieMasa.IN_TIMPUL_MESEI -> "In timpul mesei"
-        RelatieMasa.DUPA_MASA -> "Dupa masa"
-        RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
     }
 }

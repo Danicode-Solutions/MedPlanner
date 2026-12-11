@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.domain.prezentare.cuNumar
 import com.medplanner.domain.prezentare.progresZilei
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
@@ -103,7 +104,7 @@ fun EcranAzi(
                     if (idDeMarcat.size == 1) {
                         "Marchezi doza restantă ca sărită?"
                     } else {
-                        "Marchezi ${idDeMarcat.size} doze ca sărite?"
+                        "Marchezi ${cuNumar(idDeMarcat.size, "doză", "doze")} ca sărite?"
                     }
                 )
             },
@@ -515,15 +516,10 @@ private fun textRestanta(doza: DozaCuContext, dataCurenta: LocalDate): String {
 
 private fun textProgres(progres: ProgresZi): String = buildString {
     append(progresZilei(progres.luate, progres.total))
-    when (progres.sarite) {
-        0 -> Unit
-        1 -> append(", 1 sărită")
-        else -> append(", ${progres.sarite} sărite")
-    }
+    if (progres.sarite > 0) append(", ${cuNumar(progres.sarite, "sărită", "sărite")}")
 }
 
-private fun etichetaRestante(numar: Int): String =
-    if (numar == 1) "1 restanță" else "$numar restanțe"
+private fun etichetaRestante(numar: Int): String = cuNumar(numar, "restanță", "restanțe")
 
 private fun etichetaMasa(doza: DozaCuContext): String? = when (doza.relatieMasa) {
     RelatieMasa.INDIFERENT -> null

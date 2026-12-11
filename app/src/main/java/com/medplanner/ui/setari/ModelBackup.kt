@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medplanner.data.backup.ArhivaBackup
 import com.medplanner.data.backup.RezultatRestaurare
+import com.medplanner.domain.prezentare.cuNumar
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,5 +75,5 @@ class ModelBackup @Inject constructor(
 
     /** Romana are singular si plural; „1 persoane" arata a program prost scris. */
     private fun numar(cate: Int, singular: String, plural: String): String =
-        if (cate == 1) "1 $singular" else "$cate $plural"
+        cuNumar(cate, singular, plural)
 }

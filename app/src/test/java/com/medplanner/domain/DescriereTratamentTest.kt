@@ -120,6 +120,20 @@ class DescriereTratamentTest {
     }
 
     @Test
+    fun `numeralele de la 20 in sus cer de, cele sub 20 nu`() {
+        assertThat(descrie(baza.copy(terminare = Terminare.DupaNZile(30))))
+            .isEqualTo("1 pastilă, zilnic la 08:00, timp de 30 de zile")
+        assertThat(descrie(baza.copy(terminare = Terminare.DupaNZile(14))))
+            .isEqualTo("1 pastilă, zilnic la 08:00, timp de 14 zile")
+        assertThat(descrie(baza.copy(program = Program.Interval(LocalTime.of(6, 0), 24))))
+            .isEqualTo("1 pastilă, la fiecare 24 de ore, începând de la 06:00")
+        assertThat(descrie(baza.copy(program = Program.LaNevoie(intervalMinimMinute = 15))))
+            .isEqualTo("1 pastilă, la nevoie, la minimum 15 minute distanță")
+        assertThat(descrie(baza.copy(program = Program.Interval(LocalTime.of(6, 0), 1))))
+            .isEqualTo("1 pastilă, la fiecare oră, începând de la 06:00")
+    }
+
+    @Test
     fun `durata in zile se adauga la final`() {
         assertThat(descrie(baza.copy(terminare = Terminare.DupaNZile(7))))
             .isEqualTo("1 pastilă, zilnic la 08:00, timp de 7 zile")

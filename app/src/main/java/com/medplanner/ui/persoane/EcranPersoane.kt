@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.medplanner.domain.prezentare.cuNumar
 import com.medplanner.domain.prezentare.progresZilei
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -175,7 +176,7 @@ private fun CardPersoana(
                     )
                     if (intrare.restante > 0) {
                         Eticheta(
-                            text = if (intrare.restante == 1) "1 restanță" else "${intrare.restante} restanțe",
+                            text = cuNumar(intrare.restante, "restanță", "restanțe"),
                             ton = Ton.AVERTIZARE,
                             pictograma = Icons.Rounded.Warning,
                         )

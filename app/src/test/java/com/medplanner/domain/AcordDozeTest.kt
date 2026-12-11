@@ -1,6 +1,7 @@
 package com.medplanner.domain
 
 import com.google.common.truth.Truth.assertThat
+import com.medplanner.domain.prezentare.cuNumar
 import com.medplanner.domain.prezentare.dozeLuate
 import com.medplanner.domain.prezentare.dozeLuateDin
 import com.medplanner.domain.prezentare.progresZilei
@@ -43,6 +44,22 @@ class AcordDozeTest {
         assertThat(progresZilei(1, 1)).isEqualTo("1 din 1 doză luată azi")
         assertThat(progresZilei(2, 4)).isEqualTo("2 din 4 doze luate azi")
         assertThat(progresZilei(5, 20)).isEqualTo("5 din 20 de doze luate azi")
+    }
+
+    @Test
+    fun `cuNumar acorda singular, plural si de la 20 de`() {
+        val asteptat = mapOf(
+            1 to "1 zi", 2 to "2 zile", 19 to "19 zile", 20 to "20 de zile",
+            21 to "21 de zile", 100 to "100 de zile", 101 to "101 zile", 119 to "119 zile",
+        )
+        asteptat.forEach { (numar, text) ->
+            assertThat(cuNumar(numar, "zi", "zile")).isEqualTo(text)
+        }
+    }
+
+    @Test
+    fun `zero se scrie la plural`() {
+        assertThat(cuNumar(0, "restanță", "restanțe")).isEqualTo("0 restanțe")
     }
 
     @Test
