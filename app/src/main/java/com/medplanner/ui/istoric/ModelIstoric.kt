@@ -89,6 +89,17 @@ class ModelIstoric @Inject constructor(
     private val zileInapoi = MutableStateFlow(30)
 
     /**
+     * Fereastra interogarii porneste de la „acum", reinnoit de ecran la fiecare
+     * revenire si din minut in minut: cu o fereastra fixata la prima deschidere,
+     * dozele din ziua urmatoare n-ar mai intra in lista.
+     */
+    private val momentul = MutableStateFlow(ceas.acum())
+
+    fun reciteste() {
+        momentul.value = ceas.acum()
+    }
+
+    /**
      * Filtrele schimba interogarea, nu doar ce se afiseaza. Un `filter` peste un
      * flux fix ar aduce mereu 90 de zile de randuri si ar arunca ce nu foloseste.
      *
@@ -96,9 +107,8 @@ class ModelIstoric @Inject constructor(
      * incarcate, citite sincron, nu de o noua interogare a bazei.
      */
     private val randuri: StateFlow<List<DozaCuContext>> =
-        combine(filtru, zileInapoi) { persoanaId, zile -> persoanaId to zile }
-            .flatMapLatest { (persoanaId, zile) ->
-                val acum = ceas.acum()
+        combine(filtru, zileInapoi, momentul) { persoanaId, zile, acum -> Triple(persoanaId, zile, acum) }
+            .flatMapLatest { (persoanaId, zile, acum) ->
                 doze.istoric(
                     persoanaId = persoanaId,
                     de = acum.minus(Duration.ofDays(zile.toLong())),

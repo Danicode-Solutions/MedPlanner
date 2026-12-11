@@ -17,9 +17,12 @@ import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.model.Tratament
 import com.medplanner.ui.Rute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -66,15 +69,32 @@ class ModelFisa @Inject constructor(
 
     private val persoanaId: String = checkNotNull(stareSalvata[Rute.ARG_ID])
 
-    private val acum = ceas.acum()
-    private val cuTreizecideZileInUrma = acum.minus(Duration.ofDays(30))
+    /**
+     * Momentul fata de care se socotesc fereastra de 30 de zile si aderenta.
+     *
+     * Nu se fixeaza la crearea modelului: fisa sta in stiva de navigare ore in
+     * sir, iar cu un „acum" inghetat o doza luata dupa deschidere (sau trecerea
+     * miezului noptii) nu intra niciodata in fereastra. Ecranul cheama
+     * [reciteste] la fiecare revenire si din minut in minut cat e in fata.
+     */
+    private val momentul = MutableStateFlow(ceas.acum())
+
+    fun reciteste() {
+        momentul.value = ceas.acum()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val dozeRecenteFlux = momentul.flatMapLatest { acum ->
+        doze.alePersoaneiIntre(persoanaId, acum.minus(Duration.ofDays(30)), acum)
+    }
 
     val stare: StateFlow<StareFisa> = combine(
         persoane.dupaIdFlow(persoanaId),
         tratamente.alePersoanei(persoanaId),
-        doze.alePersoaneiIntre(persoanaId, cuTreizecideZileInUrma, acum),
+        dozeRecenteFlux,
         dispozitive.toate(),
-    ) { persoana, toateTratamentele, dozeRecente, toateDispozitivele ->
+        momentul,
+    ) { persoana, toateTratamentele, dozeRecente, toateDispozitivele, acum ->
         val cuIstoric = dozeRecente
             .filter { it.stare != StareDoza.IN_ASTEPTARE }
             .map { it.tratamentId }

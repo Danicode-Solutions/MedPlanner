@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import com.medplanner.ui.comun.RecitesteCeasul
 import com.medplanner.ui.persoane.EcranFisaPersoana
 import com.medplanner.ui.persoane.EcranPersoane
 import com.medplanner.ui.persoane.ModelFisa
@@ -177,6 +178,7 @@ class ActivitatePrincipala : ComponentActivity() {
 
                         composable(Destinatie.ISTORIC.ruta) {
                             val model: ModelIstoric = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             EcranIstoricCuRaport(model = model, azi = LocalDate.now())
                         }
                         composable(
@@ -186,6 +188,7 @@ class ActivitatePrincipala : ComponentActivity() {
                             ),
                         ) {
                             val model: ModelIstoric = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             EcranIstoricCuRaport(
                                 model = model,
                                 azi = LocalDate.now(),
@@ -195,6 +198,7 @@ class ActivitatePrincipala : ComponentActivity() {
 
                         composable(Destinatie.PERSOANE.ruta) {
                             val model: ModelPersoane = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             val persoane by model.stare.collectAsState()
                             EcranPersoane(
                                 persoane = persoane,
@@ -270,6 +274,7 @@ class ActivitatePrincipala : ComponentActivity() {
                             arguments = listOf(navArgument(Rute.ARG_ID) { type = NavType.StringType }),
                         ) { intrare ->
                             val model: ModelFisa = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             val stare by model.stare.collectAsState()
                             val persoanaId = intrare.arguments?.getString(Rute.ARG_ID).orEmpty()
                             EcranFisaPersoana(
