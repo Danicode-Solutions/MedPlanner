@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.domain.prezentare.progresZilei
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.ui.comun.AntetEcran
@@ -513,8 +514,7 @@ private fun textRestanta(doza: DozaCuContext, dataCurenta: LocalDate): String {
 }
 
 private fun textProgres(progres: ProgresZi): String = buildString {
-    append("${progres.luate} din ${progres.total} ")
-    append(if (progres.total == 1) "doză luată azi" else "doze luate azi")
+    append(progresZilei(progres.luate, progres.total))
     when (progres.sarite) {
         0 -> Unit
         1 -> append(", 1 sărită")

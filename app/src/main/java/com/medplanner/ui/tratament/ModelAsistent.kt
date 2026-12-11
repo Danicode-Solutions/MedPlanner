@@ -68,9 +68,16 @@ class ModelAsistent @Inject constructor(
     private val _stareInitiala = MutableStateFlow(_stare.value)
 
     /** Adevarat daca utilizatorul a completat sau schimbat ceva: iesirea trebuie confirmata. */
-    val areModificari: StateFlow<Boolean> = combine(_stare, _stareInitiala) { stare, initiala ->
-        areModificari(stare, initiala)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val _incarcat = MutableStateFlow(idDeEditat == null)
+
+    /**
+     * Fals cat tratamentul de editat se incarca: pana atunci starea si baza ei
+     * difera doar fiindca una e implicita, iar utilizatorul n-a atins nimic.
+     */
+    val areModificari: StateFlow<Boolean> =
+        combine(_stare, _stareInitiala, _incarcat) { stare, initiala, incarcat ->
+            incarcat && areModificari(stare, initiala)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val probleme: StateFlow<List<ProblemaValidare>> = _stare
         .map { valideaza(it) }
@@ -93,6 +100,8 @@ class ModelAsistent @Inject constructor(
         val incarcata = dinTratament(tratament)
         _stareInitiala.value = incarcata
         _stare.value = incarcata
+        // Ultimul: cat timp e fals, cele doua scrieri de mai sus nu se vad ca modificari.
+        _incarcat.value = true
         _areIstoric.value = doze.aleTratamentului(id).any { it.stare != StareDoza.IN_ASTEPTARE }
     }
 

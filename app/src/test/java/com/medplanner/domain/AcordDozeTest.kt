@@ -3,6 +3,7 @@ package com.medplanner.domain
 import com.google.common.truth.Truth.assertThat
 import com.medplanner.domain.prezentare.dozeLuate
 import com.medplanner.domain.prezentare.dozeLuateDin
+import com.medplanner.domain.prezentare.progresZilei
 import org.junit.Test
 
 class AcordDozeTest {
@@ -28,6 +29,20 @@ class AcordDozeTest {
     fun `ultimele doua cifre sub 20 nu cer de`() {
         assertThat(dozeLuate(101)).isEqualTo("101 doze luate")
         assertThat(dozeLuate(111)).isEqualTo("111 doze luate")
+    }
+
+    @Test
+    fun `21 si 100 cer de, 119 nu`() {
+        assertThat(dozeLuate(21)).isEqualTo("21 de doze luate")
+        assertThat(dozeLuate(100)).isEqualTo("100 de doze luate")
+        assertThat(dozeLuate(119)).isEqualTo("119 doze luate")
+    }
+
+    @Test
+    fun `progresul zilei se acorda cu totalul`() {
+        assertThat(progresZilei(1, 1)).isEqualTo("1 din 1 doză luată azi")
+        assertThat(progresZilei(2, 4)).isEqualTo("2 din 4 doze luate azi")
+        assertThat(progresZilei(5, 20)).isEqualTo("5 din 20 de doze luate azi")
     }
 
     @Test

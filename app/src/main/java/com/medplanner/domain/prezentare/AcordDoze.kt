@@ -17,5 +17,15 @@ fun dozeLuate(numar: Int): String = when {
     else -> "$numar doze luate"
 }
 
+/**
+ * „1 din 1 doză luată azi", „2 din 4 doze luate azi", „5 din 20 de doze luate azi".
+ * Substantivul se acorda cu totalul, cel care urmeaza dupa „din".
+ */
+fun progresZilei(luate: Int, total: Int): String = when {
+    total == 1 -> "$luate din $total doză luată azi"
+    cuDe(total) -> "$luate din $total de doze luate azi"
+    else -> "$luate din $total doze luate azi"
+}
+
 /** „1 doză luată din 1", „2 doze luate din 3", „20 de doze luate din 21". */
 fun dozeLuateDin(luate: Int, trecute: Int): String = "${dozeLuate(luate)} din $trecute"

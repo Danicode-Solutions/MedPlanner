@@ -233,6 +233,44 @@ class ModelAsistentTest {
     }
 
     @Test
+    fun `asistentul nou nu are modificari pana nu se atinge ceva`() = runTest {
+        val model = creeazaModel()
+        assertThat(model.areModificari.value).isFalse()
+
+        model.actualizeaza { it.copy(denumire = "Nolpaza") }
+
+        assertThat(model.areModificari.value).isTrue()
+    }
+
+    @Test
+    fun `la editare nu apar modificari dupa incarcare, doar dupa o schimbare`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(
+            com.medplanner.fixturi.tratamentInterval(
+                oraAncora = LocalTime.of(7, 0),
+                intervalOre = 6,
+                dataStart = java.time.LocalDate.of(2026, 9, 1),
+            )
+        )
+
+        val model = creeazaModel(mapOf("id" to "tr-1"))
+        assertThat(model.stare.value.idExistent).isEqualTo("tr-1")
+        assertThat(model.areModificari.value).isFalse()
+
+        model.actualizeaza { it.copy(relatieMasa = com.medplanner.domain.model.RelatieMasa.DUPA_MASA) }
+
+        assertThat(model.areModificari.value).isTrue()
+    }
+
+    @Test
+    fun `la editare, cat tratamentul nu s-a incarcat, nu exista modificari false`() = runTest {
+        // Id inexistent: incarcarea nu se termina niciodata, starea ramane cea implicita.
+        val model = creeazaModel(mapOf("id" to "nu-exista"))
+
+        assertThat(model.areModificari.value).isFalse()
+    }
+
+    @Test
     fun `la editarea unui tratament cu istoric se semnaleaza avertismentul`() = runTest {
         persoane.salveaza(persoana(nume = "Maria"))
         servicii.salveazaTratament(

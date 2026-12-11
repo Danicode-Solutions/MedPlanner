@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.medplanner.domain.prezentare.progresZilei
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -193,7 +194,7 @@ private fun rezumatDoze(intrare: PersoanaCuRezumat): String =
     if (intrare.dozeAzi == 0) {
         "Niciun tratament azi"
     } else {
-        "${intrare.luateAzi} din ${intrare.dozeAzi} luate azi"
+        progresZilei(intrare.luateAzi, intrare.dozeAzi)
     }
 
 @OptIn(ExperimentalLayoutApi::class)
