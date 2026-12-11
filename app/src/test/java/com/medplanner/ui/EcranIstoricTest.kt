@@ -116,7 +116,7 @@ class EcranIstoricTest {
         )
 
         assertThat(linii).containsExactly(
-            "Aderență: 80% — 8 luate din 10",
+            "Aderență: 80% — 8 doze luate din 10",
             "Întârziere medie: 12 min",
             "Cel mai des ratat: Nolpaza",
         ).inOrder()

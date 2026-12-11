@@ -3,6 +3,7 @@ package com.medplanner.domain.raport
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.prezentare.caProcent
+import com.medplanner.domain.prezentare.dozeLuateDin
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -95,7 +96,7 @@ private fun statisticiHtml(statistici: StatisticiIstoric): String = buildString 
     statistici.aderenta?.let {
         append(
             "<p>Aderență: ${caProcent(it)}% — " +
-                "${statistici.luate} luate din ${statistici.trecute}</p>\n"
+                "${dozeLuateDin(statistici.luate, statistici.trecute)}</p>\n"
         )
     }
     statistici.intarziereMedieMinute?.let {

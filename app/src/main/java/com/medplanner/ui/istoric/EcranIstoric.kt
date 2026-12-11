@@ -30,6 +30,7 @@ import com.medplanner.R
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.prezentare.caProcent
+import com.medplanner.domain.prezentare.dozeLuateDin
 import com.medplanner.ui.comun.AntetEcran
 import com.medplanner.ui.comun.Banner
 import com.medplanner.ui.comun.ButonPrincipal
@@ -98,7 +99,7 @@ internal fun textStatistici(statistici: StatisticiIstoric): List<String> {
     val linii = mutableListOf<String>()
 
     statistici.aderenta?.let {
-        linii += "Aderență: ${caProcent(it)}% — ${statistici.luate} luate din ${statistici.trecute}"
+        linii += "Aderență: ${caProcent(it)}% — ${dozeLuateDin(statistici.luate, statistici.trecute)}"
     }
     statistici.intarziereMedieMinute?.let { linii += "Întârziere medie: $it min" }
     statistici.celMaiRatat?.let { linii += "Cel mai des ratat: $it" }
