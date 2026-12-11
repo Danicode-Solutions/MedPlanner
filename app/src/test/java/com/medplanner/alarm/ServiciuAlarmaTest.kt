@@ -127,7 +127,7 @@ class ServiciuAlarmaTest {
         servicii.salveazaTratament(tratament.copy(relatieMasa = RelatieMasa.DUPA_MASA))
         val id = primaDoza()
 
-        assertThat(pregatire.continut(id)!!.randuri.single().text).contains("Dupa masa")
+        assertThat(pregatire.continut(id)!!.randuri.single().text).contains("După masă")
     }
 
     @Test

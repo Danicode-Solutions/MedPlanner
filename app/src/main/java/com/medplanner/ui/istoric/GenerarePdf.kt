@@ -93,6 +93,11 @@ suspend fun genereazaPdf(context: Context, html: String, numeFisier: String): Fi
         webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         webView.alpha = 0f
 
+        // `draw` deseneaza si barele de derulare ale WebView-ului: fara asta, pe
+        // marginea dreapta a fiecarei pagini PDF apare o dunga gri verticala.
+        webView.isVerticalScrollBarEnabled = false
+        webView.isHorizontalScrollBarEnabled = false
+
         // FrameLayout.LayoutParams, nu ViewGroup.LayoutParams: decorView e un
         // FrameLayout, iar acesta isi masoara copiii cu margini si face cast la
         // MarginLayoutParams. Cu parametrii de baza, aplicatia se opreste la

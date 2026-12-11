@@ -181,6 +181,22 @@ class ModelFisaTest {
     }
 
     @Test
+    fun `fisa deschisa inainte de o doza o vede dupa ce se reciteste ceasul`() = runTest {
+        persoane.salveaza(persoana(nume = "Maria"))
+        servicii.salveazaTratament(tratament)
+        ceas.avanseaza(92 * 60) // 07:32: fisa se deschide, nicio doza trecuta
+        val model = creeazaModel()
+        assertThat(model.stare.value.aderenta).isNull()
+
+        ceas.avanseaza(28 * 60) // 08:00: doza se ia (pe Azi, din notificare)
+        val prima = db.dozaDao().aleTratamentului(tratament.id).first().id
+        servicii.confirma(prima)
+        model.reciteste() // revenirea pe ecran sau bataia de minut
+
+        assertThat(model.stare.value.aderenta).isWithin(0.001).of(1.0)
+    }
+
+    @Test
     fun `fara nicio doza trecuta aderenta e necunoscuta, nu zero`() = runTest {
         persoane.salveaza(persoana(nume = "Maria"))
         servicii.salveazaTratament(tratament)

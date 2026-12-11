@@ -310,6 +310,16 @@ class EcranAziTest {
     }
 
     @Test
+    fun `restantele se acorda cu de de la 20 in sus`() {
+        randeaza(
+            stare = StareAzi(
+                restante = (1..21).map { dozaContext("r$it", 7, stare = StareDoza.IN_ASTEPTARE, data = ziua.minusDays(1)) },
+            ),
+        )
+        compose.onNodeWithText("21 de restanțe").assertIsDisplayed()
+    }
+
+    @Test
     fun `progresul zilei numara luate si sarite din total`() {
         val progres = ProgresZi.din(
             listOf(

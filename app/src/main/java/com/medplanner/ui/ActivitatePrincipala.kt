@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import com.medplanner.ui.comun.RecitesteCeasul
 import com.medplanner.ui.persoane.EcranFisaPersoana
 import com.medplanner.ui.persoane.EcranPersoane
 import com.medplanner.ui.persoane.ModelFisa
@@ -89,6 +90,18 @@ class ActivitatePrincipala : ComponentActivity() {
 
     @Inject lateinit var curatatorPoze: CuratatorPoze
 
+    /**
+     * Se reciteste la fiecare revenire in fata (vezi [onResume]): cine se intoarce
+     * din ecranul de configurare nu mai trebuie sa vada bannerul, iar compozitia
+     * nu stie singura ca permisiunile s-au schimbat.
+     */
+    private var permisiuniIncomplete by mutableStateOf(false)
+
+    override fun onResume() {
+        super.onResume()
+        permisiuniIncomplete = !citestePermisiuni(this).totulEsteAcordat
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -115,6 +128,9 @@ class ActivitatePrincipala : ComponentActivity() {
         setContent {
             TemaMedPlanner {
                 val navController = rememberNavController()
+                // Cerere de la „Primii pasi" (Azi): Persoane deschide singura dialogul
+                // „Persoana noua". Se reseteaza dupa ce ecranul a preluat-o.
+                var deschideDialogPersoana by remember { mutableStateOf(false) }
                 Scaffold(
                     // Fara spatiu de sus: fiecare ecran are AntetEcran, care isi
                     // adauga singur inaltimea barei de stare sub fundalul teal.
@@ -142,10 +158,27 @@ class ActivitatePrincipala : ComponentActivity() {
                         startDestination = Destinatie.AZI.ruta,
                         modifier = Modifier.padding(padding),
                     ) {
-                        composable(Destinatie.AZI.ruta) { RutaAzi() }
+                        composable(Destinatie.AZI.ruta) {
+                            RutaAzi(
+                                permisiuniIncomplete = permisiuniIncomplete,
+                                laConfigurare = {
+                                    startActivity(
+                                        Intent(
+                                            this@ActivitatePrincipala,
+                                            ActivitateConfigurare::class.java,
+                                        )
+                                    )
+                                },
+                                laPersoanaNoua = {
+                                    deschideDialogPersoana = true
+                                    navController.mergiLaFila(Destinatie.PERSOANE)
+                                },
+                            )
+                        }
 
                         composable(Destinatie.ISTORIC.ruta) {
                             val model: ModelIstoric = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             EcranIstoricCuRaport(model = model, azi = LocalDate.now())
                         }
                         composable(
@@ -155,6 +188,7 @@ class ActivitatePrincipala : ComponentActivity() {
                             ),
                         ) {
                             val model: ModelIstoric = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             EcranIstoricCuRaport(
                                 model = model,
                                 azi = LocalDate.now(),
@@ -164,6 +198,7 @@ class ActivitatePrincipala : ComponentActivity() {
 
                         composable(Destinatie.PERSOANE.ruta) {
                             val model: ModelPersoane = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             val persoane by model.stare.collectAsState()
                             EcranPersoane(
                                 persoane = persoane,
@@ -171,6 +206,8 @@ class ActivitatePrincipala : ComponentActivity() {
                                 laAdaugare = model::adauga,
                                 laArhivare = { model.arhiveaza(it) },
                                 laReactivare = { model.reactiveaza(it) },
+                                deschideDialogulLaIntrare = deschideDialogPersoana,
+                                laDialogDeschis = { deschideDialogPersoana = false },
                             )
                         }
                         composable(Destinatie.SETARI.ruta) {
@@ -178,8 +215,7 @@ class ActivitatePrincipala : ComponentActivity() {
                             val durata by model.durataSunare.collectAsState()
                             val arhivate by model.arhivate.collectAsState()
                             EcranSetari(
-                                permisiuniIncomplete = !citestePermisiuni(this@ActivitatePrincipala)
-                                    .totulEsteAcordat,
+                                permisiuniIncomplete = permisiuniIncomplete,
                                 durataSunare = durata,
                                 arhivate = arhivate,
                                 versiune = BuildConfig.VERSION_NAME,
@@ -238,6 +274,7 @@ class ActivitatePrincipala : ComponentActivity() {
                             arguments = listOf(navArgument(Rute.ARG_ID) { type = NavType.StringType }),
                         ) { intrare ->
                             val model: ModelFisa = hiltViewModel()
+                            RecitesteCeasul(model::reciteste)
                             val stare by model.stare.collectAsState()
                             val persoanaId = intrare.arguments?.getString(Rute.ARG_ID).orEmpty()
                             EcranFisaPersoana(
@@ -358,6 +395,15 @@ private val RUTE_DIN_PERSOANE = setOf(
     Rute.ASISTENT_EDITARE,
 )
 
+/** Trecerea la o fila a barei de jos, la fel de oriunde se cere (bara sau „Primii pasi"). */
+private fun NavHostController.mergiLaFila(destinatie: Destinatie) {
+    navigate(destinatie.ruta) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 @Composable
 private fun BaraDeJos(navController: NavHostController) {
     val intrare by navController.currentBackStackEntryAsState()
@@ -384,13 +430,7 @@ private fun BaraDeJos(navController: NavHostController) {
                         // (modelul lui sta pe intrarea din stiva) sau fisa
                         // nesalvata, fara sa intrebe.
                         val dejaAprinsa = destinatie == Destinatie.PERSOANE && rutaCurenta in RUTE_DIN_PERSOANE
-                        if (!dejaAprinsa) {
-                            navController.navigate(destinatie.ruta) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
+                        if (!dejaAprinsa) navController.mergiLaFila(destinatie)
                     },
                     icon = {
                         Icon(

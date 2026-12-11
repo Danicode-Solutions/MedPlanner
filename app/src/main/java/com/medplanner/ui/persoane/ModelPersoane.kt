@@ -4,15 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medplanner.aplicatie.ServiciiDoze
 import com.medplanner.data.IdentitateDispozitiv
+import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.data.repository.DozaRepository
 import com.medplanner.data.repository.PersoanaRepository
 import com.medplanner.domain.Ceas
 import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.StareDoza
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -34,9 +38,30 @@ class ModelPersoane @Inject constructor(
     private val identitate: IdentitateDispozitiv,
 ) : ViewModel() {
 
-    private val azi = ceas.acum().atZone(ceas.zona()).toLocalDate()
-    private val inceputulZilei = azi.atStartOfDay(ceas.zona()).toInstant()
-    private val sfarsitulZilei = azi.plusDays(1).atStartOfDay(ceas.zona()).toInstant().minusMillis(1)
+    /**
+     * Ziua si pragul restantelor se socotesc din „acum", reinnoit de ecran la
+     * fiecare revenire si din minut in minut: cu un moment fixat la crearea
+     * modelului, a doua zi ar fi aratat dozele de ieri, iar restantele aparute
+     * intre timp n-ar fi aparut deloc.
+     */
+    private val momentul = MutableStateFlow(ceas.acum())
+
+    fun reciteste() {
+        momentul.value = ceas.acum()
+    }
+
+    private class DateleZilei(val aleZilei: List<DozaCuContext>, val restante: List<DozaCuContext>)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val dateleZilei = momentul.flatMapLatest { acum ->
+        val azi = acum.atZone(ceas.zona()).toLocalDate()
+        val inceputulZilei = azi.atStartOfDay(ceas.zona()).toInstant()
+        val sfarsitulZilei = azi.plusDays(1).atStartOfDay(ceas.zona()).toInstant().minusMillis(1)
+        combine(
+            doze.cuContextIntre(inceputulZilei, sfarsitulZilei),
+            doze.restanteCuContext(acum),
+        ) { aleZilei, restante -> DateleZilei(aleZilei, restante) }
+    }
 
     /**
      * Rezumatul se calculeaza in Kotlin peste fluxurile existente, nu printr-o
@@ -45,9 +70,10 @@ class ModelPersoane @Inject constructor(
      */
     val stare: StateFlow<List<PersoanaCuRezumat>> = combine(
         persoane.toate(),
-        doze.cuContextIntre(inceputulZilei, sfarsitulZilei),
-        doze.restanteCuContext(ceas.acum()),
-    ) { toate, aleZilei, restante ->
+        dateleZilei,
+    ) { toate, zi ->
+        val aleZilei = zi.aleZilei
+        val restante = zi.restante
         toate.map { persoana ->
             val aleEi = aleZilei.filter { it.doza.persoanaId == persoana.id }
             PersoanaCuRezumat(

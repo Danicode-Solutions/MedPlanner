@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import com.medplanner.R
 import com.medplanner.data.db.entitate.TipEvenimentAlarma
 import com.medplanner.domain.Ceas
+import com.medplanner.domain.prezentare.cuNumar
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -117,7 +118,10 @@ class ReceptorAutoTest : BroadcastReceiver() {
         val text = if (intarziereMs <= TOLERANTA_LA_TIMP_MS) {
             context.getString(R.string.autotest_rezultat_la_timp)
         } else {
-            context.getString(R.string.autotest_rezultat_intarziat, minute)
+            context.getString(
+                R.string.autotest_rezultat_intarziat,
+                cuNumar(minute, "minut", "minute"),
+            )
         }
 
         val notificare = NotificationCompat.Builder(context, Canale.RESTANTE)

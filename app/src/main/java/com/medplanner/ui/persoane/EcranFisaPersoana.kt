@@ -41,6 +41,7 @@ import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.Tratament
 import com.medplanner.domain.prezentare.caProcent
 import com.medplanner.domain.prezentare.descrie
+import com.medplanner.domain.prezentare.liniaDeStoc
 import com.medplanner.ui.comun.BaraCuInapoi
 import com.medplanner.ui.comun.ButonPrincipal
 import com.medplanner.ui.comun.ButonSecundar
@@ -396,6 +397,15 @@ private fun CardTratament(
                 )
             }
             Text(descrie(intrare.tratament), style = MaterialTheme.typography.bodyMedium)
+            // Stocul se vede aici, nu doar adanc in Modifica: cine are putine
+            // pastile vrea sa afle cat mai ajung fara sa deschida un asistent.
+            liniaDeStoc(intrare.tratament)?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             // Starea se spune si in cuvinte, nu doar prin pozitia comutatorului.
             if (intrare.tratament.activ) {
                 Eticheta(text = "Activ", ton = Ton.SUCCES, pictograma = Icons.Rounded.Check)

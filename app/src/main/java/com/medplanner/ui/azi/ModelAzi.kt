@@ -46,7 +46,19 @@ data class StareAzi(
     val persoane: List<Persoana> = emptyList(),
     val persoanaFiltrata: String? = null,
     val progres: ProgresZi = ProgresZi(),
+    /**
+     * Adevarat dupa prima citire din baza. Pana atunci lista de persoane e goala
+     * doar fiindca nu s-a incarcat inca, nu fiindca nu exista nimeni.
+     */
+    val incarcat: Boolean = false,
 )
+
+/**
+ * „Primii pași" se arata doar la o instalare noua: citirea s-a terminat si nu
+ * exista nicio persoana. Fara `incarcat`, cardul ar clipi o fractiune de secunda
+ * si la fiecare pornire a unei aplicatii deja folosite.
+ */
+fun StareAzi.arataPrimiiPasi(): Boolean = incarcat && persoane.isEmpty()
 
 /**
  * Cate doze programate azi s-au luat, pentru bara din antet. Dozele „la
@@ -139,6 +151,7 @@ class ModelAzi @Inject constructor(
             persoane = toatePersoanele,
             persoanaFiltrata = persoanaFiltrata,
             progres = ProgresZi.din(aleZileiFiltrate.filterNot { it.doza.tratamentId in idLaNevoie }),
+            incarcat = true,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, StareAzi())
 

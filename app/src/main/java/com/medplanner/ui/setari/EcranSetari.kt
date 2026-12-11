@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.model.Persoana
 import com.medplanner.ui.comun.AntetEcran
-import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.BannerPermisiuni
 import com.medplanner.ui.comun.ButonSecundar
 import com.medplanner.ui.comun.ButonText
 import com.medplanner.ui.comun.CardMp
@@ -66,18 +65,7 @@ fun EcranSetari(
             // Avertismentul sta in capul ecranului, nu ingropat in lista: o
             // permisiune lipsa inseamna alarme care nu suna.
             if (permisiuniIncomplete) {
-                Banner(
-                    text = stringResource(R.string.setari_avertisment_permisiuni),
-                    pictograma = Icons.Rounded.Warning,
-                    actiuni = {
-                        ButonSecundar(
-                            text = stringResource(R.string.configurare_titlu),
-                            laApasare = laConfigurare,
-                            ton = Ton.AVERTIZARE,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    },
-                )
+                BannerPermisiuni(laConfigurare = laConfigurare)
             }
 
             TitluSectiune("Alarme")

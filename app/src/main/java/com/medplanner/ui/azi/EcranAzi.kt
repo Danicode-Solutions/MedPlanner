@@ -36,10 +36,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.domain.prezentare.cuNumar
+import com.medplanner.domain.prezentare.etichetaRelatieMasa
+import com.medplanner.domain.prezentare.progresZilei
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.ui.comun.AntetEcran
 import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.BannerPermisiuni
 import com.medplanner.ui.comun.BaraProgresAntet
 import com.medplanner.ui.comun.ButonPrincipal
 import com.medplanner.ui.comun.ButonSecundar
@@ -70,6 +74,9 @@ fun EcranAzi(
     laAmLuatRapid: (DozaCuContext) -> Unit = {},
     dataCurenta: LocalDate = LocalDate.now(),
     garda: GardaAtingeriDuble = remember { GardaAtingeriDuble() },
+    permisiuniIncomplete: Boolean = false,
+    laConfigurare: () -> Unit = {},
+    laPersoanaNoua: () -> Unit = {},
 ) {
     // Id-urile restantelor la deschiderea dialogului (null = dialog inchis): ecranul
     // se reciteste la minut, iar o doza devenita restanta intre timp nu a fost
@@ -98,7 +105,7 @@ fun EcranAzi(
                     if (idDeMarcat.size == 1) {
                         "Marchezi doza restantă ca sărită?"
                     } else {
-                        "Marchezi ${idDeMarcat.size} doze ca sărite?"
+                        "Marchezi ${cuNumar(idDeMarcat.size, "doză", "doze")} ca sărite?"
                     }
                 )
             },
@@ -145,6 +152,16 @@ fun EcranAzi(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Fara permisiuni, alarmele pot sa nu sune: avertismentul sta in capul
+            // primului ecran, cu drumul spre configurare, nu doar in Setari.
+            if (permisiuniIncomplete) {
+                item(key = "banner-permisiuni") { BannerPermisiuni(laConfigurare) }
+            }
+
+            if (stare.arataPrimiiPasi()) {
+                item(key = "primii-pasi") { CardPrimiiPasi(laPersoanaNoua) }
+            }
+
             if (stare.restante.isNotEmpty()) {
                 item(key = "banner-restante") {
                     Banner(
@@ -208,7 +225,11 @@ fun EcranAzi(
                 }
             }
 
-            if (grupe.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty()) {
+            // La o instalare noua cardul „Primii pasi" ia locul starii goale: ar
+            // spune de doua ori acelasi lucru, iar „Nimic de luat" nu da niciun pas.
+            if (grupe.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty() &&
+                !stare.arataPrimiiPasi()
+            ) {
                 item(key = "gol") {
                     StareGoala(
                         titlu = "Nimic de luat azi.",
@@ -218,6 +239,36 @@ fun EcranAzi(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Primul lucru pe care il vede cine instaleaza aplicatia: ce face ea si ce are
+ * de facut el acum. Fara persoana nu exista tratament, deci nici doze.
+ */
+@Composable
+private fun CardPrimiiPasi(laPersoanaNoua: () -> Unit) {
+    CardMp {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Primii pași", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "MedPlanner te ajută să nu uiți niciun medicament: sună alarma la ora dozei, " +
+                    "iar tu bifezi ce ai luat.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "Începe cu persoana care ia medicamentele, tu sau cineva apropiat. " +
+                    "După ce o adaugi, îi pui tratamentele, iar dozele apar aici.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ButonPrincipal(
+                text = "Adaugă o persoană",
+                laApasare = laPersoanaNoua,
+                mare = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -465,22 +516,11 @@ private fun textRestanta(doza: DozaCuContext, dataCurenta: LocalDate): String {
 }
 
 private fun textProgres(progres: ProgresZi): String = buildString {
-    append("${progres.luate} din ${progres.total} ")
-    append(if (progres.total == 1) "doză luată azi" else "doze luate azi")
-    when (progres.sarite) {
-        0 -> Unit
-        1 -> append(", 1 sărită")
-        else -> append(", ${progres.sarite} sărite")
-    }
+    append(progresZilei(progres.luate, progres.total))
+    if (progres.sarite > 0) append(", ${cuNumar(progres.sarite, "sărită", "sărite")}")
 }
 
-private fun etichetaRestante(numar: Int): String =
-    if (numar == 1) "1 restanță" else "$numar restanțe"
+private fun etichetaRestante(numar: Int): String = cuNumar(numar, "restanță", "restanțe")
 
-private fun etichetaMasa(doza: DozaCuContext): String? = when (doza.relatieMasa) {
-    RelatieMasa.INDIFERENT -> null
-    RelatieMasa.INAINTE_MASA -> "Înainte de masă"
-    RelatieMasa.IN_TIMPUL_MESEI -> "În timpul mesei"
-    RelatieMasa.DUPA_MASA -> "După masă"
-    RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
-}
+private fun etichetaMasa(doza: DozaCuContext): String? =
+    doza.relatieMasa.takeIf { it != RelatieMasa.INDIFERENT }?.let(::etichetaRelatieMasa)

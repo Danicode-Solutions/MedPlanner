@@ -1,6 +1,7 @@
 package com.medplanner.ui.setari
 
 import androidx.compose.foundation.layout.Arrangement
+import com.medplanner.domain.prezentare.cuNumar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -40,7 +41,7 @@ internal fun textUltimaSincronizare(ultimaRunda: Long?, acum: Long): String {
         minute < 1L -> "Sincronizat acum câteva secunde."
         minute < 60L -> "Sincronizat acum $minute min."
         minute < 60L * 24L -> "Sincronizat acum ${minute / 60L} h."
-        else -> "Sincronizat acum ${minute / (60L * 24L)} zile."
+        else -> "Sincronizat acum ${cuNumar((minute / (60L * 24L)).toInt(), "zi", "zile")}."
     }
 }
 
@@ -71,7 +72,10 @@ fun SectiuneSincronizare(
 
                 if (stare.deTrimis > 0) {
                     Text(
-                        text = stringResource(R.string.sincronizare_de_trimis, stare.deTrimis),
+                        text = stringResource(
+                            R.string.sincronizare_de_trimis,
+                            cuNumar(stare.deTrimis, "modificare", "modificări"),
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

@@ -30,6 +30,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.medplanner.domain.prezentare.cuNumar
+import com.medplanner.domain.prezentare.progresZilei
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,8 +62,19 @@ fun EcranPersoane(
     laAdaugare: (String, Int) -> Unit,
     laArhivare: (String) -> Unit,
     laReactivare: (String) -> Unit,
+    deschideDialogulLaIntrare: Boolean = false,
+    laDialogDeschis: () -> Unit = {},
 ) {
     var adaugaDeschis by remember { mutableStateOf(false) }
+
+    // Venit din „Primii pasi" de pe Azi: dialogul „Persoana noua" se deschide
+    // singur, ca omul sa nu mai caute butonul. Cererea se consuma o data.
+    LaunchedEffect(deschideDialogulLaIntrare) {
+        if (deschideDialogulLaIntrare) {
+            adaugaDeschis = true
+            laDialogDeschis()
+        }
+    }
 
     val active = persoane.filter { it.persoana.activa }
     val arhivate = persoane.filterNot { it.persoana.activa }
@@ -162,7 +176,7 @@ private fun CardPersoana(
                     )
                     if (intrare.restante > 0) {
                         Eticheta(
-                            text = if (intrare.restante == 1) "1 restanță" else "${intrare.restante} restanțe",
+                            text = cuNumar(intrare.restante, "restanță", "restanțe"),
                             ton = Ton.AVERTIZARE,
                             pictograma = Icons.Rounded.Warning,
                         )
@@ -181,7 +195,7 @@ private fun rezumatDoze(intrare: PersoanaCuRezumat): String =
     if (intrare.dozeAzi == 0) {
         "Niciun tratament azi"
     } else {
-        "${intrare.luateAzi} din ${intrare.dozeAzi} luate azi"
+        progresZilei(intrare.luateAzi, intrare.dozeAzi)
     }
 
 @OptIn(ExperimentalLayoutApi::class)

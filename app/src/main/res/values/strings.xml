@@ -52,7 +52,7 @@
     <string name="autotest_porneste">Pornește proba</string>
     <string name="autotest_pornit">Probe programate. Stinge ecranul și lasă telefonul 15 minute.</string>
     <string name="autotest_rezultat_la_timp">Proba a sunat la timp.</string>
-    <string name="autotest_rezultat_intarziat">Proba a sunat cu %1$d minute întârziere.</string>
+    <string name="autotest_rezultat_intarziat">Proba a sunat cu %1$s întârziere.</string>
 
     <string name="sanatate_titlu">Sănătatea alarmelor</string>
     <string name="sanatate_deschide">Vezi sănătatea alarmelor</string>
@@ -87,7 +87,7 @@
     <string name="sincronizare_titlu">Sincronizare</string>
     <string name="sincronizare_explicatie">Datele se trimit între telefoanele din familie. Alarmele sună oricum, chiar și fără internet.</string>
     <string name="sincronizare_acum">Sincronizează acum</string>
-    <string name="sincronizare_de_trimis">%1$d modificări așteaptă să plece.</string>
+    <string name="sincronizare_de_trimis">%1$s așteaptă să plece.</string>
 
     <string name="telefon_titlu">Acest telefon</string>
     <string name="telefon_nume">Numele telefonului</string>

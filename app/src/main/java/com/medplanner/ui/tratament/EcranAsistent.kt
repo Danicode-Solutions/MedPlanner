@@ -1,5 +1,6 @@
 package com.medplanner.ui.tratament
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,7 @@ import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.TiparZile
 import com.medplanner.domain.prezentare.descrie
+import com.medplanner.domain.prezentare.etichetaRelatieMasa
 import com.medplanner.ui.comun.AlegePoza
 import com.medplanner.ui.comun.AntetEcran
 import com.medplanner.ui.comun.Banner
@@ -78,15 +81,52 @@ fun EcranAsistent(
     eroarePoza: String? = null,
     laEroarePozaVazuta: () -> Unit = {},
     laInchidere: () -> Unit = {},
+    areModificari: Boolean = false,
 ) {
     val total = PasAsistent.entries.size
     val numarPas = stare.pasCurent.ordinal + 1
+
+    // Iesirea din asistent (sageata de sus si butonul Inapoi al sistemului)
+    // intreaba doar cand ar pierde ceva; altfel iese direct. Butonul „Inapoi"
+    // de jos ramane pasul anterior si nu trece pe aici.
+    var confirmaIesirea by rememberSaveable { mutableStateOf(false) }
+    val cereIesirea = { if (areModificari) confirmaIesirea = true else laInchidere() }
+    BackHandler(enabled = areModificari && !confirmaIesirea) { confirmaIesirea = true }
+
+    if (confirmaIesirea) {
+        AlertDialog(
+            onDismissRequest = { confirmaIesirea = false },
+            title = { Text("Renunți la modificări?") },
+            text = {
+                Text(
+                    if (stare.idExistent != null) {
+                        "Tratamentul rămâne cum era; schimbările de acum se pierd."
+                    } else {
+                        "Ce ai completat până acum nu se salvează și se pierde."
+                    }
+                )
+            },
+            confirmButton = {
+                ButonText(
+                    text = "Renunță la modificări",
+                    laApasare = {
+                        confirmaIesirea = false
+                        laInchidere()
+                    },
+                    ton = Ton.EROARE,
+                )
+            },
+            dismissButton = {
+                ButonText(text = "Continuă completarea", laApasare = { confirmaIesirea = false })
+            },
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Antetul ramane fix sus, cu progresul pasilor; doar pasul deruleaza.
         AntetEcran(
             titlu = if (stare.idExistent != null) "Modifică tratamentul" else "Tratament nou",
-            laInapoi = laInchidere,
+            laInapoi = cereIesirea,
         ) {
             BaraProgresAntet(
                 fractie = numarPas / total.toFloat(),
@@ -141,8 +181,8 @@ fun EcranAsistent(
                     )
                 } else {
                     ButonPrincipal(
-                        // Pasul de stoc se poate sari: butonul o spune explicit.
-                        text = if (stare.pasCurent == PasAsistent.STOC) "Sar peste" else "Continuă",
+                        // Pasul de stoc se poate sari doar cat e gol: butonul o spune.
+                        text = etichetaButonInainte(stare),
                         laApasare = laInainte,
                         modifier = Modifier
                             .weight(1f)
@@ -730,7 +770,8 @@ private fun CampZecimal(
     laSchimbare: (Double?, String?) -> Unit,
     explicatie: String? = null,
     obligatoriu: Boolean = false,
-    valid: (Double) -> Boolean = { it >= 0.0 },
+    // isFinite: un sir lung de cifre lipit in camp se parseaza ca Infinity.
+    valid: (Double) -> Boolean = { it >= 0.0 && it.isFinite() },
     mesajInvalid: String = "Scrie un număr, de exemplu 1 sau 0,5.",
     textBrut: String? = null,
 ) {
@@ -819,13 +860,7 @@ private fun numeTerminare(alegere: AlegereTerminare): String = when (alegere) {
     AlegereTerminare.DUPA_N_ZILE -> "Un număr de zile"
 }
 
-private fun numeRelatie(relatie: RelatieMasa): String = when (relatie) {
-    RelatieMasa.INDIFERENT -> "Indiferent"
-    RelatieMasa.INAINTE_MASA -> "Înainte de masă"
-    RelatieMasa.IN_TIMPUL_MESEI -> "În timpul mesei"
-    RelatieMasa.DUPA_MASA -> "După masă"
-    RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
-}
+private fun numeRelatie(relatie: RelatieMasa): String = etichetaRelatieMasa(relatie)
 
 private fun numeZi(zi: DayOfWeek): String = when (zi) {
     DayOfWeek.MONDAY -> "Lu"

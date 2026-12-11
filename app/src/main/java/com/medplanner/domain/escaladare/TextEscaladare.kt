@@ -1,5 +1,6 @@
 package com.medplanner.domain.escaladare
 
+import com.medplanner.domain.prezentare.cuNumar
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -61,6 +62,6 @@ private fun durata(minute: Long): String = when {
     }
     else -> {
         val zile = minute / (60L * 24L)
-        if (zile == 1L) "1 zi" else "$zile zile"
+        cuNumar(zile.toInt(), "zi", "zile")
     }
 }

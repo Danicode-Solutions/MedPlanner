@@ -32,7 +32,8 @@ private fun fragmenteProgram(program: Program): List<String> = when (program) {
     is Program.Programat -> listOf(fragmentProgramat(program))
 
     is Program.Interval -> listOf(
-        "la fiecare ${program.intervalOre} ore",
+        if (program.intervalOre == 1) "la fiecare oră"
+        else "la fiecare ${cuNumar(program.intervalOre, "oră", "ore")}",
         "începând de la ${ora(program.oraAncora)}",
     )
 
@@ -54,14 +55,14 @@ private fun fragmentProgramat(program: Program.Programat): String {
         TiparZile.LA_N_ZILE -> when (val n = program.intervalZile ?: 1) {
             1 -> "zilnic $ore"
             2 -> "din două în două zile $ore"
-            else -> "la fiecare $n zile $ore"
+            else -> "la fiecare ${cuNumar(n, "zi", "zile")} $ore"
         }
     }
 }
 
 private fun fragmentTerminare(tratament: Tratament): String? = when (val t = tratament.terminare) {
     is Terminare.FaraTermen -> null
-    is Terminare.DupaNZile -> if (t.zile == 1) "timp de o zi" else "timp de ${t.zile} zile"
+    is Terminare.DupaNZile -> if (t.zile == 1) "timp de o zi" else "timp de ${cuNumar(t.zile, "zi", "zile")}"
     is Terminare.LaData -> "până la ${dataInCuvinte(t.data)}"
 }
 
@@ -85,8 +86,8 @@ private fun ora(valoare: LocalTime): String =
 
 private fun durata(minute: Int): String = when {
     minute % 60 == 0 && minute / 60 == 1 -> "o oră"
-    minute % 60 == 0 -> "${minute / 60} ore"
-    else -> "$minute de minute"
+    minute % 60 == 0 -> cuNumar(minute / 60, "oră", "ore")
+    else -> cuNumar(minute, "minut", "minute")
 }
 
 private fun ziRepetata(zi: DayOfWeek): String = when (zi) {

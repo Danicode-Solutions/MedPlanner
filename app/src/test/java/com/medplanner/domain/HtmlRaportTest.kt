@@ -90,7 +90,7 @@ class HtmlRaportTest {
         // verzi — medicul ar primi o hartie fara nicio cifra.
         assertThat(html).contains("Aderență generală")
         assertThat(html).contains("Aderență pe medicament")
-        assertThat(html).contains("29 luate din 30")
+        assertThat(html).contains("29 de doze luate din 30")
 
         // 96,67% rotunjit, nu trunchiat la 96.
         assertThat(html).contains("97%")
