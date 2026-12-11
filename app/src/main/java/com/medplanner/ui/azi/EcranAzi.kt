@@ -3,18 +3,22 @@ package com.medplanner.ui.azi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,12 +29,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.data.db.proiectie.DozaCuContext
+import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
+import com.medplanner.ui.comun.AntetEcran
+import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.BaraProgresAntet
+import com.medplanner.ui.comun.ButonPrincipal
+import com.medplanner.ui.comun.ButonSecundar
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.Eticheta
+import com.medplanner.ui.comun.PastilaFiltru
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.comun.Pictograme
+import com.medplanner.ui.comun.StareGoala
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
+import com.medplanner.ui.comun.dataLunga
 import com.medplanner.ui.comun.oraScurta
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 
 @Composable
 fun EcranAzi(
@@ -40,13 +65,31 @@ fun EcranAzi(
     laFiltrare: (String?) -> Unit,
     laMarcheazaToate: () -> Unit,
     laAmLuatAcum: (String) -> Unit = {},
+    laAmLuatRapid: (DozaCuContext) -> Unit = {},
+    dataCurenta: LocalDate = LocalDate.now(),
+    garda: GardaAtingeriDuble = remember { GardaAtingeriDuble() },
 ) {
     var ceremonieMarcare by remember { mutableStateOf(false) }
+    val acum = LocalDateTime.of(dataCurenta, oraCurenta)
+
+    // A doua atingere imediat dupa o bifare nu mai bifeaza nimic: vezi
+    // [GardaAtingeriDuble]. Garda vine din RutaAzi, comuna cu panoul.
+    val bifeazaRapid: (DozaCuContext) -> Unit = { doza ->
+        if (garda.permite()) laAmLuatRapid(doza)
+    }
 
     if (ceremonieMarcare) {
         AlertDialog(
             onDismissRequest = { ceremonieMarcare = false },
-            title = { Text("Marchezi ${stare.restante.size} doze ca sărite?") },
+            title = {
+                Text(
+                    if (stare.restante.size == 1) {
+                        "Marchezi doza restantă ca sărită?"
+                    } else {
+                        "Marchezi ${stare.restante.size} doze ca sărite?"
+                    }
+                )
+            },
             text = { Text("Acțiunea nu se poate anula.") },
             confirmButton = {
                 TextButton(onClick = {
@@ -60,81 +103,139 @@ fun EcranAzi(
         )
     }
 
-    LazyColumn(
+    val grupe = remember(stare.aziDupaOra, stare.restante) { grupeFaraRestante(stare) }
+
+    // Prima ora inca nevenita care mai are ceva de luat: grupul ei se scrie
+    // „urmeaza", ca sa se vada dintr-o privire unde e ziua. O ora bifata deja
+    // dinainte nu mai „urmeaza".
+    val oraUrmatoare = grupe.firstOrNull { (ora, doze) ->
+        ora.isAfter(oraCurenta) && doze.any { it.doza.stare == StareDoza.IN_ASTEPTARE }
+    }?.first
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        AntetEcran(titlu = "Azi", subtitlu = dataLunga(dataCurenta)) {
+            if (stare.progres.total > 0) {
+                BaraProgresAntet(stare.progres.fractie, textProgres(stare.progres))
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (stare.restante.isNotEmpty()) {
+                item(key = "banner-restante") {
+                    Banner(
+                        text = etichetaRestante(stare.restante.size),
+                        detaliu = "Ora lor a trecut și nu sunt bifate.",
+                        pictograma = Icons.Rounded.Warning,
+                        actiuni = {
+                            ButonSecundar(
+                                text = "Marchează toate ca sărite",
+                                laApasare = { ceremonieMarcare = true },
+                                ton = Ton.AVERTIZARE,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                    )
+                }
+                items(stare.restante, key = { "r-" + it.doza.id }) { doza ->
+                    RandDoza(
+                        doza = doza,
+                        acum = acum,
+                        esteRestanta = true,
+                        laApasare = laApasareDoza,
+                        laAmLuatRapid = bifeazaRapid,
+                    )
+                }
+            }
+
+            if (stare.persoane.size > 1) {
+                item(key = "filtre") { RandFiltre(stare, laFiltrare) }
+            }
+
+            grupe.forEach { (ora, doze) ->
+                item(key = "ora-$ora") {
+                    AntetOra(
+                        ora = ora,
+                        trecuta = ora <= oraCurenta,
+                        urmeaza = ora == oraUrmatoare,
+                    )
+                }
+                items(doze, key = { it.doza.id }) { doza ->
+                    RandDoza(
+                        doza = doza,
+                        acum = acum,
+                        esteRestanta = false,
+                        laApasare = laApasareDoza,
+                        laAmLuatRapid = bifeazaRapid,
+                    )
+                }
+            }
+
+            if (stare.laNevoie.isNotEmpty()) {
+                item(key = "titlu-la-nevoie") { TitluSectiune("La nevoie") }
+                items(stare.laNevoie, key = { it.tratament.id }) { intrare ->
+                    CardLaNevoie(intrare) { laAmLuatAcum(intrare.tratament.id) }
+                }
+            }
+
+            if (grupe.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty()) {
+                item(key = "gol") {
+                    StareGoala(
+                        titlu = "Nimic de luat azi.",
+                        text = "Dozele tratamentelor apar aici, grupate pe ore. " +
+                            "Un tratament nou se adaugă din fișa persoanei.",
+                        pictograma = Pictograme.Azi,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Orele zilei, fara dozele care sunt deja sus, in restante.
+ *
+ * O doza de azi a carei ora a trecut vine si in restante, si in lista zilei.
+ * Apare o singura data — sus, cu restantele — altfel ar avea doua carduri, unul
+ * „Restantă", altul „În așteptare", si doua butoane „Am luat". O ora ramasa fara
+ * nicio doza dispare cu totul.
+ */
+internal fun grupeFaraRestante(stare: StareAzi): List<Pair<LocalTime, List<DozaCuContext>>> {
+    val idRestante = stare.restante.mapTo(HashSet()) { it.doza.id }
+    return stare.aziDupaOra
+        .map { (ora, doze) -> ora to doze.filterNot { it.doza.id in idRestante } }
+        .filter { it.second.isNotEmpty() }
+}
+
+@Composable
+private fun AntetOra(ora: LocalTime, trecuta: Boolean, urmeaza: Boolean) {
+    Row(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .fillMaxWidth()
+            .padding(top = 8.dp, start = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (stare.restante.isNotEmpty()) {
-            item {
-                Text(
-                    text = etichetaRestante(stare.restante.size),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-            }
-            items(stare.restante, key = { it.doza.id }) { doza ->
-                RandDoza(doza, laApasareDoza)
-            }
-            item {
-                TextButton(
-                    onClick = { ceremonieMarcare = true },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text("Marchează toate ca sărite")
-                }
-            }
-            item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
-        }
-
-        if (stare.persoane.size > 1) {
-            item { RandFiltre(stare, laFiltrare) }
-        }
-
-        stare.aziDupaOra.forEach { (ora, doze) ->
-            item(key = "ora-$ora") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(oraScurta(ora), style = MaterialTheme.typography.titleMedium)
-                    if (ora <= oraCurenta) {
-                        Text(
-                            text = "  ·  trecut",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
-            }
-            items(doze, key = { it.doza.id }) { doza ->
-                RandDoza(doza, laApasareDoza)
-            }
-        }
-
-        if (stare.laNevoie.isNotEmpty()) {
-            item {
-                Text(
-                    text = "La nevoie",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 20.dp),
-                )
-            }
-            items(stare.laNevoie, key = { it.tratament.id }) { intrare ->
-                CardLaNevoie(intrare) { laAmLuatAcum(intrare.tratament.id) }
-            }
-        }
-
-        if (stare.aziDupaOra.isEmpty() && stare.restante.isEmpty() && stare.laNevoie.isEmpty()) {
-            item {
-                Text(
-                    text = "Nimic de luat azi.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(top = 32.dp),
-                )
-            }
+        Text(
+            text = oraScurta(ora),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (urmeaza) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        when {
+            trecuta -> Text(
+                text = "  ·  trecut",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            urmeaza -> Text(
+                text = "  ·  urmează",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -145,39 +246,62 @@ private fun RandFiltre(stare: StareAzi, laFiltrare: (String?) -> Unit) {
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FilterChip(
-            selected = stare.persoanaFiltrata == null,
-            onClick = { laFiltrare(null) },
-            label = { Text("Toți") },
-            modifier = Modifier.heightIn(min = 48.dp),
+        PastilaFiltru(
+            text = "Toți",
+            selectata = stare.persoanaFiltrata == null,
+            laApasare = { laFiltrare(null) },
         )
         stare.persoane.forEach { persoana ->
-            FilterChip(
-                selected = stare.persoanaFiltrata == persoana.id,
-                onClick = { laFiltrare(persoana.id) },
-                label = { Text(persoana.nume) },
-                modifier = Modifier.heightIn(min = 48.dp),
+            PastilaFiltru(
+                text = persoana.nume,
+                selectata = stare.persoanaFiltrata == persoana.id,
+                laApasare = { laFiltrare(persoana.id) },
             )
         }
     }
 }
 
+/**
+ * Un card de doza. Atingerea cardului deschide panoul cu toate variantele
+ * (alta ora, amanare, sar peste). Doza care e acum de luat primeste in plus,
+ * vizibil, „Am luat" si „Alte opțiuni" — ca nimeni sa nu trebuiasca sa ghiceasca
+ * ca se poate atinge cardul.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RandDoza(doza: DozaCuContext, laApasare: (DozaCuContext) -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp),
-        onClick = { laApasare(doza) },
+private fun RandDoza(
+    doza: DozaCuContext,
+    acum: LocalDateTime,
+    esteRestanta: Boolean,
+    laApasare: (DozaCuContext) -> Unit,
+    laAmLuatRapid: (DozaCuContext) -> Unit,
+) {
+    val rapid = poateConfirmaRapid(doza, acum, esteRestanta)
+    // Fara butoane vizibile, sageata spune ca atingerea cardului deschide
+    // variantele (alta ora, amanare, sar peste) — nimeni nu trebuie sa ghiceasca.
+    val areSageata = !rapid && doza.doza.stare == StareDoza.IN_ASTEPTARE
+    // La font mare, doua butoane alaturate isi rup textul („Am / luat");
+    // atunci stau unul sub altul.
+    val fontMare = LocalDensity.current.fontScale > 1.3f
+
+    CardMp(
+        laApasare = { laApasare(doza) },
+        // Conturul marcheaza doza de ACUM. Restantele au deja bannerul lor —
+        // daca s-ar contura si ele, doza urmatoare nu s-ar mai deosebi.
+        evidentiat = rapid && !esteRestanta,
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PastilaPersoana(doza.initiala, doza.culoare, doza.numePersoana)
+            PastilaPersoana(doza.initiala, doza.culoare, doza.numePersoana, dimensiune = 40)
 
-            Column(modifier = Modifier.weight(1f)) {
+            // Starea sta SUB nume, nu langa: la scala de font dubla, o eticheta
+            // asezata in dreapta ar strivi denumirea medicamentului.
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(doza.denumire, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = buildString {
@@ -185,32 +309,144 @@ private fun RandDoza(doza: DozaCuContext, laApasare: (DozaCuContext) -> Unit) {
                         etichetaMasa(doza)?.let { append(" · ").append(it) }
                     },
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // FlowRow, nu Row: la font mare, eticheta „Restantă de la 08:00"
+                // ia tot randul, iar numele trece dedesubt in loc sa fie strivit
+                // la o litera pe rand.
+                FlowRow(
+                    modifier = Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    // Starea are pictograma SI text — niciodata doar culoare.
+                    EtichetaStare(doza, esteRestanta, acum.toLocalDate())
+                    Text(
+                        text = doza.numePersoana,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                }
             }
 
-            // Starea are pictograma SI text — niciodata doar culoare.
-            Text(
-                text = etichetaStare(doza.doza.stare, doza.doza.amanatPanaLa != null),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            if (areSageata) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
+            }
         }
+
+        if (rapid) {
+            // Cu cititorul de ecran, zece butoane „Am luat" la rand nu spun
+            // nimic; fiecare isi spune medicamentul si persoana.
+            val despre = "${doza.denumire}, ${doza.numePersoana}"
+            val amLuat = @Composable { modifier: Modifier ->
+                ButonPrincipal(
+                    text = "Am luat",
+                    laApasare = { laAmLuatRapid(doza) },
+                    pictograma = Icons.Rounded.Check,
+                    modifier = modifier.semantics { contentDescription = "Am luat $despre" },
+                )
+            }
+            val alteOptiuni = @Composable { modifier: Modifier ->
+                ButonSecundar(
+                    text = "Alte opțiuni",
+                    laApasare = { laApasare(doza) },
+                    modifier = modifier.semantics { contentDescription = "Alte opțiuni pentru $despre" },
+                )
+            }
+            if (fontMare) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    amLuat(Modifier.fillMaxWidth())
+                    alteOptiuni(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    amLuat(Modifier.weight(1f))
+                    alteOptiuni(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EtichetaStare(doza: DozaCuContext, esteRestanta: Boolean, dataCurenta: LocalDate) {
+    val d = doza.doza
+    when {
+        d.stare == StareDoza.LUATA -> Eticheta(
+            text = d.confirmatLa?.let { "Luată la ${oraDinMilis(it)}" } ?: "Luată",
+            ton = Ton.SUCCES,
+            pictograma = Icons.Rounded.Check,
+        )
+        d.stare == StareDoza.SARITA -> Eticheta(
+            text = "Sărită",
+            ton = Ton.NEUTRU,
+            pictograma = Pictograme.Sarit,
+        )
+        esteRestanta -> Eticheta(
+            text = textRestanta(doza, dataCurenta),
+            ton = Ton.AVERTIZARE,
+            pictograma = Pictograme.Ceas,
+        )
+        d.amanatPanaLa != null -> Eticheta(
+            text = "Amânată",
+            ton = Ton.AVERTIZARE,
+            pictograma = Pictograme.Ceas,
+        )
+        else -> Eticheta(
+            text = "În așteptare",
+            ton = Ton.NEUTRU,
+            pictograma = Pictograme.Ceas,
+        )
+    }
+}
+
+private fun oraDinMilis(milis: Long): String =
+    oraScurta(Instant.ofEpochMilli(milis).atZone(ZoneId.systemDefault()).toLocalTime())
+
+/** „Restantă de la 08:00", sau „Restantă de ieri, 20:00" cand vine din ziua trecuta. */
+private fun textRestanta(doza: DozaCuContext, dataCurenta: LocalDate): String {
+    val programat = doza.doza.programatLocal
+    val ora = oraScurta(programat.toLocalTime())
+    return when (programat.toLocalDate()) {
+        dataCurenta -> "Restantă de la $ora"
+        dataCurenta.minusDays(1) -> "Restantă de ieri, $ora"
+        else -> "Restantă din ${programat.dayOfMonth}.${"%02d".format(programat.monthValue)}, $ora"
+    }
+}
+
+private fun textProgres(progres: ProgresZi): String = buildString {
+    append("${progres.luate} din ${progres.total} ")
+    append(if (progres.total == 1) "doză luată azi" else "doze luate azi")
+    when (progres.sarite) {
+        0 -> Unit
+        1 -> append(", 1 sărită")
+        else -> append(", ${progres.sarite} sărite")
     }
 }
 
 private fun etichetaRestante(numar: Int): String =
     if (numar == 1) "1 restanță" else "$numar restanțe"
 
-private fun etichetaStare(stare: StareDoza, amanata: Boolean): String = when {
-    stare == StareDoza.LUATA -> "✓ Luată"
-    stare == StareDoza.SARITA -> "⊘ Sărită"
-    amanata -> "◷ Amânată"
-    else -> "● În așteptare"
-}
-
 private fun etichetaMasa(doza: DozaCuContext): String? = when (doza.relatieMasa) {
-    com.medplanner.domain.model.RelatieMasa.INDIFERENT -> null
-    com.medplanner.domain.model.RelatieMasa.INAINTE_MASA -> "Înainte de masă"
-    com.medplanner.domain.model.RelatieMasa.IN_TIMPUL_MESEI -> "În timpul mesei"
-    com.medplanner.domain.model.RelatieMasa.DUPA_MASA -> "După masă"
-    com.medplanner.domain.model.RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
+    RelatieMasa.INDIFERENT -> null
+    RelatieMasa.INAINTE_MASA -> "Înainte de masă"
+    RelatieMasa.IN_TIMPUL_MESEI -> "În timpul mesei"
+    RelatieMasa.DUPA_MASA -> "După masă"
+    RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
 }

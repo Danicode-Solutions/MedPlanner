@@ -72,6 +72,7 @@ dependencies {
     // tag de rotire; fara citirea lui, cutia apare culcata pe ecranul de alarma.
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.work.runtime.ktx)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -80,6 +81,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    // Doar setul de baza: „extended" are mii de clase, iar fara minificare
+    // (release are isMinifyEnabled = false) ar umfla APK-ul cu megaocteti.
+    // Cele cateva pictograme care lipsesc din baza sunt in ui/comun/Pictograme.kt.
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.navigation.compose)

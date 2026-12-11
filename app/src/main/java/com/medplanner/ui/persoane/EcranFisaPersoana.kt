@@ -9,23 +9,22 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.model.Persoana
@@ -41,9 +42,17 @@ import com.medplanner.domain.model.Tratament
 import com.medplanner.domain.prezentare.caProcent
 import com.medplanner.domain.prezentare.descrie
 import com.medplanner.ui.comun.BaraCuInapoi
+import com.medplanner.ui.comun.ButonPrincipal
+import com.medplanner.ui.comun.ButonSecundar
+import com.medplanner.ui.comun.ButonText
+import com.medplanner.ui.comun.CardMp
 import com.medplanner.ui.comun.DialogData
+import com.medplanner.ui.comun.Eticheta
 import com.medplanner.ui.comun.MiniaturaPoza
+import com.medplanner.ui.comun.PastilaFiltru
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
 import com.medplanner.ui.comun.dataInCuvinte
 import java.time.LocalDate
 
@@ -88,180 +97,218 @@ fun EcranFisaPersoana(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    Column(modifier = Modifier.fillMaxSize()) {
         BaraCuInapoi(titlu = "Fișa persoanei", laInapoi = laInapoi)
 
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            PastilaPersoana(persoana.initiala, persoana.culoare, persoana.nume, dimensiune = 48)
-            Text(persoana.nume, style = MaterialTheme.typography.headlineMedium)
-        }
-
-        stare.aderenta?.let {
-            Text(
-                text = "Aderență în ultimele 30 de zile: ${caProcent(it)}%",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        } ?: Text(
-            text = "Aderență: încă nu există doze trecute.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-
-        // Procentul de mai sus spune „cât"; istoricul spune „care" si „când".
-        OutlinedButton(
-            onClick = laIstoric,
             modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.istoric_vezi)) }
-
-        OutlinedTextField(
-            value = nume,
-            onValueChange = { nume = it },
-            label = { Text("Nume") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // Data nasterii e optionala; butonul spune ce face, iar dialogul are
-        // „Sterge data" pentru cazul in care a fost completata din greseala.
-        OutlinedButton(
-            onClick = { alegeData = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                dataNasterii
-                    ?.let { "Data nașterii: ${dataInCuvinte(it)}" }
-                    ?: "Adaugă data nașterii"
-            )
-        }
+            CardMp {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PastilaPersoana(persoana.initiala, persoana.culoare, persoana.nume, dimensiune = 48)
+                    Text(
+                        persoana.nume,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
 
-        // Amandoua intrebarile au sens numai cu mai multe telefoane in
-        // gospodarie. Pe un telefon singur ar fi doua randuri de zgomot intr-un
-        // ecran folosit de cineva de 75 de ani.
-        if (stare.dispozitive.size > 1) {
-            Text(stringResource(R.string.fisa_proprietar), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = proprietar == null,
-                    onClick = { proprietar = null },
-                    label = { Text(stringResource(R.string.fisa_proprietar_oricare)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                Text(
+                    text = stare.aderenta?.let { "Aderență în ultimele 30 de zile: ${caProcent(it)}%" }
+                        ?: "Aderență: încă nu există doze trecute.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
                 )
-                stare.dispozitive.forEach { dispozitiv ->
-                    FilterChip(
-                        selected = proprietar == dispozitiv.id,
-                        onClick = { proprietar = dispozitiv.id },
-                        label = { Text(dispozitiv.nume) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+
+                // Procentul de mai sus spune „cât"; istoricul spune „care" si „când".
+                ButonSecundar(
+                    text = stringResource(R.string.istoric_vezi),
+                    laApasare = laIstoric,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            TitluSectiune("Date personale")
+            CardMp {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = nume,
+                        onValueChange = { nume = it },
+                        label = { Text("Nume") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    // Data nasterii e optionala; butonul spune ce face, iar dialogul are
+                    // „Sterge data" pentru cazul in care a fost completata din greseala.
+                    Text(
+                        text = "Data nașterii e opțională.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ButonSecundar(
+                        text = dataNasterii
+                            ?.let { "Data nașterii: ${dataInCuvinte(it)}" }
+                            ?: "Adaugă data nașterii",
+                        laApasare = { alegeData = true },
+                        pictograma = Icons.Rounded.DateRange,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        label = { Text("Alergii, diagnostic, observații") },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
 
-            Text(stringResource(R.string.fisa_escaladare), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = escaladare == null,
-                    onClick = { escaladare = null },
-                    label = { Text(stringResource(R.string.fisa_escaladare_niciodata)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                )
-                listOf(15, 30, 60).forEach { minute ->
-                    FilterChip(
-                        selected = escaladare == minute,
-                        onClick = { escaladare = minute },
-                        label = { Text(stringResource(R.string.fisa_escaladare_minute, minute)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    )
-                }
-            }
-        }
-
-        OutlinedTextField(
-            value = note,
-            onValueChange = { note = it },
-            label = { Text("Alergii, diagnostic, observații") },
-            minLines = 3,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = medic,
-            onValueChange = { medic = it },
-            label = { Text("Medic curant") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = telefon,
-                onValueChange = { telefon = it },
-                label = { Text("Telefon medic") },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-            )
-            if (telefon.isNotBlank()) {
-                // ACTION_DIAL, nu ACTION_CALL: nu cerem permisiunea de telefonie
-                // pentru a deschide tastatura de apelare.
-                OutlinedButton(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_DIAL, Uri.parse("tel:${telefon.trim()}"))
+            // Amandoua intrebarile au sens numai cu mai multe telefoane in
+            // gospodarie. Pe un telefon singur ar fi doua randuri de zgomot intr-un
+            // ecran folosit de cineva de 75 de ani.
+            if (stare.dispozitive.size > 1) {
+                TitluSectiune("Alarme")
+                CardMp {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(R.string.fisa_proprietar),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PastilaFiltru(
+                                text = stringResource(R.string.fisa_proprietar_oricare),
+                                selectata = proprietar == null,
+                                laApasare = { proprietar = null },
                             )
+                            stare.dispozitive.forEach { dispozitiv ->
+                                PastilaFiltru(
+                                    text = dispozitiv.nume,
+                                    selectata = proprietar == dispozitiv.id,
+                                    laApasare = { proprietar = dispozitiv.id },
+                                )
+                            }
                         }
-                    },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text("Sună") }
+                        // Efectul alegerii, scris langa ea.
+                        val numeProprietar = stare.dispozitive.firstOrNull { it.id == proprietar }?.nume
+                        Text(
+                            text = if (proprietar == null || numeProprietar == null) {
+                                "Alarmele sună pe toate telefoanele din gospodărie."
+                            } else {
+                                "Alarmele sună doar pe $numeProprietar."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+
+                        Text(
+                            stringResource(R.string.fisa_escaladare),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PastilaFiltru(
+                                text = stringResource(R.string.fisa_escaladare_niciodata),
+                                selectata = escaladare == null,
+                                laApasare = { escaladare = null },
+                            )
+                            listOf(15, 30, 60).forEach { minute ->
+                                PastilaFiltru(
+                                    text = stringResource(R.string.fisa_escaladare_minute, minute),
+                                    selectata = escaladare == minute,
+                                    laApasare = { escaladare = minute },
+                                )
+                            }
+                        }
+                        Text(
+                            text = escaladare?.let {
+                                "Dacă doza nu e confirmată în $it min, îngrijitorul primește o alertă."
+                            } ?: "Îngrijitorul nu primește nicio alertă dacă doza nu e confirmată.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
-        }
 
-        Button(
-            onClick = ::salveaza,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp),
-        ) { Text("Salvează fișa") }
+            TitluSectiune("Medic")
+            CardMp {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = medic,
+                        onValueChange = { medic = it },
+                        label = { Text("Medic curant") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = telefon,
+                        onValueChange = { telefon = it },
+                        label = { Text("Telefon medic") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (telefon.isNotBlank()) {
+                        // ACTION_DIAL, nu ACTION_CALL: nu cerem permisiunea de telefonie
+                        // pentru a deschide tastatura de apelare.
+                        ButonSecundar(
+                            text = "Sună",
+                            laApasare = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_DIAL, Uri.parse("tel:${telefon.trim()}"))
+                                    )
+                                }
+                            },
+                            pictograma = Icons.Rounded.Phone,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
 
-        HorizontalDivider()
+            ButonPrincipal(
+                text = "Salvează fișa",
+                laApasare = ::salveaza,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            )
 
-        Text("Tratamente", style = MaterialTheme.typography.titleLarge)
+            TitluSectiune("Tratamente")
 
-        stare.active.forEach { intrare ->
-            CardTratament(intrare, laComutareActiv, laEditareTratament) { deSters = intrare.tratament }
-        }
-
-        if (stare.oprite.isNotEmpty()) {
-            Text("Oprite", style = MaterialTheme.typography.titleMedium)
-            stare.oprite.forEach { intrare ->
+            stare.active.forEach { intrare ->
                 CardTratament(intrare, laComutareActiv, laEditareTratament) { deSters = intrare.tratament }
             }
-        }
 
-        if (stare.active.isEmpty() && stare.oprite.isEmpty()) {
-            Text("Niciun tratament încă.", style = MaterialTheme.typography.bodyLarge)
-        }
+            if (stare.oprite.isNotEmpty()) {
+                TitluSectiune("Oprite")
+                stare.oprite.forEach { intrare ->
+                    CardTratament(intrare, laComutareActiv, laEditareTratament) { deSters = intrare.tratament }
+                }
+            }
 
-        OutlinedButton(
-            onClick = laTratamentNou,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp),
-        ) { Text("Adaugă tratament") }
+            if (stare.active.isEmpty() && stare.oprite.isEmpty()) {
+                Text(
+                    "Niciun tratament încă.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                )
+            }
+
+            ButonSecundar(
+                text = "Adaugă tratament",
+                laApasare = laTratamentNou,
+                pictograma = Icons.Rounded.Add,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 
@@ -286,13 +333,17 @@ fun EcranFisaPersoana(
             title = { Text("Ștergi „${tratament.denumire}”?") },
             text = { Text("Tratamentul și dozele lui viitoare dispar. Acțiunea nu se poate anula.") },
             confirmButton = {
-                TextButton(onClick = {
-                    laStergere(tratament.id)
-                    deSters = null
-                }) { Text("Șterge") }
+                ButonText(
+                    text = "Șterge",
+                    laApasare = {
+                        laStergere(tratament.id)
+                        deSters = null
+                    },
+                    ton = Ton.EROARE,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { deSters = null }) { Text("Renunță") }
+                ButonText(text = "Renunță", laApasare = { deSters = null })
             },
         )
     }
@@ -305,11 +356,8 @@ private fun CardTratament(
     laEditare: (String) -> Unit,
     laCerereStergere: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    CardMp {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -322,25 +370,40 @@ private fun CardTratament(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
+                // Cititorul de ecran trebuie sa stie CE porneste comutatorul,
+                // nu doar ca e pornit.
+                val numeComutator = "${intrare.tratament.denumire}, tratament activ"
                 Switch(
                     checked = intrare.tratament.activ,
                     onCheckedChange = { laComutareActiv(intrare.tratament) },
+                    modifier = Modifier.semantics { contentDescription = numeComutator },
                 )
             }
             Text(descrie(intrare.tratament), style = MaterialTheme.typography.bodyMedium)
+            // Starea se spune si in cuvinte, nu doar prin pozitia comutatorului.
+            if (intrare.tratament.activ) {
+                Eticheta(text = "Activ", ton = Ton.SUCCES, pictograma = Icons.Rounded.Check)
+            } else {
+                Eticheta(text = "Oprit", ton = Ton.NEUTRU)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = { laEditare(intrare.tratament.id) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Modifică") }
+                ButonText(
+                    text = "Modifică",
+                    laApasare = { laEditare(intrare.tratament.id) },
+                    pictograma = Icons.Rounded.Edit,
+                    modifier = Modifier.weight(1f),
+                )
 
                 // Un tratament cu istoric se poate doar opri: stergerea i-ar
                 // ascunde si dozele confirmate din evidenta.
                 if (intrare.poateFiSters) {
-                    TextButton(
-                        onClick = laCerereStergere,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) { Text("Șterge") }
+                    ButonText(
+                        text = "Șterge",
+                        laApasare = laCerereStergere,
+                        pictograma = Icons.Rounded.Delete,
+                        ton = Ton.EROARE,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }

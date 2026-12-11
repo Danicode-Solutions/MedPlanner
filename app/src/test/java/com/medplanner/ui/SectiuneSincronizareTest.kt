@@ -75,7 +75,7 @@ class SectiuneSincronizareTest {
             }
         }
 
-        compose.onNodeWithText("! Ultima încercare a eșuat: fără rețea").assertIsDisplayed()
+        compose.onNodeWithText("Ultima încercare a eșuat: fără rețea").assertIsDisplayed()
     }
 
     @Test

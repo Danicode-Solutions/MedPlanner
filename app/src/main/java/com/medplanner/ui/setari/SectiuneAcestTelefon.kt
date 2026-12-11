@@ -21,6 +21,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.TitluSectiune
 
 data class StareAcestTelefon(
     val nume: String = "Acest telefon",
@@ -37,8 +39,9 @@ fun SectiuneAcestTelefon(
     var nume by remember(stare.nume) { mutableStateOf(stare.nume) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.telefon_titlu), style = MaterialTheme.typography.titleLarge)
-
+        TitluSectiune(stringResource(R.string.telefon_titlu))
+        CardMp {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = nume,
             onValueChange = { nume = it },
@@ -88,5 +91,7 @@ fun SectiuneAcestTelefon(
             },
             style = MaterialTheme.typography.bodyMedium,
         )
+        }
+        }
     }
 }

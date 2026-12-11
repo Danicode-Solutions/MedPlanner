@@ -26,7 +26,7 @@
         <!-- Jumatatea de jos, mai stinsa: fara ea, capsula ar arata ca o simpla
              pastila alungita si si-ar pierde silueta de medicament. -->
         <path
-            android:fillColor="#D6E4F0"
+            android:fillColor="#B4F0E8"
             android:pathData="M54,40 L65,40 A14,14 0 0 1 65,68 L54,68 Z" />
 
     </group>

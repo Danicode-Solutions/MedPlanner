@@ -9,15 +9,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,9 +77,12 @@ fun AlegePoza(
             ActivityResultContracts.PickVisualMedia()
         ) { uri -> uri?.let(laPozaNoua) }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ButonPrincipal(
+                text = stringResource(R.string.poza_fa),
+                pictograma = Pictograme.Camera,
+                modifier = Modifier.fillMaxWidth(),
+                laApasare = {
                     // Fisierul temporar in care scrie camera, prin acelasi
                     // FileProvider ca trimiterea raportului. Sta in photos/ —
                     // calea "poze" din cai_fisiere.xml — nu in cache, fiindca
@@ -103,27 +104,26 @@ fun AlegePoza(
                         camera.launch(it)
                     }
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.poza_fa)) }
-            OutlinedButton(
-                onClick = {
+            )
+            ButonSecundar(
+                text = stringResource(R.string.poza_alege),
+                laApasare = {
                     galerie.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                     )
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.poza_alege)) }
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         // Butonul apare doar cand exista o poza de sters.
         if (pozaCale != null) {
-            TextButton(onClick = laStergere, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.poza_sterge))
-            }
+            ButonText(
+                text = stringResource(R.string.poza_sterge),
+                laApasare = laStergere,
+                pictograma = Icons.Rounded.Delete,
+                ton = Ton.EROARE,
+            )
         }
     }
 }

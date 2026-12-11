@@ -3,15 +3,21 @@ package com.medplanner.ui.setari
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
+import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.ButonSecundar
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
 
 data class StareEcranSincronizare(
     val ultimaRunda: Long? = null,
@@ -50,38 +56,50 @@ fun SectiuneSincronizare(
     acum: Long = System.currentTimeMillis(),
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.sincronizare_titlu), style = MaterialTheme.typography.titleLarge)
-        Text(
-            text = stringResource(R.string.sincronizare_explicatie),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        TitluSectiune(stringResource(R.string.sincronizare_titlu))
+        CardMp {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.sincronizare_explicatie),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
 
-        Text(
-            text = textUltimaSincronizare(stare.ultimaRunda, acum),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+                Text(
+                    text = textUltimaSincronizare(stare.ultimaRunda, acum),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
-        if (stare.deTrimis > 0) {
-            Text(
-                text = stringResource(R.string.sincronizare_de_trimis, stare.deTrimis),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+                if (stare.deTrimis > 0) {
+                    Text(
+                        text = stringResource(R.string.sincronizare_de_trimis, stare.deTrimis),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+
+                if (stare.inLucru) {
+                    Text(
+                        stringResource(R.string.backup_in_lucru),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+
+                ButonSecundar(
+                    text = stringResource(R.string.sincronizare_acum),
+                    laApasare = laSincronizareAcum,
+                    pictograma = Icons.Rounded.Refresh,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         stare.esec?.let {
-            // Semn text, nu doar culoare — regula din spec, sectiunea 8.7.
-            Text("! Ultima încercare a eșuat: $it", style = MaterialTheme.typography.bodyMedium)
+            // Pictograma si tonul insotesc textul, nu il inlocuiesc — regula din
+            // spec, sectiunea 8.7.
+            Banner(
+                text = "Ultima încercare a eșuat: $it",
+                ton = Ton.EROARE,
+                pictograma = Icons.Rounded.Warning,
+            )
         }
-
-        if (stare.inLucru) {
-            Text(stringResource(R.string.backup_in_lucru), style = MaterialTheme.typography.bodyMedium)
-        }
-
-        OutlinedButton(
-            onClick = laSincronizareAcum,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.sincronizare_acum)) }
     }
 }

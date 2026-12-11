@@ -19,6 +19,9 @@ fun ziRelativa(data: LocalDate, azi: LocalDate): String = when (data) {
     else -> FORMAT_ZI.format(data)
 }
 
+/** „miercuri, 10 decembrie" — pentru subtitlul antetului. */
+fun dataLunga(data: LocalDate): String = FORMAT_ZI.format(data)
+
 /** „peste 1 h 30 min", „peste 20 min", „acum". */
 fun durataPanaLa(minute: Long): String = when {
     minute <= 0L -> "acum"

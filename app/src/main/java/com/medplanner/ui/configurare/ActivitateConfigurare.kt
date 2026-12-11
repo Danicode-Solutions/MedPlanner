@@ -8,8 +8,10 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +21,7 @@ import com.medplanner.R
 import com.medplanner.alarm.AutoTestAlarme
 import com.medplanner.alarm.Paza
 import com.medplanner.ui.TemaMedPlanner
+import com.medplanner.ui.comun.FundalEcran
 import com.medplanner.ui.sanatate.ActivitateSanatate
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -41,6 +44,11 @@ class ActivitateConfigurare : ComponentActivity() {
 
         stare = citestePermisiuni(this)
 
+        // Antetul teal se intinde pana sus, ca pe restul ecranelor.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+
         setContent {
             TemaMedPlanner {
                 val cerereNotificari = rememberLauncherForActivityResult(
@@ -50,6 +58,7 @@ class ActivitateConfigurare : ComponentActivity() {
                 val curenta = stare ?: return@TemaMedPlanner
                 val producator = GhidAutostart.producatorCurent()
 
+                FundalEcran {
                 EcranConfigurare(
                     pasi = listOf(
                         PasConfigurare(
@@ -114,6 +123,7 @@ class ActivitateConfigurare : ComponentActivity() {
                     laSanatate = { startActivity(ActivitateSanatate.intent(this)) },
                     laInapoi = ::finish,
                 )
+                }
             }
         }
     }

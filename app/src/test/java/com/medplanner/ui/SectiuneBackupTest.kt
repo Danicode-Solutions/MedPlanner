@@ -83,6 +83,7 @@ class SectiuneBackupTest {
     fun `esecul se afiseaza cu semn text, nu doar cu culoare`() {
         afiseaza(StareBackup.Esuat("Fișierul nu e o arhivă MedPlanner validă."))
 
-        compose.onNodeWithText("! Fișierul nu e o arhivă MedPlanner validă.").assertIsDisplayed()
+        // Bannerul de eroare poarta pictograma si textul mesajului.
+        compose.onNodeWithText("Fișierul nu e o arhivă MedPlanner validă.").assertIsDisplayed()
     }
 }

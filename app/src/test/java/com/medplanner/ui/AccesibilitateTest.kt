@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import com.medplanner.alarm.ContinutAlarma
 import com.medplanner.alarm.RandAlarma
@@ -27,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -132,7 +134,34 @@ class AccesibilitateTest {
             )
         }
 
-        compose.onAllNodesWithText("Am luat").onFirst().assertIsDisplayed()
+        // Ecranul de test are 470dp inaltime — sub pragul de la care actiunile
+        // stau fixe jos —, deci totul deruleaza impreuna. Butoanele trebuie sa
+        // poata fi aduse in ecran, nu taiate dintr-o zona fixa prea inalta.
+        compose.onAllNodesWithText("Am luat").onFirst().performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Amână 15 min").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Sar peste").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp")
+    fun `pe un ecran inalt butoanele alarmei stau fixe jos, fara derulare`() {
+        laScalaDubla {
+            EcranAlarma(
+                continut = ContinutAlarma(
+                    dozaIds = listOf("d1"),
+                    titlu = "Este ora medicamentului",
+                    randuri = listOf(RandAlarma("Maria — Nolpaza, 1 pastilă · După masă", pozaCale = null)),
+                ),
+                amanari = listOf(15, 30),
+                laAmLuatTot = {},
+                laAmanare = {},
+                laSarPeste = {},
+                laConfirmareIndividuala = {},
+            )
+        }
+
+        // Fara performScrollTo: la 800dp, zona de jos e fixa si se vede direct.
+        compose.onNodeWithText("Am luat").assertIsDisplayed()
         compose.onNodeWithText("Amână 15 min").assertIsDisplayed()
         compose.onNodeWithText("Sar peste").assertIsDisplayed()
     }
@@ -152,7 +181,7 @@ class AccesibilitateTest {
         }
 
         // Regula din spec, sectiunea 8.7: nicio informatie doar prin culoare.
-        compose.onNodeWithText("● În așteptare").assertIsDisplayed()
+        compose.onNodeWithText("În așteptare").assertIsDisplayed()
     }
 
     @Test
@@ -227,7 +256,10 @@ class AccesibilitateTest {
             )
         }
 
-        compose.onNodeWithText("Nolpaza").assertIsDisplayed()
-        compose.onNodeWithText("✗ Sărit").assertIsDisplayed()
+        // Antetul, filtrele si statisticile ocupa la scala dubla mai mult decat
+        // fereastra de test: randul se aduce in vizor, ca un deget care
+        // deruleaza. Ce se verifica ramane acelasi — ca nimic nu se rupe.
+        compose.onNodeWithText("Nolpaza").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Sărit").performScrollTo().assertIsDisplayed()
     }
 }

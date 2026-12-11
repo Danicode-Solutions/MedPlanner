@@ -1,17 +1,28 @@
 package com.medplanner.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.medplanner.R
+import com.medplanner.ui.comun.Pictograme
 
 /**
- * Bara de jos afiseaza SI text, nu doar simbol — cerinta de accesibilitate,
+ * Bara de jos afiseaza SI text, nu doar pictograma — cerinta de accesibilitate,
  * nu preferinta estetica.
+ *
+ * Pictograma e o functie, nu o valoare: [Pictograme] se construiesc lenes, iar
+ * un enum le-ar evalua la incarcarea clasei, si in testele de JVM.
  */
-enum class Destinatie(val ruta: String, @StringRes val eticheta: Int, val simbol: String) {
-    AZI("azi", R.string.nav_azi, "◉"),
-    ISTORIC("istoric", R.string.nav_istoric, "▤"),
-    PERSOANE("persoane", R.string.nav_persoane, "☰"),
-    SETARI("setari", R.string.nav_setari, "⚙"),
+enum class Destinatie(
+    val ruta: String,
+    @StringRes val eticheta: Int,
+    val pictograma: () -> ImageVector,
+) {
+    AZI("azi", R.string.nav_azi, { Pictograme.Azi }),
+    ISTORIC("istoric", R.string.nav_istoric, { Pictograme.Istoric }),
+    PERSOANE("persoane", R.string.nav_persoane, { Pictograme.Persoane }),
+    SETARI("setari", R.string.nav_setari, { Icons.Rounded.Settings }),
 }
 
 /** Rute care nu apar in bara de jos. */

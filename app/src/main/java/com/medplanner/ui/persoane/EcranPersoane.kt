@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,14 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,11 +38,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.medplanner.ui.comun.AntetEcran
+import com.medplanner.ui.comun.ButonText
+import com.medplanner.ui.comun.CardMp
 import com.medplanner.ui.comun.Culori
+import com.medplanner.ui.comun.Eticheta
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.comun.StareGoala
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
 
 @Composable
 fun EcranPersoane(
@@ -54,48 +65,53 @@ fun EcranPersoane(
     val active = persoane.filter { it.persoana.activa }
     val arhivate = persoane.filterNot { it.persoana.activa }
 
-    Scaffold(
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { adaugaDeschis = true },
-                text = { Text("Adaugă persoană") },
-                icon = { Text("+") },
-                modifier = Modifier.heightIn(min = 56.dp),
-            )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (persoane.isEmpty()) {
-                item {
-                    Text(
-                        text = "Nicio persoană încă. Adaugă prima ca să poți introduce tratamente.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(top = 32.dp),
-                    )
-                }
-            }
+    Column(modifier = Modifier.fillMaxSize()) {
+        AntetEcran(titlu = "Persoane")
 
-            items(active, key = { it.persoana.id }) { intrare ->
-                CardPersoana(intrare, laApasare) { laArhivare(intrare.persoana.id) }
-            }
-
-            if (arhivate.isNotEmpty()) {
-                item {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                    Text("Arhivate", style = MaterialTheme.typography.titleMedium)
+        // Box, nu Scaffold: Scaffold-ul din activitate se ocupa deja de margini,
+        // iar unul imbricat ar adauga inca o data spatiul barii de stare.
+        Box(modifier = Modifier.weight(1f)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                // Jos, loc pentru butonul plutitor, ca sa nu acopere ultimul card.
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (persoane.isEmpty()) {
+                    item {
+                        StareGoala(
+                            titlu = "Nicio persoană încă.",
+                            text = "Adaugă prima ca să poți introduce tratamente.",
+                            pictograma = Icons.Rounded.Add,
+                        )
+                    }
                 }
-                items(arhivate, key = { it.persoana.id }) { intrare ->
-                    CardPersoana(intrare, laApasare, arhivata = true) {
-                        laReactivare(intrare.persoana.id)
+
+                items(active, key = { it.persoana.id }) { intrare ->
+                    CardPersoana(intrare, laApasare) { laArhivare(intrare.persoana.id) }
+                }
+
+                if (arhivate.isNotEmpty()) {
+                    item {
+                        TitluSectiune("Arhivate")
+                    }
+                    items(arhivate, key = { it.persoana.id }) { intrare ->
+                        CardPersoana(intrare, laApasare, arhivata = true) {
+                            laReactivare(intrare.persoana.id)
+                        }
                     }
                 }
             }
+
+            ExtendedFloatingActionButton(
+                onClick = { adaugaDeschis = true },
+                text = { Text("Adaugă persoană") },
+                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+                    .heightIn(min = 56.dp),
+            )
         }
     }
 
@@ -118,15 +134,12 @@ private fun CardPersoana(
     arhivata: Boolean = false,
     laActiune: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp),
-        onClick = { laApasare(intrare.persoana.id) },
+    CardMp(
+        modifier = Modifier.heightIn(min = 72.dp),
+        laApasare = { laApasare(intrare.persoana.id) },
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PastilaPersoana(
@@ -134,31 +147,42 @@ private fun CardPersoana(
                 culoare = intrare.persoana.culoare,
                 nume = intrare.persoana.nume,
             )
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(intrare.persoana.nume, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = if (arhivata) "arhivată" else rezumat(intrare),
-                    style = MaterialTheme.typography.bodyMedium,
+                if (arhivata) {
+                    Eticheta(text = "arhivată", ton = Ton.NEUTRU)
+                } else {
+                    Text(
+                        text = rezumatDoze(intrare),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (intrare.restante > 0) {
+                        Eticheta(
+                            text = if (intrare.restante == 1) "1 restanță" else "${intrare.restante} restanțe",
+                            ton = Ton.AVERTIZARE,
+                            pictograma = Icons.Rounded.Warning,
+                        )
+                    }
+                }
+                ButonText(
+                    text = if (arhivata) "Reactivează" else "Arhivează",
+                    laApasare = laActiune,
                 )
-            }
-            TextButton(onClick = laActiune, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(if (arhivata) "Reactivează" else "Arhivează")
             }
         }
     }
 }
 
-private fun rezumat(intrare: PersoanaCuRezumat): String = buildString {
+private fun rezumatDoze(intrare: PersoanaCuRezumat): String =
     if (intrare.dozeAzi == 0) {
-        append("Niciun tratament azi")
+        "Niciun tratament azi"
     } else {
-        append("${intrare.luateAzi} din ${intrare.dozeAzi} luate azi")
+        "${intrare.luateAzi} din ${intrare.dozeAzi} luate azi"
     }
-    if (intrare.restante > 0) {
-        append(" · ")
-        append(if (intrare.restante == 1) "1 restanță" else "${intrare.restante} restanțe")
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -182,29 +206,47 @@ private fun DialogAdaugaPersoana(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Text(
+                    text = "Culoarea ajută la recunoașterea persoanei în liste.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 // FlowRow, nu Row: opt cercuri nu incap pe un rand la latimile
                 // uzuale, iar un rand taiat ascunde jumatate din paleta.
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Culori.PALETA.forEach { optiune ->
+                    Culori.PALETA.forEachIndexed { index, optiune ->
+                        // Tinta de 48dp, cercul de 40dp in ea: minimul de
+                        // atingere fara cercuri mai mari decat restul dialogului.
+                        // Fiecare optiune are numele ei — „Culoare" de opt ori
+                        // nu spune nimic cititorului de ecran.
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(Color(optiune))
-                                .border(
-                                    width = if (optiune == culoare) 3.dp else 0.dp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    shape = CircleShape,
+                                .size(48.dp)
+                                .selectable(
+                                    selected = optiune == culoare,
+                                    role = Role.RadioButton,
+                                    onClick = { culoare = optiune },
                                 )
-                                .clickable { culoare = optiune }
                                 .semantics {
-                                    contentDescription =
-                                        if (optiune == culoare) "Culoare selectată" else "Culoare"
+                                    contentDescription = "Culoarea ${index + 1} din ${Culori.PALETA.size}"
                                 },
-                        )
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(optiune))
+                                    .border(
+                                        width = if (optiune == culoare) 3.dp else 0.dp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        shape = CircleShape,
+                                    ),
+                            )
+                        }
                     }
                 }
             }

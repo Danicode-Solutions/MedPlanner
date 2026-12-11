@@ -2,6 +2,7 @@ package com.medplanner.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
@@ -10,29 +11,46 @@ import com.medplanner.data.db.proiectie.DozaCuContext
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.ui.azi.EcranAzi
+import com.medplanner.ui.azi.GardaAtingeriDuble
+import com.medplanner.ui.azi.ProgresZi
 import com.medplanner.ui.azi.StareAzi
+import com.medplanner.ui.azi.grupeFaraRestante
+import com.medplanner.ui.azi.poateConfirmaRapid
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 
 @RunWith(RobolectricTestRunner::class)
 class EcranAziTest {
 
     @get:Rule val compose = createComposeRule()
 
-    private fun dozaContext(id: String, ora: Int): DozaCuContext = DozaCuContext(
+    private val ziua = LocalDate.of(2026, 9, 1)
+
+    private fun laOra(ora: Int, minut: Int = 0): LocalDateTime = ziua.atTime(ora, minut)
+
+    private fun dozaContext(
+        id: String,
+        ora: Int,
+        minut: Int = 0,
+        stare: StareDoza = StareDoza.IN_ASTEPTARE,
+        amanatPanaLa: Long? = null,
+        data: LocalDate = ziua,
+    ): DozaCuContext = DozaCuContext(
         doza = DozaEntity(
             id = id,
             gospodarieId = "g",
             tratamentId = "t",
             persoanaId = "p",
             programatLa = 0L,
-            programatLocal = LocalDateTime.of(2026, 9, 1, ora, 0),
-            stare = StareDoza.IN_ASTEPTARE,
-            amanatPanaLa = null,
+            programatLocal = data.atTime(ora, minut),
+            stare = stare,
+            amanatPanaLa = amanatPanaLa,
             numarAmanari = 0,
             declansatLa = null,
             confirmatLa = null,
@@ -54,6 +72,7 @@ class EcranAziTest {
     private fun randeaza(
         stare: StareAzi,
         laMarcheazaToate: () -> Unit = {},
+        laAmLuatRapid: (DozaCuContext) -> Unit = {},
     ) {
         compose.setContent {
             TemaMedPlanner {
@@ -63,9 +82,182 @@ class EcranAziTest {
                     laApasareDoza = {},
                     laFiltrare = {},
                     laMarcheazaToate = laMarcheazaToate,
+                    laAmLuatRapid = laAmLuatRapid,
+                    dataCurenta = LocalDate.of(2026, 9, 1),
                 )
             }
         }
+    }
+
+    @Test
+    fun `doza din ora urmatoare primeste butonul Am luat pe card`() {
+        var confirmata: String? = null
+        randeaza(
+            stare = StareAzi(aziDupaOra = listOf(LocalTime.of(12, 30) to listOf(dozaContext("d1", 12, 30)))),
+            laAmLuatRapid = { confirmata = it.doza.id },
+        )
+
+        compose.onNodeWithText("Am luat").performClick()
+        assertThat(confirmata).isEqualTo("d1")
+    }
+
+    @Test
+    fun `o a doua apasare imediata pe Am luat nu mai bifeaza nimic`() {
+        var bifari = 0
+        randeaza(
+            stare = StareAzi(aziDupaOra = listOf(LocalTime.of(12, 30) to listOf(dozaContext("d1", 12, 30)))),
+            laAmLuatRapid = { bifari++ },
+        )
+
+        // Pe ecranul real, cardul bifat pleaca si cel de sub el urca sub deget;
+        // a doua atingere ar bifa alta doza. Aici cardul ramane, ca sa se vada
+        // ca apasarea dubla e ignorata.
+        compose.onNodeWithText("Am luat").performClick()
+        compose.onNodeWithText("Am luat").performClick()
+
+        assertThat(bifari).isEqualTo(1)
+    }
+
+    @Test
+    fun `garda lasa o actiune, opreste a doua din pauza, apoi lasa iar`() {
+        var timp = 10_000L
+        val garda = GardaAtingeriDuble(pauzaMs = 1_500L, ceas = { timp })
+
+        assertThat(garda.permite()).isTrue()
+        timp += 300
+        assertThat(garda.permite()).isFalse()
+        timp += 1_500
+        assertThat(garda.permite()).isTrue()
+    }
+
+    @Test
+    fun `dupa Am luat din panou, bifarea rapida imediata e oprita`() {
+        var timp = 10_000L
+        val garda = GardaAtingeriDuble(pauzaMs = 1_500L, ceas = { timp })
+
+        // Panoul dispare pe loc; a doua atingere cade pe lista de sub el.
+        garda.marcheaza()
+        timp += 200
+        assertThat(garda.permite()).isFalse()
+    }
+
+    @Test
+    fun `butonul rapid isi spune medicamentul si persoana cititorului de ecran`() {
+        randeaza(StareAzi(aziDupaOra = listOf(LocalTime.of(12, 30) to listOf(dozaContext("d1", 12, 30)))))
+
+        compose.onNodeWithContentDescription("Am luat Nolpaza, Maria").assertIsDisplayed()
+    }
+
+    @Test
+    fun `doza de diseara nu are buton rapid, se confirma doar din panou`() {
+        randeaza(StareAzi(aziDupaOra = listOf(LocalTime.of(20, 0) to listOf(dozaContext("d1", 20)))))
+
+        compose.onNodeWithText("Am luat").assertDoesNotExist()
+        compose.onNodeWithText("În așteptare").assertIsDisplayed()
+    }
+
+    @Test
+    fun `fereastra rapida tine o ora inainte si oricat dupa`() {
+        val pranz = laOra(12)
+        assertThat(poateConfirmaRapid(dozaContext("a", 8), pranz, esteRestanta = false)).isTrue()
+        assertThat(poateConfirmaRapid(dozaContext("b", 13), pranz, esteRestanta = false)).isTrue()
+        assertThat(poateConfirmaRapid(dozaContext("c", 13, 1), pranz, esteRestanta = false)).isFalse()
+        assertThat(poateConfirmaRapid(dozaContext("d", 20), pranz, esteRestanta = false)).isFalse()
+    }
+
+    @Test
+    fun `fereastra rapida nu trece peste miezul noptii`() {
+        // La 23:30, doza de maine de la 00:15 e la 45 de minute — dar e a zilei de maine.
+        val tarziu = laOra(23, 30)
+        assertThat(
+            poateConfirmaRapid(dozaContext("m", 0, 15, data = ziua.plusDays(1)), tarziu, esteRestanta = false)
+        ).isFalse()
+        assertThat(poateConfirmaRapid(dozaContext("s", 23, 45), tarziu, esteRestanta = false)).isTrue()
+    }
+
+    @Test
+    fun `o doza de ieri ramasa pe ecran peste noapte nu primeste butonul rapid`() {
+        // Ecranul deschis ieri si lasat asa: azi la 07:30, doza de IERI de la 08:00
+        // ar parea, dupa ora singura, sa fie peste o jumatate de ora.
+        val dimineata = laOra(7, 30)
+        assertThat(
+            poateConfirmaRapid(dozaContext("ieri", 8, data = ziua.minusDays(1)), dimineata, esteRestanta = false)
+        ).isFalse()
+    }
+
+    @Test
+    fun `restantele recente au butonul rapid, cele vechi si dozele bifate nu`() {
+        val dimineata = laOra(8)
+        // De aseara de la 21:00: 11 ore, inca rapida.
+        assertThat(
+            poateConfirmaRapid(dozaContext("r1", 21, data = ziua.minusDays(1)), dimineata, esteRestanta = true)
+        ).isTrue()
+        // De ieri dimineata: 24 de ore. „Am luat" acum ar scrie ora de acum pe o
+        // doza de ieri; se rezolva din panou, unde se alege ora.
+        assertThat(
+            poateConfirmaRapid(dozaContext("r2", 8, data = ziua.minusDays(1)), dimineata, esteRestanta = true)
+        ).isFalse()
+        assertThat(
+            poateConfirmaRapid(dozaContext("l", 7, stare = StareDoza.LUATA), dimineata, esteRestanta = false)
+        ).isFalse()
+        assertThat(
+            poateConfirmaRapid(dozaContext("s", 7, stare = StareDoza.SARITA), dimineata, esteRestanta = true)
+        ).isFalse()
+    }
+
+    @Test
+    fun `doza amanata se socoteste de la ora amanarii, nu de la cea programata`() {
+        val utc = ZoneId.of("UTC")
+        val laTrei = laOra(15).atZone(utc).toInstant().toEpochMilli()
+        // Programata la 08:00, amanata pana la 15:00: la pranz nu e inca de luat.
+        val amanata = dozaContext("a", 8, amanatPanaLa = laTrei)
+
+        assertThat(poateConfirmaRapid(amanata, laOra(12), esteRestanta = false, zona = utc)).isFalse()
+        assertThat(poateConfirmaRapid(amanata, laOra(14), esteRestanta = false, zona = utc)).isTrue()
+    }
+
+    @Test
+    fun `o restanta de azi nu apare a doua oara in lista zilei`() {
+        val restanta = dozaContext("d1", 8)
+        val grupe = grupeFaraRestante(
+            StareAzi(
+                restante = listOf(restanta),
+                aziDupaOra = listOf(
+                    LocalTime.of(8, 0) to listOf(restanta),
+                    LocalTime.of(14, 0) to listOf(dozaContext("d2", 14)),
+                ),
+            )
+        )
+
+        // Ora 08:00 ramane fara doze, deci dispare; 14:00 ramane neatinsa.
+        assertThat(grupe.map { it.first }).containsExactly(LocalTime.of(14, 0))
+        assertThat(grupe.single().second.map { it.doza.id }).containsExactly("d2")
+    }
+
+    @Test
+    fun `progresul zilei numara luate si sarite din total`() {
+        val progres = ProgresZi.din(
+            listOf(
+                dozaContext("a", 8, stare = StareDoza.LUATA),
+                dozaContext("b", 12, stare = StareDoza.SARITA),
+                dozaContext("c", 20),
+            )
+        )
+
+        assertThat(progres).isEqualTo(ProgresZi(luate = 1, sarite = 1, total = 3))
+        assertThat(progres.fractie).isWithin(0.001f).of(1f / 3)
+    }
+
+    @Test
+    fun `antetul arata progresul zilei in cuvinte`() {
+        randeaza(
+            StareAzi(
+                aziDupaOra = listOf(LocalTime.of(20, 0) to listOf(dozaContext("d1", 20))),
+                progres = ProgresZi(luate = 2, sarite = 1, total = 4),
+            )
+        )
+
+        compose.onNodeWithText("2 din 4 doze luate azi, 1 sărită").assertIsDisplayed()
     }
 
     @Test

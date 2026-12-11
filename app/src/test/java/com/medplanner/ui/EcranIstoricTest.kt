@@ -54,14 +54,14 @@ class EcranIstoricTest {
 
     @Test
     fun `o doza luata la timp se scrie cu ora confirmarii`() {
-        assertThat(textStare(rand())).isEqualTo("✓ Luat la 08:00")
+        assertThat(textStare(rand())).isEqualTo("Luat la 08:00")
     }
 
     @Test
     fun `o intarziere mare se scrie explicit`() {
         val text = textStare(rand(intarziere = 45, confirmatLa = LocalTime.of(8, 45)))
 
-        assertThat(text).isEqualTo("✓ Luat la 08:45, cu 45 min întârziere")
+        assertThat(text).isEqualTo("Luat la 08:45, cu 45 min întârziere")
     }
 
     @Test
@@ -70,16 +70,16 @@ class EcranIstoricTest {
         // ar face un istoric sanatos sa arate plin de abateri.
         val text = textStare(rand(intarziere = 10, confirmatLa = LocalTime.of(8, 10)))
 
-        assertThat(text).isEqualTo("✓ Luat la 08:10")
+        assertThat(text).isEqualTo("Luat la 08:10")
     }
 
     @Test
     fun `o doza sarita si una restanta se disting in text`() {
         assertThat(textStare(rand(stare = StareDoza.SARITA, confirmatLa = null, intarziere = null)))
-            .isEqualTo("✗ Sărit")
+            .isEqualTo("Sărit")
         assertThat(
             textStare(rand(stare = StareDoza.IN_ASTEPTARE, confirmatLa = null, intarziere = null))
-        ).isEqualTo("● Restanță")
+        ).isEqualTo("Restanță")
         assertThat(
             textStare(
                 rand(
@@ -89,7 +89,7 @@ class EcranIstoricTest {
                     intarziere = null,
                 )
             )
-        ).isEqualTo("● În așteptare")
+        ).isEqualTo("În așteptare")
     }
 
     @Test
@@ -138,7 +138,7 @@ class EcranIstoricTest {
         compose.onNodeWithText("Azi").assertIsDisplayed()
         compose.onNodeWithText("08:00").assertIsDisplayed()
         compose.onNodeWithText("Nolpaza").assertIsDisplayed()
-        compose.onNodeWithText("✓ Luat la 08:00").assertIsDisplayed()
+        compose.onNodeWithText("Luat la 08:00").assertIsDisplayed()
     }
 
     @Test

@@ -6,21 +6,28 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
+import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.ButonSecundar
+import com.medplanner.ui.comun.ButonText
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
 import java.time.LocalDate
 
 /**
@@ -50,35 +57,44 @@ fun SectiuneBackup(
     ) { uri -> uri?.let(laRestaurare) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.backup_titlu), style = MaterialTheme.typography.titleLarge)
-        Text(
-            text = stringResource(R.string.backup_explicatie),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        TitluSectiune(stringResource(R.string.backup_titlu))
+        CardMp {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.backup_explicatie),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
 
-        OutlinedButton(
-            onClick = { alegeUndeSalvez.launch(numeFisier) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.backup_salveaza)) }
+                ButonSecundar(
+                    text = stringResource(R.string.backup_salveaza),
+                    laApasare = { alegeUndeSalvez.launch(numeFisier) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-        OutlinedButton(
-            onClick = { confirmaRestaurarea = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.backup_restaureaza)) }
+                // Restaurarea inlocuieste tot ce e in aplicatie, deci are tonul
+                // actiunilor periculoase.
+                ButonSecundar(
+                    text = stringResource(R.string.backup_restaureaza),
+                    laApasare = { confirmaRestaurarea = true },
+                    ton = Ton.EROARE,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                if (stare is StareBackup.InLucru) {
+                    Text(
+                        text = stringResource(R.string.backup_in_lucru),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
 
         when (stare) {
-            is StareBackup.InLucru -> Text(
-                text = stringResource(R.string.backup_in_lucru),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            is StareBackup.Gata -> Mesaj(stare.mesaj, laInchidereMesaj)
-            // Semn text, nu doar culoare — regula din spec, sectiunea 8.7.
-            is StareBackup.Esuat -> Mesaj("! " + stare.mesaj, laInchidereMesaj)
-            StareBackup.Inactiv -> Unit
+            is StareBackup.Gata -> Mesaj(stare.mesaj, Ton.SUCCES, Icons.Rounded.Check, laInchidereMesaj)
+            // Pictograma si tonul insotesc textul, nu il inlocuiesc — regula din
+            // spec, sectiunea 8.7.
+            is StareBackup.Esuat -> Mesaj(stare.mesaj, Ton.EROARE, Icons.Rounded.Warning, laInchidereMesaj)
+            is StareBackup.InLucru, StareBackup.Inactiv -> Unit
         }
     }
 
@@ -88,26 +104,37 @@ fun SectiuneBackup(
             title = { Text(stringResource(R.string.backup_avertisment_titlu)) },
             text = { Text(stringResource(R.string.backup_avertisment)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmaRestaurarea = false
-                    alegeCeRestaurez.launch(arrayOf("application/zip"))
-                }) { Text(stringResource(R.string.backup_confirma)) }
+                ButonText(
+                    text = stringResource(R.string.backup_confirma),
+                    laApasare = {
+                        confirmaRestaurarea = false
+                        alegeCeRestaurez.launch(arrayOf("application/zip"))
+                    },
+                    ton = Ton.EROARE,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { confirmaRestaurarea = false }) {
-                    Text(stringResource(R.string.confirmare_renunta))
-                }
+                ButonText(
+                    text = stringResource(R.string.confirmare_renunta),
+                    laApasare = { confirmaRestaurarea = false },
+                )
             },
         )
     }
 }
 
 @Composable
-private fun Mesaj(text: String, laInchidere: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text, style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = laInchidere, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.backup_am_inteles))
-        }
-    }
+private fun Mesaj(text: String, ton: Ton, pictograma: ImageVector, laInchidere: () -> Unit) {
+    Banner(
+        text = text,
+        ton = ton,
+        pictograma = pictograma,
+        actiuni = {
+            ButonText(
+                text = stringResource(R.string.backup_am_inteles),
+                laApasare = laInchidere,
+                ton = if (ton == Ton.EROARE) Ton.EROARE else Ton.PRINCIPAL,
+            )
+        },
+    )
 }

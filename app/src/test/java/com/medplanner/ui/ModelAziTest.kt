@@ -128,6 +128,18 @@ class ModelAziTest {
     }
 
     @Test
+    fun `progresul din antet urmareste confirmarile zilei`() = runTest {
+        pregatesteDate()
+        val model = creeazaModel()
+        assertThat(model.stare.value.progres.total).isEqualTo(3)
+        assertThat(model.stare.value.progres.luate).isEqualTo(0)
+
+        servicii.confirma(model.stare.value.restante.single().doza.id)
+
+        assertThat(model.stare.value.progres.luate).isEqualTo(1)
+    }
+
+    @Test
     fun `randurile poarta numele persoanei si al medicamentului`() = runTest {
         persoane.salveaza(persoana(nume = "Maria"))
         servicii.salveazaTratament(tratament.copy(denumire = "Nolpaza", doza = "1 pastila"))
@@ -145,6 +157,29 @@ class ModelAziTest {
         val restante = creeazaModel().stare.value.restante
         assertThat(restante).hasSize(1)
         assertThat(restante.single().doza.programatLocal.toLocalTime()).isEqualTo(LocalTime.of(8, 0))
+    }
+
+    @Test
+    fun `dupa miezul noptii modelul trece la ziua noua cand e recitit`() = runTest {
+        pregatesteDate() // 12:00, 1 septembrie
+        val model = creeazaModel()
+        assertThat(model.stare.value.restante.map { it.doza.programatLocal.toLocalTime() })
+            .containsExactly(LocalTime.of(8, 0))
+
+        // Ecranul ramas deschis peste noapte; a doua zi la pranz revine in fata.
+        ceas.avanseaza(24 * 3600)
+        model.reciteste()
+
+        val stare = model.stare.value
+        // Dozele de ieri nu mai stau in lista zilei, ca „urmeaza"...
+        assertThat(stare.aziDupaOra.flatMap { it.second }.map { it.doza.programatLocal.toLocalDate() })
+            .doesNotContain(LocalDate.of(2026, 9, 1))
+        // ...ci sus, la restante — si cele de la 14:00 si 20:00, care ieri la
+        // pranz inca nu venisera.
+        assertThat(stare.restante.map { it.doza.programatLocal }).containsAtLeast(
+            LocalDateTime.of(2026, 9, 1, 14, 0),
+            LocalDateTime.of(2026, 9, 1, 20, 0),
+        )
     }
 
     @Test
@@ -204,9 +239,10 @@ class ModelAziTest {
     fun `confirmarea retroactiva pastreaza momentul ales, nu momentul apasarii`() = runTest {
         pregatesteDate() // acum e 12:00, restanta e cea de la 08:00
         val model = creeazaModel()
-        val restanta = model.stare.value.restante.single().doza.id
+        val doza = model.stare.value.restante.single().doza
+        val restanta = doza.id
 
-        val rezultat = model.confirmaLaOra(restanta, LocalTime.of(8, 15))
+        val rezultat = model.confirmaLaOra(restanta, doza.programatLocal, LocalTime.of(8, 15))
 
         assertThat(rezultat).isEqualTo(RezultatConfirmare.Reusit)
         val asteptat = LocalDateTime.of(2026, 9, 1, 8, 15).atZone(ZONA_RO).toInstant()
@@ -217,12 +253,47 @@ class ModelAziTest {
     fun `o ora de confirmare din viitor este respinsa`() = runTest {
         pregatesteDate()
         val model = creeazaModel()
-        val restanta = model.stare.value.restante.single().doza.id
+        val doza = model.stare.value.restante.single().doza
+        val restanta = doza.id
 
-        val rezultat = model.confirmaLaOra(restanta, LocalTime.of(23, 0))
+        val rezultat = model.confirmaLaOra(restanta, doza.programatLocal, LocalTime.of(23, 0))
 
         assertThat(rezultat).isEqualTo(RezultatConfirmare.OraInViitor)
         assertThat(db.dozaDao().dupaId(restanta)?.confirmatLa).isNull()
+    }
+
+    /** A doua zi la pranz; restanta de ieri de la 20:00. */
+    private fun dozaDeIeriSeara(model: ModelAzi) =
+        model.stare.value.restante.single { it.doza.programatLocal == LocalDateTime.of(2026, 9, 1, 20, 0) }.doza
+
+    @Test
+    fun `ora aleasa pentru o doza de ieri cade pe ziua de ieri`() = runTest {
+        pregatesteDate()
+        ceas.avanseaza(24 * 3600) // 12:00, 2 septembrie
+        val model = creeazaModel()
+        val doza = dozaDeIeriSeara(model)
+
+        // Inainte, ora se punea pe ziua de AZI: 21:30 de azi e in viitor, deci
+        // refuz — iar o ora mai devreme s-ar fi scris pe ziua gresita.
+        val rezultat = model.confirmaLaOra(doza.id, doza.programatLocal, LocalTime.of(21, 30))
+
+        assertThat(rezultat).isEqualTo(RezultatConfirmare.Reusit)
+        val asteptat = LocalDateTime.of(2026, 9, 1, 21, 30).atZone(ZONA_RO).toInstant()
+        assertThat(db.dozaDao().dupaId(doza.id)?.confirmatLa).isEqualTo(asteptat.toEpochMilli())
+    }
+
+    @Test
+    fun `doza de seara luata dupa miezul noptii se scrie pe ziua urmatoare`() = runTest {
+        pregatesteDate()
+        ceas.avanseaza(24 * 3600) // 12:00, 2 septembrie
+        val model = creeazaModel()
+        val doza = dozaDeIeriSeara(model)
+
+        val rezultat = model.confirmaLaOra(doza.id, doza.programatLocal, LocalTime.of(0, 30))
+
+        assertThat(rezultat).isEqualTo(RezultatConfirmare.Reusit)
+        val asteptat = LocalDateTime.of(2026, 9, 2, 0, 30).atZone(ZONA_RO).toInstant()
+        assertThat(db.dozaDao().dupaId(doza.id)?.confirmatLa).isEqualTo(asteptat.toEpochMilli())
     }
 
     @Test
@@ -267,6 +338,18 @@ class ModelAziTest {
         denumire = "Antialgic",
         program = Program.LaNevoie(intervalMinimMinute = 240, maximZilnic = 2),
     )
+
+    @Test
+    fun `o luare la nevoie nu intra in progresul zilei`() = runTest {
+        pregatesteDate()
+        servicii.salveazaTratament(laNevoie)
+        servicii.inregistreazaLaNevoie(laNevoie.id)
+
+        val progres = creeazaModel().stare.value.progres
+        // Doar cele trei doze programate; luarea la nevoie nu umfla totalul.
+        assertThat(progres.total).isEqualTo(3)
+        assertThat(progres.luate).isEqualTo(0)
+    }
 
     @Test
     fun `am luat acum creeaza o doza deja confirmata`() = runTest {

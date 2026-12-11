@@ -7,11 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.medplanner.data.db.proiectie.DozaCuContext
-import java.time.LocalTime
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
 
 /**
  * Gazduieste starea de interfata a ecranului Azi — ce doza e deschisa in panou.
@@ -22,14 +27,42 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
     val stare by model.stare.collectAsState()
     val avertisment by model.avertismentLaNevoie.collectAsState()
     var dozaDeschisa by remember { mutableStateOf<DozaCuContext?>(null) }
+    // Comuna listei si panoului: panoul dispare pe loc dupa „Am luat", deci a
+    // doua atingere a unei apasari duble cade pe lista de sub el.
+    val garda = remember { GardaAtingeriDuble() }
+
+    // Ora se reciteste la fiecare minut fix: o doza care intra in fereastra de
+    // confirmare rapida isi primeste butonul fara sa astepte alta schimbare.
+    // Doar cat ecranul e in fata; la revenire (telefon deblocat, aplicatie
+    // redeschisa) se reciteste pe loc, nu abia la urmatorul minut fix — iar
+    // modelul isi reciteste restantele. Cand trece miezul noptii, modelul trece
+    // si el la ziua noua.
+    val ciclu = LocalLifecycleOwner.current.lifecycle
+    val acum by produceState(LocalDateTime.now(), ciclu) {
+        ciclu.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            model.reciteste()
+            value = LocalDateTime.now()
+            while (true) {
+                val momentul = LocalDateTime.now()
+                if (momentul.toLocalDate() != value.toLocalDate()) model.reciteste()
+                value = momentul
+                delay(60_000L - System.currentTimeMillis() % 60_000L)
+            }
+        }
+    }
 
     EcranAzi(
         stare = stare,
-        oraCurenta = LocalTime.now(),
+        oraCurenta = acum.toLocalTime(),
+        dataCurenta = acum.toLocalDate(),
         laApasareDoza = { dozaDeschisa = it },
         laFiltrare = model::filtreazaPersoana,
         laMarcheazaToate = { model.marcheazaToateSarite() },
         laAmLuatAcum = { model.amLuatAcum(it) },
+        // Aceeasi scriere ca „Am luat" din panou: trece prin ServiciiDoze, deci
+        // re-armeaza alarma si scade stocul ca oricare confirmare.
+        laAmLuatRapid = { model.confirma(it.doza.id) },
+        garda = garda,
     )
 
     // Avertismentul gardii: doza s-a inregistrat deja, textul doar informeaza.
@@ -49,19 +82,25 @@ fun RutaAzi(model: ModelAzi = hiltViewModel()) {
             amanari = model.setari.amanariDisponibile,
             laInchidere = { dozaDeschisa = null },
             laAmLuat = {
+                garda.marcheaza()
                 model.confirma(doza.doza.id)
                 dozaDeschisa = null
             },
             laAmLuatLaOra = { ora ->
-                model.confirmaLaOra(doza.doza.id, ora).also { rezultat ->
-                    if (rezultat is RezultatConfirmare.Reusit) dozaDeschisa = null
+                model.confirmaLaOra(doza.doza.id, doza.doza.programatLocal, ora).also { rezultat ->
+                    if (rezultat is RezultatConfirmare.Reusit) {
+                        garda.marcheaza()
+                        dozaDeschisa = null
+                    }
                 }
             },
             laAmanare = { minute ->
+                garda.marcheaza()
                 model.amana(doza.doza.id, minute.toLong())
                 dozaDeschisa = null
             },
             laSarPeste = {
+                garda.marcheaza()
                 model.sari(doza.doza.id)
                 dozaDeschisa = null
             },

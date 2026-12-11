@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,7 +24,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.model.Persoana
+import com.medplanner.ui.comun.AntetEcran
+import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.ButonSecundar
+import com.medplanner.ui.comun.ButonText
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.PastilaFiltru
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -46,113 +52,132 @@ fun EcranSetari(
     sectiuneSincronizare: @Composable () -> Unit,
     sectiuneAcestTelefon: @Composable () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(stringResource(R.string.nav_setari), style = MaterialTheme.typography.headlineMedium)
+    Column(modifier = Modifier.fillMaxSize()) {
+        AntetEcran(titlu = stringResource(R.string.nav_setari))
 
-        // Avertismentul sta in capul ecranului, nu ingropat in lista: o
-        // permisiune lipsa inseamna alarme care nu suna.
-        if (permisiuniIncomplete) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // Avertismentul sta in capul ecranului, nu ingropat in lista: o
+            // permisiune lipsa inseamna alarme care nu suna.
+            if (permisiuniIncomplete) {
+                Banner(
+                    text = stringResource(R.string.setari_avertisment_permisiuni),
+                    pictograma = Icons.Rounded.Warning,
+                    actiuni = {
+                        ButonSecundar(
+                            text = stringResource(R.string.configurare_titlu),
+                            laApasare = laConfigurare,
+                            ton = Ton.AVERTIZARE,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
+                )
+            }
+
+            TitluSectiune("Alarme")
+            CardMp {
+                Text(
+                    text = "Cât sună alarma înainte să tacă. După acest timp doza rămâne în așteptare.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                 ) {
-                    Text(
-                        text = "! " + stringResource(R.string.setari_avertisment_permisiuni),
-                        style = MaterialTheme.typography.bodyLarge,
+                    listOf(1, 2, 5, 10).forEach { minute ->
+                        PastilaFiltru(
+                            text = "$minute min",
+                            selectata = durataSunare == minute,
+                            laApasare = { laDurataSunare(minute) },
+                        )
+                    }
+                }
+                // Efectul alegerii, scris langa ea.
+                Text(
+                    text = "Acum: alarma sună $durataSunare min.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            TitluSectiune("Fiabilitate")
+            CardMp {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!permisiuniIncomplete) {
+                        ButonSecundar(
+                            text = stringResource(R.string.configurare_titlu),
+                            laApasare = laConfigurare,
+                            pictograma = Icons.Rounded.Settings,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    ButonSecundar(
+                        text = stringResource(R.string.sanatate_deschide),
+                        laApasare = laSanatate,
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                    FilledTonalButton(
-                        onClick = laConfigurare,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) { Text(stringResource(R.string.configurare_titlu)) }
+                    ButonSecundar(
+                        text = stringResource(R.string.autotest_porneste),
+                        laApasare = laAutoTest,
+                        pictograma = Icons.Rounded.Refresh,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
-        }
 
-        Text("Alarme", style = MaterialTheme.typography.titleLarge)
-        Text(
-            text = "Cât sună alarma înainte să tacă. După acest timp doza rămâne în așteptare.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1, 2, 5, 10).forEach { minute ->
-                FilterChip(
-                    selected = durataSunare == minute,
-                    onClick = { laDurataSunare(minute) },
-                    label = { Text("$minute min") },
-                    modifier = Modifier.heightIn(min = 48.dp),
+            sectiuneAcestTelefon()
+
+            sectiuneSincronizare()
+
+            sectiuneBackup()
+
+            if (arhivate.isNotEmpty()) {
+                TitluSectiune("Persoane arhivate")
+                CardMp {
+                    arhivate.forEach { persoana ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .padding(vertical = 4.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                PastilaPersoana(persoana.initiala, persoana.culoare, persoana.nume)
+                                Text(
+                                    persoana.nume,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            ButonText(
+                                text = "Reactivează",
+                                laApasare = { laReactivare(persoana.id) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            TitluSectiune("Despre")
+            CardMp {
+                Text("MedPlanner $versiune", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "MedPlanner nu oferă consiliere medicală și nu verifică interacțiuni între " +
+                        "medicamente. Este un instrument de evidență și memorie.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
-
-        HorizontalDivider()
-
-        Text("Fiabilitate", style = MaterialTheme.typography.titleLarge)
-        if (!permisiuniIncomplete) {
-            OutlinedButton(
-                onClick = laConfigurare,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.configurare_titlu)) }
-        }
-        OutlinedButton(
-            onClick = laSanatate,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.sanatate_deschide)) }
-        OutlinedButton(
-            onClick = laAutoTest,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.autotest_porneste)) }
-
-        HorizontalDivider()
-        sectiuneAcestTelefon()
-
-        HorizontalDivider()
-        sectiuneSincronizare()
-
-        HorizontalDivider()
-        sectiuneBackup()
-
-        if (arhivate.isNotEmpty()) {
-            HorizontalDivider()
-            Text("Persoane arhivate", style = MaterialTheme.typography.titleLarge)
-            arhivate.forEach { persoana ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    PastilaPersoana(persoana.initiala, persoana.culoare, persoana.nume)
-                    Text(persoana.nume, modifier = Modifier.weight(1f))
-                    TextButton(
-                        onClick = { laReactivare(persoana.id) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) { Text("Reactivează") }
-                }
-            }
-        }
-
-        HorizontalDivider()
-
-        Text("Despre", style = MaterialTheme.typography.titleLarge)
-        Text("MedPlanner $versiune", style = MaterialTheme.typography.bodyMedium)
-        Text(
-            text = "MedPlanner nu oferă consiliere medicală și nu verifică interacțiuni între " +
-                "medicamente. Este un instrument de evidență și memorie.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }

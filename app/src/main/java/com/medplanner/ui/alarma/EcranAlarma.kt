@@ -3,6 +3,7 @@ package com.medplanner.ui.alarma
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,33 +11,40 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.alarm.ContinutAlarma
 import com.medplanner.data.poze.StocarePoze
+import com.medplanner.ui.comun.AntetEcran
+import com.medplanner.ui.comun.ButonPrincipal
+import com.medplanner.ui.comun.ButonSecundar
+import com.medplanner.ui.comun.ButonText
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.Pictograme
+import com.medplanner.ui.comun.Ton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -56,84 +64,110 @@ fun EcranAlarma(
     laSarPeste: () -> Unit,
     laConfirmareIndividuala: (String) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(continut.titlu, style = MaterialTheme.typography.headlineLarge)
+    // Pe un ecran scund — telefon culcat — zona fixa de jos ar lua tot locul,
+    // iar butoanele ei ar iesi taiate din ecran, fara derulare. Atunci totul
+    // deruleaza impreuna, ca nimic sa nu ramana de neatins.
+    val actiuniFixe = LocalConfiguration.current.screenHeightDp >= INALTIME_MINIMA_ACTIUNI_FIXE_DP
+    val derulareComuna = if (actiuniFixe) Modifier else Modifier.verticalScroll(rememberScrollState())
 
-        continut.randuri.forEachIndexed { index, rand ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().then(derulareComuna)) {
+        // Pe un ecran obisnuit, antetul ramane fix sus si deruleaza doar
+        // continutul de sub el.
+        AntetEcran(titlu = continut.titlu)
+
+        Column(
+            modifier = Modifier
+                .then(
+                    if (actiuniFixe) {
+                        Modifier.weight(1f).verticalScroll(rememberScrollState())
+                    } else {
+                        Modifier
+                    }
+                )
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            continut.randuri.forEachIndexed { index, rand ->
+                CardMp {
                     // Mare, nu miniatura. Cineva pe jumatate treaz, la 3
                     // dimineata, cu patru cutii albe pe noptiera, trebuie sa vada
                     // CARE. O miniatura de 48dp n-ar ajuta cu nimic acolo.
                     PozaMare(cale = rand.pozaCale, descriere = rand.text)
 
-                    Row(
-                        modifier = Modifier.heightIn(min = 56.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = rand.text,
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.weight(1f),
+                    Text(
+                        text = rand.text,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                    )
+                    if (continut.dozaIds.size > 1) {
+                        ButonSecundar(
+                            text = stringResource(R.string.alarma_am_luat),
+                            laApasare = { laConfirmareIndividuala(continut.dozaIds[index]) },
+                            pictograma = Icons.Rounded.Check,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                        if (continut.dozaIds.size > 1) {
-                            TextButton(
-                                onClick = { laConfirmareIndividuala(continut.dozaIds[index]) },
-                                modifier = Modifier.heightIn(min = 56.dp),
-                            ) {
-                                Text(stringResource(R.string.alarma_am_luat))
-                            }
-                        }
                     }
                 }
             }
         }
 
-        Spacer(Modifier.heightIn(min = 24.dp))
-
-        Button(
-            onClick = laAmLuatTot,
+        // Pe un ecran obisnuit, actiunile stau fixe jos, in afara zonei care
+        // deruleaza: la font dublu sau cu multe doze, pozele si textul pot
+        // depasi ecranul, dar „Am luat", „Amână" si „Sar peste" raman sub
+        // deget. Cine e pe jumatate treaz nu deruleaza ca sa le caute. Doar pe
+        // un ecran scund (sub pragul de mai sus) deruleaza si ele.
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 64.dp),
+                .background(MaterialTheme.colorScheme.surface)
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
+            ButonPrincipal(
                 text = stringResource(
                     if (continut.dozaIds.size > 1) R.string.alarma_am_luat_tot else R.string.alarma_am_luat
                 ),
-                style = MaterialTheme.typography.titleLarge,
+                laApasare = laAmLuatTot,
+                pictograma = Icons.Rounded.Check,
+                mare = true,
+                modifier = Modifier.fillMaxWidth(),
             )
-        }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            amanari.forEach { minute ->
-                OutlinedButton(
-                    onClick = { laAmanare(minute) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 56.dp),
-                ) {
-                    Text(stringResource(R.string.alarma_amana, minute))
+            // Alaturate, nu una sub alta: zona fixa de jos trebuie sa ramana
+            // scunda, ca poza cutiei sa aiba loc deasupra. Un text rupt pe doua
+            // randuri intr-un buton de 56dp se citeste la fel de bine.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                amanari.forEach { minute ->
+                    ButonSecundar(
+                        text = stringResource(R.string.alarma_amana, minute),
+                        laApasare = { laAmanare(minute) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp),
+                    )
                 }
             }
-        }
 
-        TextButton(
-            onClick = laSarPeste,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.alarma_sar_peste))
+            ButonText(
+                text = stringResource(R.string.alarma_sar_peste),
+                laApasare = laSarPeste,
+                pictograma = Pictograme.Sarit,
+                ton = Ton.NEUTRU,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            )
         }
     }
 }
+
+/** Sub atata inaltime de ecran, actiunile nu mai stau fixe jos, ci deruleaza cu restul. */
+private const val INALTIME_MINIMA_ACTIUNI_FIXE_DP = 520
 
 /**
  * Poza cutiei, mare — nu miniatura — deasupra textului randului.

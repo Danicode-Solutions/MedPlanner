@@ -5,31 +5,42 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
 import com.medplanner.domain.istoric.StatisticiIstoric
 import com.medplanner.domain.model.StareDoza
 import com.medplanner.domain.prezentare.caProcent
-import com.medplanner.ui.comun.BaraCuInapoi
+import com.medplanner.ui.comun.AntetEcran
+import com.medplanner.ui.comun.Banner
+import com.medplanner.ui.comun.ButonPrincipal
+import com.medplanner.ui.comun.CardMp
+import com.medplanner.ui.comun.Eticheta
+import com.medplanner.ui.comun.PastilaFiltru
 import com.medplanner.ui.comun.PastilaPersoana
+import com.medplanner.ui.comun.Pictograme
+import com.medplanner.ui.comun.StareGoala
+import com.medplanner.ui.comun.TitluSectiune
+import com.medplanner.ui.comun.Ton
 import com.medplanner.ui.comun.oraScurta
 import com.medplanner.ui.comun.ziRelativa
 import java.time.LocalDate
@@ -41,20 +52,38 @@ import java.time.LocalDate
  */
 private const val PRAG_INTARZIERE_MINUTE = 15L
 
-/** Starea are semn si text, nu doar culoare — regula din spec, sectiunea 8.7. */
+/**
+ * Starea are text si pictograma, nu doar culoare — regula din spec, sectiunea
+ * 8.7. Textul de aici e cel din eticheta; pictograma o alege [pictograStare].
+ */
 internal fun textStare(rand: RandIstoric): String {
     val ora = rand.confirmatLaOra
     val intarziere = rand.intarziereMinute ?: 0L
 
     return when {
         rand.stare == StareDoza.LUATA && ora != null && intarziere >= PRAG_INTARZIERE_MINUTE ->
-            "✓ Luat la ${oraScurta(ora)}, cu $intarziere min întârziere"
-        rand.stare == StareDoza.LUATA && ora != null -> "✓ Luat la ${oraScurta(ora)}"
-        rand.stare == StareDoza.LUATA -> "✓ Luat"
-        rand.stare == StareDoza.SARITA -> "✗ Sărit"
-        rand.trecuta -> "● Restanță"
-        else -> "● În așteptare"
+            "Luat la ${oraScurta(ora)}, cu $intarziere min întârziere"
+        rand.stare == StareDoza.LUATA && ora != null -> "Luat la ${oraScurta(ora)}"
+        rand.stare == StareDoza.LUATA -> "Luat"
+        rand.stare == StareDoza.SARITA -> "Sărit"
+        rand.trecuta -> "Restanță"
+        else -> "În așteptare"
     }
+}
+
+/** Tonul etichetei de stare: verde pentru luat, galben pentru sarit, rosu pentru restanta. */
+private fun tonStare(rand: RandIstoric): Ton = when {
+    rand.stare == StareDoza.LUATA -> Ton.SUCCES
+    rand.stare == StareDoza.SARITA -> Ton.AVERTIZARE
+    rand.trecuta -> Ton.EROARE
+    else -> Ton.NEUTRU
+}
+
+private fun pictograStare(rand: RandIstoric): ImageVector = when {
+    rand.stare == StareDoza.LUATA -> Icons.Rounded.Check
+    rand.stare == StareDoza.SARITA -> Icons.Rounded.Close
+    rand.trecuta -> Icons.Rounded.Warning
+    else -> Pictograme.Ceas
 }
 
 /**
@@ -87,43 +116,31 @@ fun EcranIstoric(
     laInapoi: (() -> Unit)? = null,
     laRaport: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // Cu bara, cand ecranul e deschis dintr-o fisa; fara, cand e fila din
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Cu sageata, cand ecranul e deschis dintr-o fisa; fara, cand e fila din
         // bara de jos si nu exista un „inapoi".
-        if (laInapoi != null) {
-            BaraCuInapoi(titlu = stringResource(R.string.nav_istoric), laInapoi = laInapoi)
-        }
+        AntetEcran(titlu = stringResource(R.string.nav_istoric), laInapoi = laInapoi)
 
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (laInapoi == null) {
-                Text(
-                    text = stringResource(R.string.nav_istoric),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-            }
-
             if (stare.persoane.size > 1) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = stare.persoanaFiltrata == null,
-                        onClick = { laPersoana(null) },
-                        label = { Text(stringResource(R.string.istoric_toate_persoanele)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                    PastilaFiltru(
+                        text = stringResource(R.string.istoric_toate_persoanele),
+                        selectata = stare.persoanaFiltrata == null,
+                        laApasare = { laPersoana(null) },
                     )
                     stare.persoane.forEach { persoana ->
-                        FilterChip(
-                            selected = stare.persoanaFiltrata == persoana.id,
-                            onClick = { laPersoana(persoana.id) },
-                            label = { Text(persoana.nume) },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                        PastilaFiltru(
+                            text = persoana.nume,
+                            selectata = stare.persoanaFiltrata == persoana.id,
+                            laApasare = { laPersoana(persoana.id) },
                         )
                     }
                 }
@@ -131,20 +148,16 @@ fun EcranIstoric(
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 INTERVALE.forEach { zile ->
-                    FilterChip(
-                        selected = stare.zileInapoi == zile,
-                        onClick = { laInterval(zile) },
-                        label = { Text(stringResource(R.string.istoric_interval, zile)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                    PastilaFiltru(
+                        text = stringResource(R.string.istoric_interval, zile),
+                        selectata = stare.zileInapoi == zile,
+                        laApasare = { laInterval(zile) },
                     )
                 }
             }
 
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
+            CardMp {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     textStatistici(stare.statistici).forEach {
                         Text(it, style = MaterialTheme.typography.bodyLarge)
                     }
@@ -157,34 +170,37 @@ fun EcranIstoric(
                 // nimeni n-ar putea alege, iar mesajul de mai jos ar cere ceva
                 // imposibil.
                 if (stare.persoanaPentruRaport != null) {
-                    Button(onClick = laRaport, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.raport_buton))
-                    }
+                    ButonPrincipal(
+                        text = stringResource(R.string.raport_buton),
+                        laApasare = laRaport,
+                        pictograma = Icons.Rounded.Share,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 } else {
                     // Un raport „pentru toata lumea" n-are sens la medic — fiecare
                     // pacient are propria hartie. De-asta lipsa persoanei nu ascunde
                     // butonul in tacere, ci spune ce lipseste.
-                    Text(
+                    Banner(
                         text = stringResource(R.string.raport_alege_persoana),
-                        style = MaterialTheme.typography.bodyMedium,
+                        ton = Ton.NEUTRU,
+                        pictograma = Icons.Rounded.Info,
                     )
                 }
             }
 
             if (stare.zile.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.istoric_gol),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                StareGoala(titlu = stringResource(R.string.istoric_gol))
             }
 
             stare.zile.forEach { (zi, randuri) ->
-                HorizontalDivider()
-                Text(ziRelativa(zi, azi), style = MaterialTheme.typography.titleMedium)
-                randuri.forEach { Rand(it) }
+                TitluSectiune(ziRelativa(zi, azi))
+                CardMp {
+                    randuri.forEachIndexed { index, rand ->
+                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Rand(rand)
+                    }
+                }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -194,15 +210,28 @@ private fun Rand(rand: RandIstoric) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .heightIn(min = 56.dp)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PastilaPersoana(rand.initiala, rand.culoare, rand.numePersoana)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(rand.denumire, style = MaterialTheme.typography.bodyLarge)
-            Text(rand.dozaText, style = MaterialTheme.typography.bodyMedium)
-            Text(textStare(rand), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                rand.dozaText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Eticheta(
+                text = textStare(rand),
+                ton = tonStare(rand),
+                pictograma = pictograStare(rand),
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
         Text(oraScurta(rand.ora), style = MaterialTheme.typography.titleMedium)
     }

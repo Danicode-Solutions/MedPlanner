@@ -9,12 +9,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -93,10 +104,25 @@ class ActivitatePrincipala : ComponentActivity() {
         // camerei — cate doua megaocteti fiecare — s-ar fi adunat la nesfarsit.
         lifecycleScope.launch { runCatching { curatatorPoze.curata() } }
 
+        // Bara de stare transparenta, cu pictograme deschise: antetul teal al
+        // fiecarui ecran se intinde pana sus, ca in eGestiune3. Pe Android 15+
+        // desenarea de la margine la margine e oricum impusa (targetSdk 36);
+        // asa arata la fel si pe telefoanele mai vechi.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+
         setContent {
             TemaMedPlanner {
                 val navController = rememberNavController()
                 Scaffold(
+                    // Fara spatiu de sus: fiecare ecran are AntetEcran, care isi
+                    // adauga singur inaltimea barei de stare sub fundalul teal.
+                    // Jos, bara de navigatie isi trateaza singura marginea.
+                    // Lateral da: cu telefonul culcat, bara de sistem si
+                    // decupajul camerei stau pe margini si ar acoperi butoane.
+                    contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+                    containerColor = MaterialTheme.colorScheme.background,
                     // Fara asta, tastatura acopera partea de jos a formularelor
                     // si nici derularea n-o mai poate aduce in vizor: incepand
                     // cu Android 15, o aplicatie cu targetSdk 35 sau mai mare
@@ -304,46 +330,86 @@ private fun EcranIstoricCuRaport(
         // PDF — pe un telefon modest poate dura cateva secunde, iar fara semn
         // vizibil utilizatorul apasa butonul a doua oara.
         if (seGenereazaRaport) {
-            Column(
+            Surface(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 6.dp,
             ) {
-                CircularProgressIndicator()
-                Text(stringResource(R.string.raport_se_pregateste))
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator()
+                    Text(stringResource(R.string.raport_se_pregateste))
+                }
             }
         }
     }
 }
+
+private val RUTE_DIN_PERSOANE = setOf(
+    Rute.FISA_PERSOANA,
+    Rute.ISTORIC_PERSOANA,
+    Rute.ASISTENT_NOU,
+    Rute.ASISTENT_EDITARE,
+)
 
 @Composable
 private fun BaraDeJos(navController: NavHostController) {
     val intrare by navController.currentBackStackEntryAsState()
     val rutaCurenta = intrare?.destination?.route
 
-    NavigationBar {
-        Destinatie.entries.forEach { destinatie ->
-            val eticheta = stringResource(destinatie.eticheta)
-            NavigationBarItem(
-                selected = rutaCurenta == destinatie.ruta,
-                onClick = {
-                    navController.navigate(destinatie.ruta) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                icon = {
-                    Text(
-                        text = destinatie.simbol,
-                        modifier = Modifier.semantics { contentDescription = eticheta },
-                    )
-                },
-                label = { Text(eticheta) },
-                alwaysShowLabel = true,
-            )
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
+        ) {
+            Destinatie.entries.forEach { destinatie ->
+                val eticheta = stringResource(destinatie.eticheta)
+                NavigationBarItem(
+                    // Fisa persoanei, istoricul ei si asistentul se deschid
+                    // din fila Persoane, deci ea ramane aprinsa. Altfel, la
+                    // revenirea pe Persoane, s-ar aprinde Istoric si atingerea
+                    // ar parea sa nu fi mers.
+                    selected = rutaCurenta == destinatie.ruta ||
+                        (destinatie == Destinatie.PERSOANE && rutaCurenta in RUTE_DIN_PERSOANE),
+                    onClick = {
+                        if (destinatie == Destinatie.PERSOANE && rutaCurenta in RUTE_DIN_PERSOANE) {
+                            // Fila e deja aprinsa: atingerea duce inapoi la
+                            // lista persoanelor. Navigarea obisnuita ar salva si
+                            // restaura aceeasi stiva, deci n-ar face nimic vizibil.
+                            navController.popBackStack(destinatie.ruta, inclusive = false)
+                        } else {
+                            navController.navigate(destinatie.ruta) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = destinatie.pictograma(),
+                            contentDescription = null,
+                            modifier = Modifier.semantics { contentDescription = eticheta },
+                        )
+                    },
+                    label = { Text(eticheta) },
+                    alwaysShowLabel = true,
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                )
+            }
         }
     }
 }

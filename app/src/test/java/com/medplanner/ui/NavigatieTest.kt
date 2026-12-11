@@ -13,9 +13,9 @@ class NavigatieTest {
     }
 
     @Test
-    fun `fiecare destinatie are eticheta si simbol`() {
+    fun `fiecare destinatie are eticheta si pictograma`() {
         Destinatie.entries.forEach {
-            assertThat(it.simbol).isNotEmpty()
+            assertThat(it.pictograma().name).isNotEmpty()
             assertThat(it.eticheta).isNotEqualTo(0)
         }
     }
