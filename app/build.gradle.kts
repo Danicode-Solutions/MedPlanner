@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,9 +9,29 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Semnarea versiunii publice. Calea cheii si parolele stau in keystore.properties,
+// in radacina proiectului si in afara git-ului (vezi .gitignore). Fara fisier,
+// release iese nesemnat si nu se poate instala: mai bine asa decat semnat cu o
+// cheie gresita, fiindca o aplicatie instalata nu-si mai poate schimba cheia.
+val fisierSemnare = rootProject.file("keystore.properties")
+val semnare = Properties().apply {
+    if (fisierSemnare.exists()) fisierSemnare.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.medplanner"
     compileSdk = 36
+
+    signingConfigs {
+        if (fisierSemnare.exists()) {
+            create("release") {
+                storeFile = file(semnare.getProperty("storeFile"))
+                storePassword = semnare.getProperty("storePassword")
+                keyAlias = semnare.getProperty("keyAlias")
+                keyPassword = semnare.getProperty("keyPassword")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.medplanner"
@@ -24,6 +46,7 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (fisierSemnare.exists()) signingConfig = signingConfigs.getByName("release")
         }
     }
 
