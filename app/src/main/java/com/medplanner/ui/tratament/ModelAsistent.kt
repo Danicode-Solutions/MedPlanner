@@ -26,6 +26,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -63,6 +64,14 @@ class ModelAsistent @Inject constructor(
     )
     val stare: StateFlow<StareAsistent> = _stare
 
+    /** Starea cu care s-a deschis asistentul; la editare, tratamentul incarcat. */
+    private val _stareInitiala = MutableStateFlow(_stare.value)
+
+    /** Adevarat daca utilizatorul a completat sau schimbat ceva: iesirea trebuie confirmata. */
+    val areModificari: StateFlow<Boolean> = combine(_stare, _stareInitiala) { stare, initiala ->
+        areModificari(stare, initiala)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val probleme: StateFlow<List<ProblemaValidare>> = _stare
         .map { valideaza(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -81,7 +90,9 @@ class ModelAsistent @Inject constructor(
 
     private fun incarca(id: String) = viewModelScope.launch {
         val tratament = tratamente.dupaId(id) ?: return@launch
-        _stare.value = dinTratament(tratament)
+        val incarcata = dinTratament(tratament)
+        _stareInitiala.value = incarcata
+        _stare.value = incarcata
         _areIstoric.value = doze.aleTratamentului(id).any { it.stare != StareDoza.IN_ASTEPTARE }
     }
 

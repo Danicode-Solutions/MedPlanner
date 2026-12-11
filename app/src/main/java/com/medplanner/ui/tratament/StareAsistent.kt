@@ -76,6 +76,15 @@ fun etichetaButonInainte(stare: StareAsistent): String {
     return if (completat) "Continuă" else "Sar peste"
 }
 
+/**
+ * S-a schimbat ceva fata de starea cu care s-a deschis asistentul?
+ *
+ * Pasul curent nu conta: sa umbli intre pasi fara sa completezi nimic nu pune
+ * in pericol nicio munca, deci iesirea nu are de ce sa intrebe.
+ */
+fun areModificari(stare: StareAsistent, initiala: StareAsistent): Boolean =
+    stare.copy(pasCurent = initiala.pasCurent) != initiala
+
 /** Pune sau scoate textul invalid al unui camp optional. */
 fun StareAsistent.cuTextInvalid(cheie: String, text: String?): StareAsistent =
     copy(campuriInvalide = if (text == null) campuriInvalide - cheie else campuriInvalide + (cheie to text))

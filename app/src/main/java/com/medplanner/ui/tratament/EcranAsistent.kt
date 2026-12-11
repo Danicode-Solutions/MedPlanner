@@ -1,5 +1,6 @@
 package com.medplanner.ui.tratament
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -78,15 +79,44 @@ fun EcranAsistent(
     eroarePoza: String? = null,
     laEroarePozaVazuta: () -> Unit = {},
     laInchidere: () -> Unit = {},
+    areModificari: Boolean = false,
 ) {
     val total = PasAsistent.entries.size
     val numarPas = stare.pasCurent.ordinal + 1
+
+    // Iesirea din asistent (sageata de sus si butonul Inapoi al sistemului)
+    // intreaba doar cand ar pierde ceva; altfel iese direct. Butonul „Inapoi"
+    // de jos ramane pasul anterior si nu trece pe aici.
+    var confirmaIesirea by remember { mutableStateOf(false) }
+    val cereIesirea = { if (areModificari) confirmaIesirea = true else laInchidere() }
+    BackHandler(enabled = areModificari && !confirmaIesirea) { confirmaIesirea = true }
+
+    if (confirmaIesirea) {
+        AlertDialog(
+            onDismissRequest = { confirmaIesirea = false },
+            title = { Text("Renunți la modificări?") },
+            text = { Text("Ce ai completat până acum nu se salvează și se pierde.") },
+            confirmButton = {
+                ButonText(
+                    text = "Renunță la modificări",
+                    laApasare = {
+                        confirmaIesirea = false
+                        laInchidere()
+                    },
+                    ton = Ton.EROARE,
+                )
+            },
+            dismissButton = {
+                ButonText(text = "Continuă completarea", laApasare = { confirmaIesirea = false })
+            },
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Antetul ramane fix sus, cu progresul pasilor; doar pasul deruleaza.
         AntetEcran(
             titlu = if (stare.idExistent != null) "Modifică tratamentul" else "Tratament nou",
-            laInapoi = laInchidere,
+            laInapoi = cereIesirea,
         ) {
             BaraProgresAntet(
                 fractie = numarPas / total.toFloat(),

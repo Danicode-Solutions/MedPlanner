@@ -16,6 +16,7 @@ fun RutaAsistent(
     val probleme by model.probleme.collectAsState()
     val areIstoric by model.areIstoric.collectAsState()
     val eroarePoza by model.eroarePoza.collectAsState()
+    val areModificari by model.areModificari.collectAsState()
 
     EcranAsistent(
         stare = stare,
@@ -33,5 +34,6 @@ fun RutaAsistent(
         eroarePoza = eroarePoza,
         laEroarePozaVazuta = model::eroarePozaVazuta,
         laInchidere = { navController.popBackStack() },
+        areModificari = areModificari,
     )
 }
