@@ -45,6 +45,7 @@ import com.medplanner.domain.model.Persoana
 import com.medplanner.domain.model.RelatieMasa
 import com.medplanner.domain.model.TiparZile
 import com.medplanner.domain.prezentare.descrie
+import com.medplanner.domain.prezentare.etichetaRelatieMasa
 import com.medplanner.ui.comun.AlegePoza
 import com.medplanner.ui.comun.AntetEcran
 import com.medplanner.ui.comun.Banner
@@ -859,13 +860,7 @@ private fun numeTerminare(alegere: AlegereTerminare): String = when (alegere) {
     AlegereTerminare.DUPA_N_ZILE -> "Un număr de zile"
 }
 
-private fun numeRelatie(relatie: RelatieMasa): String = when (relatie) {
-    RelatieMasa.INDIFERENT -> "Indiferent"
-    RelatieMasa.INAINTE_MASA -> "Înainte de masă"
-    RelatieMasa.IN_TIMPUL_MESEI -> "În timpul mesei"
-    RelatieMasa.DUPA_MASA -> "După masă"
-    RelatieMasa.PE_STOMACUL_GOL -> "Pe stomacul gol"
-}
+private fun numeRelatie(relatie: RelatieMasa): String = etichetaRelatieMasa(relatie)
 
 private fun numeZi(zi: DayOfWeek): String = when (zi) {
     DayOfWeek.MONDAY -> "Lu"
