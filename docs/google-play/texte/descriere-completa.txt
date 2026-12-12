@@ -1,0 +1,36 @@
+MedPlanner te ajută să ții evidența tratamentelor tale și ale celor de care ai grijă: părinți, bunici, copii. Adaugi persoana, adaugi medicamentul, iar telefonul sună la ora fiecărei doze.
+
+ALARMA, PARTEA CARE CONTEAZĂ
+• Sună pe tot ecranul, cu sunet, și când telefonul e blocat.
+• Arată poza cutiei de medicament, ca să o alegi pe cea potrivită dintre mai multe asemănătoare, chiar și noaptea.
+• Răspunzi cu „Am luat”, „Amână 15 min”, „Amână 30 min” sau „Sar peste”.
+• La prima pornire, aplicația te poartă prin setările telefonului de care depinde alarma: alarme exacte, notificări, ecran plin, „Nu deranjați”, optimizarea bateriei și pornirea automată, cu instrucțiuni pentru Samsung, Xiaomi, Huawei și alții.
+• Ecranul „Sănătatea alarmelor” arată fiecare alarmă armată și declanșată, cu întârzierea ei, și are un auto-test.
+
+TRATAMENTE PENTRU TOATĂ FAMILIA
+• O fișă pentru fiecare persoană: alergii, diagnostic, observații și medicul curant, cu buton de apel.
+• La ore fixe (în fiecare zi, în anumite zile sau la N zile), la fiecare N ore sau „la nevoie”, cu interval minim între doze și număr maxim pe zi.
+• Relația cu masa: înainte, în timpul mesei, după masă sau pe stomacul gol.
+• Durata: fără termen, până la o dată sau un număr de zile.
+• Stocul de pastile scade la fiecare doză, iar aplicația te anunță din timp când medicamentul e pe terminate.
+• Înainte să salvezi, vezi tratamentul spus în cuvinte simple și următoarele doze.
+
+AZI
+• Întâi dozele restante, apoi cronologia zilei.
+• Confirmi o doză cu o atingere, o sari sau o bifezi mai târziu.
+• Dozele neconfirmate nu dispar singure.
+
+ISTORIC ȘI RAPORT PENTRU MEDIC
+• Aderența pe 7, 30 sau 90 de zile, spusă în propoziții, pentru fiecare persoană.
+• Un raport PDF pe care îl trimiți medicului prin e-mail sau prin aplicația de mesaje.
+
+DATELE TALE RĂMÂN PE TELEFON
+• Fără cont, fără reclame, fără abonament.
+• Aplicația nu are acces la internet. Nimic nu pleacă de pe telefon decât dacă trimiți tu un raport sau salvezi un backup.
+• Backup cu toate datele, inclusiv pozele, într-un fișier ales de tine, și restaurare din el.
+
+GRATUIT, CU COD DESCHIS
+MedPlanner este software liber, sub licența GNU GPL v3. Codul sursă: github.com/Danicode-Solutions/MedPlanner
+
+IMPORTANT
+MedPlanner este un instrument de evidență și memorie, nu un dispozitiv medical. Nu oferă sfaturi medicale și nu verifică interacțiunile dintre medicamente. Urmează întotdeauna indicațiile medicului și ale farmacistului.

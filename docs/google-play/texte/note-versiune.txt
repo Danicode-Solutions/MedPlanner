@@ -1,0 +1,5 @@
+Prima versiune pe Google Play.
+• Alarme pe tot ecranul, cu poza cutiei, și pe telefonul blocat
+• Tratamente la ore fixe, la N ore sau la nevoie, pentru toată familia
+• Ecranul Azi, istoric cu aderența și raport PDF pentru medic
+• Backup și restaurare, inclusiv pozele

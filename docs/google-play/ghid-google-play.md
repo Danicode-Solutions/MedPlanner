@@ -1,0 +1,286 @@
+# Publicarea MedPlanner pe Google Play — ghid pas cu pas
+
+Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`). Google schimbă des numele butoanelor din Play Console; mai jos apar numele în română și, între paranteze, în engleză, ca să le găsești în oricare limbă.
+
+## Ce e în folderul acesta
+
+| Fișier | La ce folosește |
+|---|---|
+| `texte/titlu.txt` | Numele aplicației în magazin (30/30 caractere) |
+| `texte/descriere-scurta.txt` | Descrierea scurtă (76/80) |
+| `texte/descriere-completa.txt` | Descrierea completă (2455/4000) |
+| `texte/note-versiune.txt` | Ce e nou în versiune (267/500) |
+| `imagini/iconita-512.png` | Iconița din magazin, 512 x 512 |
+| `imagini/imagine-prezentare-1024x500.png` | Imaginea de prezentare (feature graphic) |
+| `imagini/telefon-1-…` până la `telefon-8-…` | Cele 8 capturi de telefon, 1080 x 1920, în ordinea în care se urcă |
+| `../politica-confidentialitate.md` | Politica de confidențialitate (RO + EN), cerută de Google |
+
+Clipul pentru declarația de alarmă (pasul 4.12) e în `D:\Proiecte\MedPlannerVideo\out\declaratie-alarma.mp4`. Imaginile se refac cu `node D:/Proiecte/MedPlannerVideo/magazin/genereaza.mjs`.
+
+## 1. Ce e decis și ce verifici înainte
+
+### 1.1 Cheia de semnare: cheia ta existentă (decis 12 decembrie 2026)
+
+La prima versiune, Play Console te întreabă cine semnează aplicația pentru utilizatori. Alegerea nu se mai poate schimba pentru instalările existente. Am ales **cheia ta existentă**, cea cu care sunt semnate versiunile din GitHub: aceeași aplicație oriunde ar fi instalată, iar un utilizator trece de la GitHub la Play fără să-și piardă datele. (Varianta implicită, o cheie nouă generată de Google, i-ar fi obligat pe cei cu versiunea din GitHub să dezinstaleze și să restaureze din backup.)
+
+Pașii, la prima versiune (pasul 8.1 sau 8.2), înainte de încărcarea AAB-ului:
+
+1. Pe pagina versiunii, la **Semnarea aplicațiilor de către Google Play** (Play App Signing), apeși **Alege cheia de semnare** (Choose signing key) > **Folosește o altă cheie** (Use a different key) > **Exportă și încarcă o cheie dintr-un depozit Java** (Export and upload a key from Java keystore). Dacă nu apare la versiune, o găsești în **Testează și lansează > Configurare > Integritatea aplicației** (Test and release > Setup > App integrity).
+2. Descarci de acolo **unealta PEPK** (`pepk.jar`) și **cheia publică de criptare** (`encryption_public_key.pem`), în același folder, de exemplu `D:\Chei\pepk\`.
+3. Play Console îți afișează comanda exactă; o copiezi de acolo. Arată ca mai jos, cu Java din Android Studio. Calea fișierului cheii și aliasul le iei din `keystore.properties` (rândurile `storeFile` și `keyAlias`; calea din `storeFile` e relativă la folderul `app`):
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\java.exe" -jar D:\Chei\pepk\pepk.jar --keystore=<calea fișierului .jks> --alias=<keyAlias> --output=D:\Chei\pepk\cheie-criptata.zip --include-cert --rsa-aes-encryption --encryption-key-path=D:\Chei\pepk\encryption_public_key.pem
+   ```
+
+   Unealta îți cere parola depozitului și parola cheii; le tastezi tu, nu le pune în comandă.
+4. Încarci `cheie-criptata.zip` în Play Console și salvezi.
+5. La întrebarea despre **cheia de încărcare** (upload key) folosești aceeași cheie: AAB-ul din pasul 2 e deja semnat cu ea, deci nu mai e nimic de făcut.
+
+Păstrează fișierul cheii și parolele în două locuri sigure, în afara calculatorului. Google are de acum o copie a cheii de semnare, deci Play merge mai departe și dacă o pierzi tu; versiunile din GitHub însă nu se mai pot actualiza fără ea.
+
+### 1.2 Fără `USE_EXACT_ALARM` (făcut în versiunea 0.2.1)
+
+Google permite `USE_EXACT_ALARM` doar aplicațiilor de tip ceas deșteptător, cronometru sau calendar, așa că am scos-o din manifest. A rămas `SCHEDULE_EXACT_ALARM`, care nu cere formular la recenzie.
+
+Ce înseamnă pentru utilizator: pe Android 14+, după instalare, alarmele exacte sunt oprite până le pornește el din ecranul de configurare, la pasul „Alarme exacte” (marcat „De făcut”). Până atunci alarma se armează cât de exact permite telefonul: exact, dacă aplicația e scutită de optimizarea bateriei, altfel cu o întârziere de până la o oră. În clipa în care omul dă permisiunea, aplicația re-armează alarma ca alarmă de ceas, fără alt pas. Pe Android 12 și 13 permisiunea e dată la instalare.
+
+Am găsit și reparat la proba pe emulator (Android 14) o problemă care exista și în 0.2.0: fără această permisiune, butonul „Pornește proba” din configurare închidea aplicația, iar armarea unei doze putea eșua la fel. Acum nu mai crapă.
+
+### 1.3 Tipul contului de dezvoltator
+
+- **Cont personal creat după 13 noiembrie 2023**: înainte de publicarea pentru toată lumea, Google cere un **test închis cu cel puțin 12 testeri, înscriși continuu 14 zile**. Abia apoi poți cere acces la producție (pasul 8.3).
+- **Cont de organizație** (cu număr D-U-N-S) sau cont personal mai vechi: poți publica direct în producție, după recenzie.
+
+Verifici în Play Console > Setări > Detaliile contului de dezvoltator (Account details).
+
+## 2. Construiești pachetul pentru Play
+
+Google primește doar **AAB** (Android App Bundle), nu APK. În PowerShell:
+
+```powershell
+& D:\Proiecte\MedPlanner\gradlew.bat -p D:\Proiecte\MedPlanner bundleRelease
+```
+
+Fișierul iese în `D:\Proiecte\MedPlanner\app\build\outputs\bundle\release\app-release.aab`, semnat cu cheia din `keystore.properties`. Probat pe 12 decembrie 2026: construirea trece, iar `jarsigner -verify` confirmă semnătura.
+
+La fiecare versiune nouă urcată în Play, `versionCode` din `app/build.gradle.kts` trebuie să crească (Play refuză un număr folosit deja).
+
+## 3. Creezi aplicația
+
+Play Console > **Toate aplicațiile (All apps) > Creează o aplicație (Create app)**:
+
+| Câmp | Ce completezi |
+|---|---|
+| Numele aplicației | conținutul din `texte/titlu.txt` |
+| Limba prestabilită | **Română – ro-RO** |
+| Aplicație sau joc | **Aplicație (App)** |
+| Gratuită sau contra cost | **Gratuită (Free)** — atenție, o aplicație gratuită nu mai poate deveni cu plată |
+| Declarații | bifezi ambele: respectarea Politicilor programului pentru dezvoltatori și legile SUA privind exportul |
+
+Apeși **Creează aplicația**. Ajungi în tabloul de bord (Dashboard), care are o listă „Configurează aplicația” (Set up your app). Iei pe rând secțiunile de mai jos.
+
+## 4. Conținutul aplicației (App content)
+
+Le găsești în **Politică și programe > Conținutul aplicației** (Policy and programs > App content). Fiecare secțiune se salvează separat.
+
+### 4.1 Politica de confidențialitate (Privacy policy)
+
+URL:
+
+```
+https://github.com/Danicode-Solutions/MedPlanner/blob/main/docs/politica-confidentialitate.md
+```
+
+Adresa de contact din politică e `contact@danicode.com`, iar fișierul e publicat pe `main`. Înainte să pui URL-ul, deschide-l într-o fereastră privată: pagina trebuie să se vadă fără cont GitHub.
+
+### 4.2 Accesul la aplicație (App access)
+
+Bifezi **Toate funcțiile sunt disponibile fără acces special** (All functionality is available without special access). MedPlanner nu are cont și nici parolă.
+
+### 4.3 Reclame (Ads)
+
+**Nu, aplicația mea nu conține reclame** (No, my app does not contain ads).
+
+### 4.4 Evaluarea conținutului (Content rating)
+
+Pornești chestionarul (Start questionnaire):
+
+1. Adresa de e-mail pentru certificatul de evaluare: a ta.
+2. Categoria: **Toate celelalte tipuri de aplicații** (All Other App Types). Nu e joc, nu e rețea socială, nu e magazin sau streaming.
+3. La toate întrebările răspunzi **Nu**:
+   - violență, frică, conținut sexual, limbaj vulgar, umor grosolan: Nu;
+   - substanțe controlate (droguri ilegale, alcool, tutun): **Nu** — medicamentele obișnuite nu intră aici;
+   - jocuri de noroc: Nu;
+   - utilizatorii pot comunica sau schimba conținut între ei: Nu;
+   - aplicația arată locația utilizatorului altor persoane: Nu;
+   - cumpărături digitale în aplicație: Nu;
+   - acces nerestricționat la internet / browser: Nu.
+4. Salvezi, apoi **Trimite** (Submit). Rezultatul așteptat: PEGI 3, ESRB Everyone, adică pentru toate vârstele.
+
+### 4.5 Publicul țintă și conținutul (Target audience and content)
+
+- Grupele de vârstă: bifezi doar **18 ani și peste** (18 and over). Aplicația e pentru adulți care gestionează tratamente; o grupă de sub 13 ani ar aduce regulile pentru aplicații de copii.
+- „Pagina ar putea atrage copiii, fără intenție?” (Could your store listing unintentionally appeal to children?): **Nu**.
+
+### 4.6 Aplicații de știri (News apps)
+
+**Nu**.
+
+### 4.7 Siguranța datelor (Data safety)
+
+Prima întrebare: **Aplicația colectează sau trimite vreunul dintre tipurile de date cerute?** (Does your app collect or share any of the required user data types?) → **Nu**.
+
+De ce e corect, dacă te întreabă cineva:
+
+- Aplicația nu are permisiunea `INTERNET` (verificat în manifestul final al versiunii release). Datele stau în baza ei de date de pe telefon; Google numește „colectare” doar datele trimise de pe telefon.
+- Raportul PDF pleacă doar când utilizatorul apasă „Raport pentru medic” și alege singur aplicația și destinatarul. Google exceptează explicit transferurile pornite de utilizator, pe care acesta se așteaptă să le facă.
+- Backup-ul e un fișier scris unde alege utilizatorul; aplicația nu-l trimite nicăieri.
+
+Formularul se încheie cu rezumatul „Nu se colectează date” / „Nu se partajează date”. Trimiți.
+
+### 4.8 Aplicații guvernamentale (Government apps)
+
+**Nu**.
+
+### 4.9 Funcții financiare (Financial features)
+
+**Aplicația mea nu oferă funcții financiare** (My app doesn't provide any financial features).
+
+### 4.10 Aplicații de sănătate (Health apps)
+
+Din lista de funcții bifezi doar, la secțiunea Medical: **Gestionarea medicației și a tratamentului** (Medication and Treatment Management). Google o descrie ca aplicații pentru programul medicamentelor, inclusiv mementouri.
+
+Nu bifezi „Aplicații care sunt dispozitive medicale” (Medical Device Apps): MedPlanner nu e dispozitiv medical și nu e reglementat ca atare.
+
+### 4.11 ID-ul de publicitate (Advertising ID)
+
+„Aplicația folosește ID-ul de publicitate?” → **Nu**.
+
+### 4.12 Declarațiile de permisiuni
+
+Apar abia după ce încarci primul AAB (pasul 8.1), fiindcă Google citește permisiunile din pachet. Le găsești tot în Conținutul aplicației sau ca avertisment pe pagina versiunii. Google le citește în engleză, deci textele de mai jos sunt în engleză.
+
+**a) Serviciu în prim-plan (Foreground service permissions)**
+
+Tipul: **Special use**. Câmpurile:
+
+Descrierea funcției (description):
+
+```
+MedPlanner is a medication alarm app. When a dose is due, the alarm set with AlarmManager.setAlarmClock() starts this foreground service. The service plays the alarm sound, vibrates and shows a full-screen alarm over the lock screen with a photo of the medicine box, so the user takes the right medicine on time. It runs only while an alarm is ringing and stops as soon as the user taps "Am luat" (Taken), "Amână" (Snooze) or "Sar peste" (Skip), or after the ringing time set in the app.
+```
+
+Impactul dacă sistemul o amână sau o întrerupe (user impact if deferred / interrupted):
+
+```
+The alarm would not ring, or would stop ringing, and the user could miss or delay a medication dose. This is the core function of the app.
+```
+
+Linkul spre video (video link): urci `D:\Proiecte\MedPlannerVideo\out\declaratie-alarma.mp4` pe YouTube ca **Nelistat** (Unlisted) și pui linkul. Clipul are 36 de secunde: telefon blocat la 07:59, alarma pe tot ecranul la 08:00 cu poza cutiei, „Am luat”, apoi ecranul Azi cu doza bifată.
+
+**b) Intenții pe tot ecranul (Full-screen intent)**
+
+Alegi că funcția principală a aplicației este **setarea alarmelor** (alarm). Dacă Google nu acceptă, aplicația nu se strică: pe Android 14+ pasul „Ecran plin” din configurare îi cere utilizatorului permisiunea.
+
+**c) Alarme exacte (Exact alarm)**
+
+Nu apare: versiunea 0.2.1 nu mai are `USE_EXACT_ALARM` (vezi 1.2), iar `SCHEDULE_EXACT_ALARM` nu cere declarație.
+
+**d) Scutirea de optimizarea bateriei** (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)
+
+Nu are formular. Politica Google o permite când funcția principală ar suferi fără ea; la MedPlanner alarma e funcția principală, iar pasul e explicat în aplicație. Dacă Google o contestă, soluția e o modificare mică: butonul deschide ecranul general de baterie (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), care nu cere permisiunea.
+
+## 5. Pagina din magazin (Main store listing)
+
+**Creștere > Prezența în magazin > Pagina principală din magazin** (Grow users > Store presence > Main store listing).
+
+| Câmp | Ce pui |
+|---|---|
+| Numele aplicației | `texte/titlu.txt` |
+| Descriere scurtă | `texte/descriere-scurta.txt` |
+| Descriere completă | `texte/descriere-completa.txt` |
+| Pictograma aplicației | `imagini/iconita-512.png` |
+| Imaginea de prezentare | `imagini/imagine-prezentare-1024x500.png` |
+| Videoclip (opțional) | linkul YouTube al filmului de prezentare, dacă e public sau nelistat |
+| Capturi de ecran pentru telefon | `imagini/telefon-1-alarma.png` … `telefon-8-configurare.png`, în ordine |
+| Tabletă, Chromebook, ceas | le lași goale (nu sunt obligatorii) |
+
+Copierea textelor: deschizi fișierul `.txt`, Ctrl+A, Ctrl+C. Nu le copia din acest ghid: aici nu sunt.
+
+Ce arată capturile, în ordine: alarma pe ecran plin cu poza cutiei; ecranul Azi; orele din asistent; rezumatul tratamentului; poza cutiei; fișa persoanei cu stocul; istoricul cu raportul; configurarea alarmelor. Primele trei se văd fără derulare, deci alarma e prima.
+
+## 6. Setările magazinului (Store settings)
+
+**Creștere > Prezența în magazin > Setările magazinului**:
+
+- Categoria aplicației: **Aplicație**, categoria **Medicină** (Medical).
+- Etichete (Tags): alegi din lista Google până la 5 dintre cele mai apropiate de mementouri pentru medicamente și urmărirea tratamentului.
+- Adresa de e-mail: `contact@danicode.com` (obligatorie, **apare public** pe pagina aplicației; e aceeași din politica de confidențialitate).
+- Site web: `https://github.com/Danicode-Solutions/MedPlanner`
+- Telefon: opțional, îl poți lăsa gol.
+
+În Uniunea Europeană, Google cere și declarația de **comerciant** (trader status, Digital Services Act), la nivel de cont. Dacă ești comerciant, adresa și telefonul tău apar public. O aplicație gratuită, fără reclame și fără vânzări, publicată ca proiect personal, nu e de regulă activitate de comerț; dacă publici prin firmă, probabil ești comerciant. Dacă ai dubii, întreabă contabilul.
+
+## 7. Țări și preț
+
+**Producție > Țări / regiuni** (Production > Countries / regions): **toate țările**. Aplicația e doar în română, dar românii din Italia, Spania, Germania sau Marea Britanie au telefoane din țara în care trăiesc și altfel n-ar găsi-o. Poți restrânge oricând.
+
+Prețul: gratuit (ales la pasul 3).
+
+## 8. Testare și publicare
+
+### 8.1 Testare internă (opțional, dar util)
+
+**Testare > Testare internă > Creează o versiune** (Testing > Internal testing > Create new release):
+
+1. Dacă e prima versiune: întâi cheia de semnare, pașii de la 1.1. Apoi încarci `app-release.aab`.
+2. Numele versiunii: se completează singur (`3 (0.2.1)`); îl poți lăsa.
+3. Notele versiunii: din `texte/note-versiune.txt`, între etichetele `<ro-RO>` și `</ro-RO>` pe care Play le pune singur.
+4. Testerii: o listă de e-mailuri (conturi Google), până la 100. Le trimiți linkul de înscriere.
+
+Testarea internă ajunge la testeri în câteva minute și îți arată pe un telefon real exact ce va primi lumea, inclusiv ecranul de configurare a permisiunilor.
+
+### 8.2 Test închis — obligatoriu pentru cont personal nou
+
+**Testare > Testare închisă** (Closed testing): creezi un canal, încarci același AAB, adaugi lista de testeri.
+
+- Ai nevoie de **cel puțin 12 testeri**, înscriși **continuu 14 zile** în momentul în care ceri accesul la producție. Ca să ai rezervă, ia 14–15 oameni.
+- Fiecare tester: deschide linkul de înscriere, apasă „Devino tester”, instalează din Play și ține aplicația instalată toată perioada. Cine se retrage înainte de 14 zile nu mai contează.
+- Testul deschis (open testing) **nu** se socotește.
+- Cere-le să folosească aplicația de-adevăratelea (un tratament real sau de probă, o alarmă care sună) și să-ți scrie ce nu înțeleg. Google întreabă exact asta la pasul următor.
+
+Testul închis trece și el prin recenzie (de regulă câteva zile), deci toate secțiunile de la pașii 4–6 trebuie completate înainte.
+
+### 8.3 Cererea de acces la producție
+
+După cele 14 zile apare pe tabloul de bord **Solicită acces la producție** (Apply for production). Răspunsuri de pornire, de adaptat la ce s-a întâmplat în test:
+
+- Cum ai găsit testerii: *familie, prieteni și cunoscuți care au grijă de tratamentele părinților.*
+- Cât de ușor a fost: *ușor; le-am trimis linkul de înscriere.*
+- Ce feedback ai primit și ce ai schimbat: *scrii ce ți-au spus și ce ai reparat; dacă n-ai schimbat nimic, spui de ce.*
+- Publicul țintă: *adulți din România și diaspora care gestionează tratamentele lor sau ale familiei, adesea copii adulți care au grijă de părinți în vârstă.*
+- Ce valoare aduce: *alarme care sună sigur la ora dozei, cu poza cutiei, istoric și raport pentru medic; fără cont, fără reclame, datele rămân pe telefon.*
+- Câte instalări estimezi în primul an: *o estimare cinstită, de exemplu sub 1.000.*
+
+Răspunsul vine de obicei în câteva zile. Dacă e refuzat, testul închis repornește cu aceiași testeri.
+
+### 8.4 Versiunea de producție
+
+**Producție > Creează o versiune nouă** (Production > Create new release): alegi AAB-ul din bibliotecă (nu trebuie reîncărcat), aceleași note, apoi **Trimite spre examinare** (Send for review). Prima recenzie a unei aplicații noi de sănătate poate dura de la câteva zile la peste o săptămână. Poți alege „publicare gestionată” (Managed publishing) ca să apeși tu butonul de lansare după aprobare.
+
+## 9. După publicare
+
+- La fiecare actualizare: `versionCode` + 1, `versionName` nou, `bundleRelease`, versiune nouă în Play cu note.
+- Pe GitHub merge în continuare APK-ul: `assembleRelease` îl semnează cu aceeași cheie ca versiunea din Play (vezi 1.1), deci cine are una o poate actualiza cu cealaltă. Ține același `versionCode` pe ambele.
+- Raportul de pre-lansare (Pre-launch report) rulează aplicația pe telefoane Google; avertismentele despre permisiuni neacordate sunt normale aici.
+- Dacă adaugi sincronizarea prin Firebase (faza 3C): aplicația va avea internet, deci se schimbă Siguranța datelor (4.7) și politica de confidențialitate, **înainte** de versiunea respectivă.
+
+## 10. Capcane cunoscute
+
+- **Nu șterge și nu pierde cheia.** Fiind și cheie de încărcare, fără ea nu mai urci versiuni în Play până nu ți-o resetează Google (durează câteva zile), iar pe GitHub nu mai poți publica deloc actualizări.
+- **Numele pachetului `com.medplanner` e definitiv** după primul upload. Am verificat pe 12 decembrie 2026: nu există altă aplicație cu acest nume în Play.
+- **Capturile nu pot fi 1080 x 2400**: Google cere ca latura mare să fie cel mult dublul celei mici. De aceea sunt pe 1080 x 1920, cu telefonul încadrat.
+- **Textul din capturi și descriere spune doar ce face aplicația azi.** Sincronizarea între telefoane nu e activă, deci nu apare nicăieri; dacă o pui în texte înainte să meargă, e „funcție înșelătoare” pentru Google.
+- **Pagini de memorie de 16 KB.** Pachetul conține o bibliotecă nativă mică, venită din Compose (`libandroidx.graphics.path.so`). Versiunea folosită (Compose BOM 2025.06.01) e compatibilă cu cerința Google pentru Android 15+. Dacă la încărcare Play Console afișează totuși un avertisment despre 16 KB, soluția e actualizarea Compose BOM.
+- **Politica de confidențialitate trebuie să fie online** înainte de trimiterea spre recenzie; un link care dă 404 duce la respingere.
