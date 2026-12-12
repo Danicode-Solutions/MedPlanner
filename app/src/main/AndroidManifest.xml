@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Alarme exacte. USE_EXACT_ALARM se acorda automat la instalare pe API 33+.
-         SCHEDULE_EXACT_ALARM ramane declarata pentru API 31-32 si ca traseu
-         de rezerva daca aplicatia ajunge vreodata pe Google Play. -->
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Alarme exacte. Doar SCHEDULE_EXACT_ALARM, fara USE_EXACT_ALARM: Google Play
+         o permite pe a doua numai ceasurilor desteptatoare si calendarelor
+         (decizie owner 2026-12-12, la publicarea pe Play). Pe Android 14+
+         permisiunea nu mai e data la instalare; o acorda utilizatorul din
+         ecranul de configurare, iar pana atunci alarma se armeaza inexact
+         (vezi ArmareAlarma.kt). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <!-- Re-armarea alarmelor dupa repornire. Fara asta, o repornire noaptea
@@ -51,6 +53,9 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
+                <!-- Permisiunea de alarme exacte tocmai acordata: alarma armata
+                     inexact pana acum trece pe setAlarmClock. -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 

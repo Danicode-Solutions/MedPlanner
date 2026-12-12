@@ -17,19 +17,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.lifecycleScope
 import com.medplanner.R
 import com.medplanner.alarm.AutoTestAlarme
+import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.Paza
 import com.medplanner.ui.TemaMedPlanner
 import com.medplanner.ui.comun.FundalEcran
 import com.medplanner.ui.sanatate.ActivitateSanatate
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class ActivitateConfigurare : ComponentActivity() {
 
     @Inject lateinit var autoTest: AutoTestAlarme
+    @Inject lateinit var motor: MotorAlarme
 
     /** Starea se reciteste in onResume, ca revenirea din setari sa o actualizeze. */
     private var stare by mutableStateOf<StarePermisiuni?>(null)
@@ -131,6 +135,10 @@ class ActivitateConfigurare : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         stare = citestePermisiuni(this)
+        // De aici pleaca omul in setari. Daca a retras permisiunea de alarme
+        // exacte, Android a anulat alarma fara niciun anunt; o repunem la
+        // intoarcere, nu abia la urmatoarea rulare a cainelui de paza.
+        lifecycleScope.launch { runCatching { motor.rearmeaza("revenire in aplicatie") } }
     }
 
     /**

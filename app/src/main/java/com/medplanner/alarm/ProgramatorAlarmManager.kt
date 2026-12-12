@@ -13,7 +13,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Programeaza alarma reala prin `setAlarmClock`.
+ * Programeaza alarma reala prin `setAlarmClock`, cand are permisiunea de alarme
+ * exacte (altfel coboara, vezi [armeazaCatDeBine]).
  *
  * `setAlarmClock` si nu `setExactAndAllowWhileIdle`: a doua e gatuita la
  * aproximativ o declansare la 9 minute in Doze adanc, ceea ce transforma o
@@ -32,30 +33,19 @@ class ProgramatorAlarmManager @Inject constructor(
     override fun armeaza(alarma: AlarmaProgramata) {
         val operatie = pendingIntent(alarma, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
-        if (poateProgramaExact()) {
-            // Apasarea pictogramei de ceas din bara de stare deschide aplicatia.
-            val afisare = PendingIntent.getActivity(
-                context,
-                COD_AFISARE,
-                Intent(context, ActivitatePrincipala::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            alarmManager.setAlarmClock(
-                AlarmManager.AlarmClockInfo(alarma.laMomentul.toEpochMilli(), afisare),
-                operatie,
-            )
-        } else {
-            // Traseu de rezerva daca utilizatorul a revocat permisiunea de alarme
-            // exacte. Mai slab, dar mai bun decat nimic — ecranul de configurare
-            // il duce pe utilizator sa o reacorde.
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                alarma.laMomentul.toEpochMilli(),
-                operatie,
-            )
-        }
+        // Apasarea pictogramei de ceas din bara de stare deschide aplicatia.
+        val afisare = PendingIntent.getActivity(
+            context,
+            COD_AFISARE,
+            Intent(context, ActivitatePrincipala::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        // Fara permisiunea de alarme exacte coboara la o armare mai slaba, in loc
+        // sa arunce. Ecranul de configurare il duce pe utilizator sa o acorde, iar
+        // la acordare ReceptorSistem re-armeaza ca alarma de ceas.
+        val fel = alarmManager.armeazaCatDeBine(alarma.laMomentul.toEpochMilli(), operatie, afisare)
 
-        stare.salveaza(alarma)
+        stare.salveaza(alarma, cuPermisiune = fel == FelArmare.CEAS)
     }
 
     override fun dezarmeaza() {
@@ -76,7 +66,12 @@ class ProgramatorAlarmManager @Inject constructor(
     override fun armata(): AlarmaProgramata? {
         val salvata = stare.citeste() ?: return null
         val exista = pendingIntent(null, PendingIntent.FLAG_NO_CREATE) != null
-        return if (exista) salvata else null
+        // Revocarea permisiunii de alarme exacte anuleaza alarma de ceas si opreste
+        // procesul, dar intentul ramane (verificat pe emulator, API 34). Fara
+        // aceasta verificare, alarma pierduta ar parea armata si n-ar mai repune-o
+        // nimeni.
+        val anulataLaRevocare = stare.armataCuPermisiune() && !poateProgramaExact()
+        return if (exista && !anulataLaRevocare) salvata else null
     }
 
     fun poateProgramaExact(): Boolean =

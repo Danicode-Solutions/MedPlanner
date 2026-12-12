@@ -35,7 +35,7 @@
     <string name="configurare_verifica">Verifică manual</string>
 
     <string name="pas_alarme_exacte">Alarme exacte</string>
-    <string name="pas_alarme_exacte_explicatie">Fără ea, alarma poate întârzia cu până la 15 minute când telefonul doarme.</string>
+    <string name="pas_alarme_exacte_explicatie">Fără ea, alarma poate întârzia până la o oră.</string>
     <string name="pas_notificari">Notificări</string>
     <string name="pas_notificari_explicatie">Alarma se afișează ca notificare. Fără permisiune, nu vezi nimic.</string>
     <string name="pas_ecran_plin">Ecran plin</string>

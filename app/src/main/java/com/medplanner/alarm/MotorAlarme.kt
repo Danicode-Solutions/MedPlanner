@@ -24,7 +24,12 @@ class MotorAlarme @Inject constructor(
     private val ceas: Ceas,
 ) {
 
-    suspend fun rearmeaza(sursa: String) {
+    /**
+     * @param fortat re-armeaza si cand alarma potrivita e deja armata. Folosit cand
+     *   s-a schimbat felul in care se poate arma (permisiunea de alarme exacte tocmai
+     *   acordata), nu ce trebuie armat.
+     */
+    suspend fun rearmeaza(sursa: String, fortat: Boolean = false) {
         val urmatoarea = doze.urmatoareaScadenta()
 
         if (urmatoarea == null) {
@@ -36,7 +41,7 @@ class MotorAlarme @Inject constructor(
         }
 
         val tinta = AlarmaProgramata(urmatoarea.id, urmatoarea.oraEfectiva)
-        if (programator.armata() == tinta) return
+        if (!fortat && programator.armata() == tinta) return
 
         programator.armeaza(tinta)
         jurnal.inregistreaza(

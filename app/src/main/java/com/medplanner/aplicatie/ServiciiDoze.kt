@@ -231,6 +231,17 @@ class ServiciiDoze @Inject constructor(
     }
 
     /**
+     * Utilizatorul tocmai a acordat permisiunea de alarme exacte.
+     *
+     * Alarma armata pana acum fara ea (inexacta) trebuie re-armata ca alarma de
+     * ceas, desi doza tinta e aceeasi: altfel ar ramane inexacta pana la urmatoarea
+     * schimbare. Dozele nu se schimba, deci nici veghea si nici sincronizarea.
+     */
+    suspend fun laPermisiuneAlarmeExacte(sursa: String) {
+        motor.rearmeaza(sursa, fortat = true)
+    }
+
+    /**
      * Dupa aplicarea unor modificari remote care ating dozele.
      *
      * Nu regenereaza: dozele se replica ele insele, nu se recalculeaza local din

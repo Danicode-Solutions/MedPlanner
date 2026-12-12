@@ -16,6 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
@@ -85,5 +86,23 @@ class AutoTestAlarmeTest {
         autoTest.porneste()
         autoTest.porneste()
         assertThat(alarmeProgramate()).hasSize(2)
+    }
+
+    // Butonul de auto-test e pe ecranul de configurare, deci poate fi apasat
+    // inainte ca utilizatorul sa fi dat permisiunea de alarme exacte.
+    @Test
+    fun `fara permisiunea de alarme exacte, auto-testul nu arunca si programeaza ambele probe`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        try {
+            autoTest.porneste()
+
+            val momente = alarmeProgramate().map { it.triggerAtTime }.sorted()
+            assertThat(momente).containsExactly(
+                start.plusSeconds(60).toEpochMilli(),
+                start.plusSeconds(900).toEpochMilli(),
+            ).inOrder()
+        } finally {
+            ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        }
     }
 }

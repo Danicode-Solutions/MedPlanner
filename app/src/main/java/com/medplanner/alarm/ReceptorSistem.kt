@@ -19,6 +19,13 @@ class LogicaSistem @Inject constructor(
 ) {
 
     suspend fun laEveniment(actiune: String) {
+        if (actiune == ACTIUNE_PERMISIUNE_ALARME_EXACTE) {
+            // Android il trimite doar la acordare (revocarea opreste procesul).
+            // Armarea care urmeaza ajunge in jurnal ca ARMATA, cu actiunea ca sursa.
+            servicii.laPermisiuneAlarmeExacte(actiune)
+            return
+        }
+
         val tip = when (actiune) {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> TipEvenimentAlarma.PORNIRE_SISTEM
@@ -36,6 +43,15 @@ class LogicaSistem @Inject constructor(
         // ofsetul curent, apoi se re-armeaza. Alarmele AlarmManager se pierd la
         // repornire, iar momentele absolute devin gresite la schimbarea orei.
         servicii.laSchimbareDeTimp(actiune)
+    }
+
+    companion object {
+        /**
+         * `AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` (API 31),
+         * scris ca text ca sa se compare si pe minSdk 26.
+         */
+        const val ACTIUNE_PERMISIUNE_ALARME_EXACTE =
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
     }
 }
 

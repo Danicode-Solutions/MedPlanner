@@ -44,6 +44,7 @@ import com.medplanner.ui.persoane.EcranPersoane
 import com.medplanner.ui.persoane.ModelFisa
 import com.medplanner.ui.persoane.ModelPersoane
 import com.medplanner.ui.tratament.RutaAsistent
+import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.Paza
 import androidx.lifecycle.lifecycleScope
 import com.medplanner.data.poze.CuratatorPoze
@@ -89,6 +90,7 @@ import kotlinx.coroutines.launch
 class ActivitatePrincipala : ComponentActivity() {
 
     @Inject lateinit var curatatorPoze: CuratatorPoze
+    @Inject lateinit var motor: MotorAlarme
 
     /**
      * Se reciteste la fiecare revenire in fata (vezi [onResume]): cine se intoarce
@@ -100,6 +102,10 @@ class ActivitatePrincipala : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         permisiuniIncomplete = !citestePermisiuni(this).totulEsteAcordat
+        // Retragerea permisiunii de alarme exacte anuleaza alarma fara niciun
+        // anunt. Daca de atunci nimic n-a repus-o, o repunem la deschidere.
+        // Altfel `rearmeaza` vede ca e armata si nu face nimic.
+        lifecycleScope.launch { runCatching { motor.rearmeaza("revenire in aplicatie") } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

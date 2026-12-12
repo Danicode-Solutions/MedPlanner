@@ -20,12 +20,25 @@ class StareAlarmaStocata @Inject constructor(
 ) {
     private val prefs = context.getSharedPreferences("alarma", Context.MODE_PRIVATE)
 
-    fun salveaza(alarma: AlarmaProgramata) {
+    /**
+     * @param cuPermisiune alarma a fost armata cu permisiunea de alarme exacte
+     *   (`setAlarmClock`). Revocarea permisiunii o anuleaza, desi intentul ramane.
+     */
+    fun salveaza(alarma: AlarmaProgramata, cuPermisiune: Boolean = false) {
         prefs.edit()
             .putString(CHEIE_DOZA, alarma.dozaId)
             .putLong(CHEIE_MOMENT, alarma.laMomentul.toEpochMilli())
+            .putBoolean(CHEIE_CU_PERMISIUNE, cuPermisiune)
             .apply()
     }
+
+    /**
+     * Adevarata si pentru starile salvate inainte de 0.2.1, fara aceasta cheie:
+     * acelea armau mereu alarma de ceas (cu USE_EXACT_ALARM). Daca dupa
+     * actualizare permisiunea lipseste, alarma se considera pierduta si se
+     * re-armeaza o data, in loc sa para armata cand poate n-a mai ramas.
+     */
+    fun armataCuPermisiune(): Boolean = prefs.getBoolean(CHEIE_CU_PERMISIUNE, true)
 
     fun citeste(): AlarmaProgramata? {
         val dozaId = prefs.getString(CHEIE_DOZA, null) ?: return null
@@ -35,11 +48,12 @@ class StareAlarmaStocata @Inject constructor(
     }
 
     fun sterge() {
-        prefs.edit().remove(CHEIE_DOZA).remove(CHEIE_MOMENT).apply()
+        prefs.edit().remove(CHEIE_DOZA).remove(CHEIE_MOMENT).remove(CHEIE_CU_PERMISIUNE).apply()
     }
 
     private companion object {
         const val CHEIE_DOZA = "doza_id"
         const val CHEIE_MOMENT = "moment"
+        const val CHEIE_CU_PERMISIUNE = "cu_permisiune"
     }
 }

@@ -124,6 +124,28 @@ class ReceptorSistemTest {
         assertThat(programator.armata()).isNotNull()
     }
 
+    // Alarma era deja armata pentru doza potrivita, dar inexact (fara permisiune).
+    // Fara re-armarea fortata ar ramane inexacta pana la urmatoarea schimbare.
+    @Test
+    fun `acordarea permisiunii de alarme exacte re-armeaza aceeasi doza`() = runTest {
+        servicii.salveazaTratament(tratament)
+        val inainte = programator.armata()
+        val armariInainte = programator.armari.size
+
+        logicaSistem.laEveniment(LogicaSistem.ACTIUNE_PERMISIUNE_ALARME_EXACTE)
+
+        assertThat(programator.armari).hasSize(armariInainte + 1)
+        assertThat(programator.armata()).isEqualTo(inainte)
+    }
+
+    @Test
+    fun `acordarea permisiunii fara nicio doza nu armeaza nimic`() = runTest {
+        logicaSistem.laEveniment(LogicaSistem.ACTIUNE_PERMISIUNE_ALARME_EXACTE)
+
+        assertThat(programator.armari).isEmpty()
+        assertThat(programator.armata()).isNull()
+    }
+
     @Test
     fun `o actiune necunoscuta nu face nimic`() = runTest {
         logicaSistem.laEveniment("ceva.aiurea")

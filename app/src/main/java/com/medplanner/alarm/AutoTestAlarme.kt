@@ -46,10 +46,10 @@ class AutoTestAlarme @Inject constructor(
     fun porneste() {
         listOf(60L to COD_PROBA_SCURTA, 900L to COD_PROBA_LUNGA).forEach { (secunde, cod) ->
             val moment = ceas.acum().plusSeconds(secunde)
-            alarmManager.setAlarmClock(
-                AlarmManager.AlarmClockInfo(moment.toEpochMilli(), null),
-                pendingIntent(moment, cod),
-            )
+            // Aceeasi armare ca alarma reala: butonul e pe ecranul de configurare,
+            // deci poate fi apasat inainte de permisiunea de alarme exacte, iar
+            // proba trebuie sa masoare exact ce ar face si alarma dozei.
+            alarmManager.armeazaCatDeBine(moment.toEpochMilli(), pendingIntent(moment, cod), afisare = null)
         }
     }
 
