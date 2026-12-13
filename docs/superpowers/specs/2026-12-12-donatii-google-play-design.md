@@ -93,15 +93,15 @@ Rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare sub textul fix
 
 Alegeri de construcție, nu ale ownerului.
 
-- **Cine consumă plata.** Componenta `@Singleton` de plăți deține ascultătorul de plăți (`PurchasesUpdatedListener`), consumarea și salvarea lui `a_sustinut`. `ModelDonatii` doar observă un `StateFlow` cu starea cardului. O plată care se termină în timpul unei rotiri, cu aplicația în fundal sau după moartea procesului, se consumă oricum, la primul eveniment sau la verificarea de la pornire. Mesajul „Mulțumim pentru susținere!” stă în starea comună a aplicației, nu în ecran: rămâne până apeși „Închide” sau până se oprește procesul, deci apare și dacă Setările se deschid abia mai târziu în aceeași rulare. Dacă procesul moare între timp, mesajul dispare, dar rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare la următoarea deschidere.
-- **Consumare o singură dată.** Ascultătorul și verificarea de la pornire pot primi aceeași plată. Consumarea e protejată:
+- **Cine consumă plata.** Componenta `@Singleton` de plăți deține ascultătorul de plăți (`PurchasesUpdatedListener`), consumarea și salvarea lui `a_sustinut`. `ModelDonatii` doar observă un `StateFlow` cu starea cardului. O plată care se termină în timpul unei rotiri, cu aplicația în fundal sau după moartea procesului, se consumă oricum, la primul eveniment, la verificarea de la revenirea în aplicație (pe telefoanele unde s-a început o donație) sau la deschiderea Setărilor. Mesajul „Mulțumim pentru susținere!” stă în starea comună a aplicației, nu în ecran: rămâne până apeși „Închide” sau până se oprește procesul, deci apare și dacă Setările se deschid abia mai târziu în aceeași rulare. Dacă procesul moare între timp, mesajul dispare, dar rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare la următoarea deschidere.
+- **Consumare o singură dată.** Ascultătorul și verificarea de la revenire pot primi aceeași plată. Consumarea e protejată:
   - un `Mutex`;
   - o mulțime de token-uri aflate în consumare;
   - un răspuns „deja consumat” e tratat ca succes.
 
-  O plată consumată de verificarea de la pornire setează tot `a_sustinut`. Dacă Setările sunt pe ecran, arată și „Mulțumim”.
+  O plată consumată de verificarea de la revenire setează tot `a_sustinut`. Dacă Setările sunt pe ecran, arată și „Mulțumim”.
 - **Permisiunile aduse de bibliotecă.**
-  - `INTERNET` se scoate întotdeauna din manifestul final, cu `tools:node="remove"`. Un test unitar păzește asta. Biblioteca 8.3.0 aduce și telemetrie Google (`com.google.android.datatransport`) și `play-services-base`/`location`; fără `INTERNET` ele nu pot trimite nimic, deci politica poate spune simplu că aplicația tot nu are acces la internet.
+  - `INTERNET` se scoate întotdeauna din manifestul final, cu `tools:node="remove"`. Un test unitar păzește asta. Biblioteca 8.3.0 aduce și telemetrie Google (`com.google.android.datatransport`) și `play-services-base`/`location`; fără `INTERNET` ele nu pot trimite nimic, iar înregistrarea backend-ului CCT al telemetriei e scoasă din manifest, ca jurnalul să nu mai reîncerce în fundal; deci politica poate spune simplu că aplicația tot nu are acces la internet.
   - `ACCESS_NETWORK_STATE` rămâne (decis). Era deja în 0.2.1, fiindcă o declară WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. Ea doar citește dacă telefonul are rețea și nu permite trimiterea de date, deci promisiunea „fără internet” rămâne adevărată. Se menționează în ghid.
   - Dacă testul pe pista din Play arată că plata cere `INTERNET` chiar în MedPlanner, nu se publică. Se întreabă ownerul.
 - **Backup.** `a_sustinut` nu intră nici în exportul propriu al aplicației (`ModelBackup`). La restaurare, rândul de mulțumire dispare, iar asta e acceptabil.

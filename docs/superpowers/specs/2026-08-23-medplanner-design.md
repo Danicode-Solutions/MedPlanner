@@ -462,11 +462,11 @@ Din Setări, omul poate susține aplicația cu o donație de 10, 25 sau 50 de le
 
 Aplicația declară permisiunea `INTERNET` de la început, pentru că sincronizarea între telefoane este planificată pe termen scurt (vezi secțiunea 15) și retragerea ulterioară a unei restricții auto-impuse ar însemna oricum o modificare de manifest.
 
-Notă: de la 0.3.0 `INTERNET` este scoasă din manifest (vezi §9.5) și nu se mai repune.
+Notă: de la 0.3.0 manifestul final nu are `INTERNET`: biblioteca de plăți o aduce, iar aplicația o scoate explicit (vezi §9.5). Se repune doar prin decizia ownerului, odată cu actualizarea politicii de confidențialitate (de exemplu, pentru sincronizare).
 
-Angajamente concrete, în locul absenței permisiunii:
+Angajamente concrete:
 
-- **În faza 1 aplicația nu efectuează niciun apel de rețea.** Permisiunea există, traficul nu. Verificabil prin inspecția codului și prin monitorizarea traficului la testare.
+- **În faza 1 aplicația nu efectuează niciun apel de rețea.** Fără `INTERNET`, sistemul nici nu i-ar permite. Verificabil în manifestul final și prin monitorizarea traficului la testare.
 - **Motorul de alarme nu depinde niciodată de rețea.** Nici în faza de sincronizare. O alarmă trebuie să sune pe un telefon în avion, fără SIM, cu Wi-Fi oprit. Aceasta este o constrângere de arhitectură, nu o preferință.
 - **Datele rămân în stocarea internă a aplicației**, inaccesibilă altor aplicații fără root.
 - **Raportarea automată de erori rămâne dezactivată** în faza 1. Erorile se diagnostichează din jurnalul local, exportabil din Setări. Dacă se adaugă ulterior, va fi cu consimțământ explicit și fără conținut de date medicale în rapoarte.

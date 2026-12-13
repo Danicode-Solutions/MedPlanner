@@ -46,7 +46,8 @@ Din Setări poți susține MedPlanner cu o donație de 10, 25 sau 50 de lei. Don
 - MedPlanner nu vede datele cardului sau ale contului tău de plată.
 - Aplicația primește doar confirmarea plății și ține pe telefon faptul că ai donat, ca să-ți mulțumească în Setări. Nu trimite această informație nicăieri.
 - MedPlanner nu are acces la internet nici cu donațiile, pentru că plata o face aplicația Magazin Play.
-- Biblioteca Google de plăți include un jurnal de diagnostic al Google. În MedPlanner el nu poate trimite nimic: aplicația nu are acces la internet, iar canalul lui de trimitere este scos din aplicație.
+- Biblioteca Google de plăți include un jurnal de diagnostic al Google. În MedPlanner el nu poate trimite nimic: aplicația nu are acces la internet, iar înregistrarea canalului lui de trimitere este scoasă din manifestul aplicației.
+- Dacă ai început o donație pe acest telefon, la fiecare deschidere aplicația întreabă Magazin Play dacă a rămas o donație confirmată, dar neîncheiată, și o încheie, ca Google să nu o returneze automat. Nu se trimite nimic despre tratamentele tale.
 
 ### Ștergerea datelor
 
@@ -104,7 +105,8 @@ In Settings you can support MedPlanner with a donation of 10, 25 or 50 lei. The 
 - MedPlanner does not see your card or payment account details.
 - The app receives only the confirmation of the payment and keeps on your phone the fact that you donated, so it can thank you in Settings. It does not send this information anywhere.
 - MedPlanner has no internet access even with donations, because the Play Store app makes the payment.
-- Google's billing library includes a Google diagnostic logger. In MedPlanner it cannot send anything: the app has no internet access, and the logger's upload channel is removed from the app.
+- Google's billing library includes a Google diagnostic logger. In MedPlanner it cannot send anything: the app has no internet access, and the registration of the logger's upload channel is removed from the app's manifest.
+- If you have started a donation on this phone, each time you open the app it asks the Play Store app whether a confirmed donation is still unfinished and completes it, so that Google does not refund it automatically. Nothing about your treatments is sent.
 
 ### Deleting your data
 
