@@ -11,6 +11,8 @@ import com.medplanner.data.sincronizare.CerereSincronizareWorkManager
 import com.medplanner.data.sincronizare.TransportNeconfigurat
 import com.medplanner.data.sincronizare.TransportSincronizare
 import com.medplanner.domain.Ceas
+import com.medplanner.donatii.ClientPlay
+import com.medplanner.donatii.ClientPlayGoogle
 import com.medplanner.domain.alarma.ProgramatorAlarme
 import dagger.Binds
 import dagger.Module
@@ -54,4 +56,8 @@ abstract class ModulLegaturi {
     abstract fun programatorVeghe(
         implementare: ProgramatorVegheAlarmManager,
     ): ProgramatorVeghe
+
+    @Binds
+    @Singleton
+    abstract fun clientPlay(implementare: ClientPlayGoogle): ClientPlay
 }
