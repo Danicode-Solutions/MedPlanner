@@ -28,6 +28,8 @@ fun RutaAzi(
     permisiuniIncomplete: Boolean = false,
     laConfigurare: () -> Unit = {},
     laPersoanaNoua: () -> Unit = {},
+    aratSustinere: Boolean = false,
+    laSustinere: () -> Unit = {},
 ) {
     val stare by model.stare.collectAsState()
     val avertisment by model.avertismentLaNevoie.collectAsState()
@@ -75,6 +77,8 @@ fun RutaAzi(
         permisiuniIncomplete = permisiuniIncomplete,
         laConfigurare = laConfigurare,
         laPersoanaNoua = laPersoanaNoua,
+        aratSustinere = aratSustinere,
+        laSustinere = laSustinere,
     )
 
     // Avertismentul gardii: doza s-a inregistrat deja, textul doar informeaza.

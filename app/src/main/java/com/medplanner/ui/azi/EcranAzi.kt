@@ -3,20 +3,25 @@ package com.medplanner.ui.azi
 import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -77,6 +82,8 @@ fun EcranAzi(
     permisiuniIncomplete: Boolean = false,
     laConfigurare: () -> Unit = {},
     laPersoanaNoua: () -> Unit = {},
+    aratSustinere: Boolean = false,
+    laSustinere: () -> Unit = {},
 ) {
     // Id-urile restantelor la deschiderea dialogului (null = dialog inchis): ecranul
     // se reciteste la minut, iar o doza devenita restanta intre timp nu a fost
@@ -237,6 +244,28 @@ fun EcranAzi(
                             "Un tratament nou se adaugă din fișa persoanei.",
                         pictograma = Pictograme.Azi,
                     )
+                }
+            }
+
+            // Doar pentru cine nu a donat si nu e la „Primii pasi": un nou venit
+            // vede numai primii pasi. Link mic, nu banner; duce in Setari la card.
+            if (aratSustinere && !stare.arataPrimiiPasi()) {
+                item(key = "sustinere") {
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        TextButton(onClick = laSustinere) {
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Susține MedPlanner cu o donație",
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
                 }
             }
         }

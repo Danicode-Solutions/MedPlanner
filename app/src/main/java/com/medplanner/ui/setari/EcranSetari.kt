@@ -1,6 +1,7 @@
 package com.medplanner.ui.setari
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,6 +20,8 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -51,7 +56,19 @@ fun EcranSetari(
     sectiuneDonatii: @Composable () -> Unit,
     sectiuneSincronizare: @Composable () -> Unit,
     sectiuneAcestTelefon: @Composable () -> Unit,
+    // Cerere de la linkul „Susține MedPlanner" din Azi: aduce cardul de donatii in
+    // vizor, apoi anunta ca a terminat ca sa nu se repete la fiecare revenire.
+    deruleazaLaDonatii: Boolean = false,
+    laDerulareFacuta: () -> Unit = {},
 ) {
+    val cerereDonatii = remember { BringIntoViewRequester() }
+    LaunchedEffect(deruleazaLaDonatii) {
+        if (deruleazaLaDonatii) {
+            cerereDonatii.bringIntoView()
+            laDerulareFacuta()
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         AntetEcran(titlu = stringResource(R.string.nav_setari))
 
@@ -156,7 +173,9 @@ fun EcranSetari(
                 }
             }
 
-            sectiuneDonatii()
+            Box(modifier = Modifier.bringIntoViewRequester(cerereDonatii)) {
+                sectiuneDonatii()
+            }
 
             TitluSectiune("Despre")
             CardMp {

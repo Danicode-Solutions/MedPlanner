@@ -145,6 +145,10 @@ class ActivitatePrincipala : ComponentActivity() {
                 // Cerere de la „Primii pasi" (Azi): Persoane deschide singura dialogul
                 // „Persoana noua". Se reseteaza dupa ce ecranul a preluat-o.
                 var deschideDialogPersoana by remember { mutableStateOf(false) }
+                // Cerere de la linkul „Susține MedPlanner" (Azi): Setari deruleaza la cardul
+                // de donatii. Se reseteaza dupa ce ecranul a preluat-o.
+                var deruleazaLaDonatii by remember { mutableStateOf(false) }
+                val stareDonatiiGlobal by donatii.stare.collectAsState()
                 Scaffold(
                     // Fara spatiu de sus: fiecare ecran are AntetEcran, care isi
                     // adauga singur inaltimea barei de stare sub fundalul teal.
@@ -186,6 +190,11 @@ class ActivitatePrincipala : ComponentActivity() {
                                 laPersoanaNoua = {
                                     deschideDialogPersoana = true
                                     navController.mergiLaFila(Destinatie.PERSOANE)
+                                },
+                                aratSustinere = !stareDonatiiGlobal.aSustinut,
+                                laSustinere = {
+                                    deruleazaLaDonatii = true
+                                    navController.mergiLaFila(Destinatie.SETARI)
                                 },
                             )
                         }
@@ -247,6 +256,8 @@ class ActivitatePrincipala : ComponentActivity() {
                                 },
                                 laAutoTest = { model.porneșteAutoTest() },
                                 laReactivare = { model.reactiveaza(it) },
+                                deruleazaLaDonatii = deruleazaLaDonatii,
+                                laDerulareFacuta = { deruleazaLaDonatii = false },
                                 sectiuneBackup = {
                                     val modelBackup: ModelBackup = hiltViewModel()
                                     val stareBackup by modelBackup.stare.collectAsState()
