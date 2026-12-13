@@ -154,6 +154,19 @@
                 android:resource="@xml/cai_fisiere" />
         </provider>
 
+        <!-- Biblioteca Google Play Billing aduce jurnalul de diagnostic al Google
+             (datatransport). Fara INTERNET nu poate trimite nimic, dar pastreaza
+             evenimentele si reincearca mereu in fundal; fara inregistrarea
+             backend-ului CCT le arunca la prima incercare si nu mai reincearca.
+             Platile nu folosesc acest canal. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="merge">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
+
     </application>
 
 </manifest>
