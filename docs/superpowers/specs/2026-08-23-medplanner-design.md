@@ -452,6 +452,10 @@ Poza apare ca miniatură în liste și, mai important, **la dimensiune mare pe e
 
 Câmpuri de text fără logică suplimentară. Incluse în faza 1 tocmai pentru că sunt aproape gratuite.
 
+### 9.5 Donații (versiunea 0.3.0)
+
+Din Setări, omul poate susține aplicația cu o donație de 10, 25 sau 50 de lei, prin Google Play Billing. Donația e opțională și nu deblochează nimic; aplicația rămâne gratuită, fără reclame și fără cont. Plata o face aplicația Magazin Play, iar MedPlanner rămâne fără permisiunea `INTERNET` (biblioteca de plăți o aduce, iar manifestul o scoate explicit). Codul de plăți nu se atinge de motorul de alarme. Design complet: `2026-12-12-donatii-google-play-design.md`.
+
 ---
 
 ## 10. Confidențialitate

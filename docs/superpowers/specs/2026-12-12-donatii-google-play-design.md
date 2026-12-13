@@ -13,6 +13,7 @@ Linkul Ko-fi pe GitHub (README + `.github/FUNDING.yml`) e decis tot de owner, da
 - Donație în aplicație, prin Google Play Billing.
 - Contul de dezvoltator e pe firma Danicode Solutions. Declarația de comerciant (trader, DSA) e „da”; apar public adresa și telefonul firmei.
 - Trei sume: **10 lei, 25 lei, 50 lei**.
+- Licența: rămâne GPLv3 și primește o permisiune suplimentară (GPLv3 secțiunea 7) pentru combinarea cu biblioteca Google Play Billing, în `README.md`, `README.ro.md` și `NOTICE`. Textul `LICENSE` nu se modifică (decis 13 decembrie 2026).
 
 ## Obiective
 
@@ -33,7 +34,7 @@ Linkul Ko-fi pe GitHub (README + `.github/FUNDING.yml`) e decis tot de owner, da
 ## Anti-obiective (ar fi eșec chiar dacă „merge”)
 
 - Orice efect asupra alarmelor: codul de plăți nu e apelat din motorul de alarme, receptoare sau lucrători, iar orice eroare de plăți e prinsă și rămâne în card.
-- Permisiunea `INTERNET` în manifestul final. Aplicația promite public că nu are internet. Plata o face aplicația Magazin Play, nu MedPlanner.
+- Permisiunea `INTERNET` în manifestul final. Aplicația promite public că nu are internet. Plata o face aplicația Magazin Play, nu MedPlanner. Biblioteca de plăți aduce `INTERNET`, deci se scoate explicit din manifest, iar un test unitar o păzește. `ACCESS_NETWORK_STATE` rămâne (vezi „Permisiunile aduse de bibliotecă”): doar citește starea rețelei și nu poate trimite date.
 - O donație pierdută: o plată reușită care nu e „consumată” e rambursată automat de Google după 3 zile, iar omul nu mai poate dona aceeași sumă până atunci.
 
 ## Variante luate în calcul
@@ -69,30 +70,30 @@ Stări:
 | Se verifică | Textul fix, cele trei butoane inactive, „Se verifică Google Play…” |
 | Disponibil | Trei butoane cu prețul de la Google Play (ex. „10,00 lei”) |
 | Indisponibil | Fără butoane. Explicația pe loc: „Donațiile merg doar prin Google Play, care nu e disponibil acum pe acest telefon.” Acoperă: telefon fără Magazin Play, produse negăsite, serviciu indisponibil, eroare de conectare |
-| Plată în așteptare | „Plata e în așteptare. Când se confirmă, îți mulțumim aici.” (plăți amânate, ex. numerar în unele țări) |
-| Mulțumim | „Mulțumim pentru susținere!” pe loc, până la închiderea mesajului sau ieșirea din ecran |
+| Plată în așteptare | „Plata e în așteptare. Când se confirmă, îți mulțumim aici.” (plăți amânate, ex. numerar în unele țări). Dispare singură când plata se rezolvă; nu are buton „Închide” |
+| Mulțumim | „Mulțumim pentru susținere!” pe loc, cu buton „Închide”. Rămâne în starea comună a aplicației până apeși „Închide” sau până se oprește procesul, deci apare și la o deschidere ulterioară a Setărilor în aceeași rulare |
 | Anulat de om | Nimic: fără mesaj de eroare |
-| Eroare la plată | „Plata nu s-a făcut. Poți încerca din nou.” |
+| Eroare la plată | „Plata nu s-a făcut. Poți încerca din nou.”, cu buton „Închide” |
 
 Rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare sub textul fix după prima donație confirmată, oricare ar fi starea. Se ține doar pe telefon (SharedPreferences, ex. fișier `donatii`, cheie `a_sustinut`). Nu intră în backup-ul aplicației și nu se sincronizează.
 
 ## Cum se construiește
 
-- **Dependența:** `com.android.billingclient:billing-ktx`, ultima versiune stabilă la data implementării (la 12.12.2026, în notele de versiune apare 9.1.0). Se trece în `gradle/libs.versions.toml`, ca restul.
+- **Dependența:** `com.android.billingclient:billing-ktx`, versiunea **8.3.0**. Seria 9.x are metadate Kotlin 2.3, iar proiectul e pe Kotlin 2.1.21, deci nu se compilează. Se trece în `gradle/libs.versions.toml`, ca restul.
 - **Separare pentru teste:** o interfață subțire peste `BillingClient` (conectare, încărcarea produselor, lansarea plății, consumare, interogarea plăților existente) și o logică separată care se poate testa cu o implementare falsă. Logica nu depinde de clase Android greu de construit în teste.
 - **Configurarea clientului:** plăți în așteptare activate pentru produse unice (`PendingPurchasesParams ... enableOneTimeProducts()`), reconectare automată dacă versiunea bibliotecii o are.
 - **Consumarea:** fiecare plată în starea `PURCHASED` pentru unul din cele trei ID-uri se consumă imediat. Abia după consumare reușită se salvează `a_sustinut = true` și se afișează „Mulțumim”. O plată `PENDING` nu se consumă.
 - **Plăți rămase neconsumate:** la fiecare deschidere a aplicației (`ActivitatePrincipala`), în fundal, se interoghează plățile existente și se consumă ce a rămas: aplicație închisă în timpul plății, plată în așteptare confirmată ulterior. Erorile de aici se ignoră în tăcere. Așa nu depinde de deschiderea Setărilor în cele 3 zile.
 - **Legătura cu ecranul:** un `ModelDonatii` (`@HiltViewModel`) și o `SectiuneDonatii` compozabilă, trimisă în `EcranSetari` ca lambda, ca `sectiuneBackup` și `sectiuneSincronizare`. Plata are nevoie de `Activity`, deci lansarea se face din `ActivitatePrincipala`.
 - **Hilt:** implementarea e `@Singleton`; legătura interfață–implementare în `ModulLegaturi`.
-- **Manifestul:** după adăugarea bibliotecii se verifică manifestul final al variantei release. Se așteaptă `com.android.vending.BILLING`. Dacă biblioteca aduce `INTERNET` sau `ACCESS_NETWORK_STATE`, se scot cu `tools:node="remove"`, iar la testul pe pista de testare din Play se confirmă că plata merge și fără ele.
+- **Manifestul:** după adăugarea bibliotecii se verifică manifestul final al variantei release. Se așteaptă `com.android.vending.BILLING`. Biblioteca și dependențele ei de telemetrie aduc `INTERNET`; se scoate cu `tools:node="remove"`, iar un test unitar păzește asta. `ACCESS_NETWORK_STATE` rămâne: era deja în 0.2.1, fiindcă o declară WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. La testul pe pista de testare din Play se confirmă că plata merge fără `INTERNET`.
 - **Versiunea:** `versionCode 4`, `versionName "0.3.0"`.
 
 ### Detalii stabilite la verificarea designului
 
 Alegeri de construcție, nu ale ownerului.
 
-- **Cine consumă plata.** Componenta `@Singleton` de plăți deține ascultătorul de plăți (`PurchasesUpdatedListener`), consumarea și salvarea lui `a_sustinut`. `ModelDonatii` doar observă un `StateFlow` cu starea cardului. O plată care se termină în timpul unei rotiri, cu aplicația în fundal sau după moartea procesului, se consumă oricum, la primul eveniment sau la verificarea de la pornire. Dacă Setările nu sunt pe ecran în clipa aceea, mesajul „Mulțumim pentru susținere!” se pierde. Rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare însă la următoarea deschidere.
+- **Cine consumă plata.** Componenta `@Singleton` de plăți deține ascultătorul de plăți (`PurchasesUpdatedListener`), consumarea și salvarea lui `a_sustinut`. `ModelDonatii` doar observă un `StateFlow` cu starea cardului. O plată care se termină în timpul unei rotiri, cu aplicația în fundal sau după moartea procesului, se consumă oricum, la primul eveniment sau la verificarea de la pornire. Mesajul „Mulțumim pentru susținere!” stă în starea comună a aplicației, nu în ecran: rămâne până apeși „Închide” sau până se oprește procesul, deci apare și dacă Setările se deschid abia mai târziu în aceeași rulare. Dacă procesul moare între timp, mesajul dispare, dar rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare la următoarea deschidere.
 - **Consumare o singură dată.** Ascultătorul și verificarea de la pornire pot primi aceeași plată. Consumarea e protejată:
   - un `Mutex`;
   - o mulțime de token-uri aflate în consumare;
@@ -100,8 +101,8 @@ Alegeri de construcție, nu ale ownerului.
 
   O plată consumată de verificarea de la pornire setează tot `a_sustinut`. Dacă Setările sunt pe ecran, arată și „Mulțumim”.
 - **Permisiunile aduse de bibliotecă.**
-  - `INTERNET` se scoate întotdeauna din manifestul final.
-  - `ACCESS_NETWORK_STATE` poate rămâne dacă plata nu merge fără ea. Ea doar citește dacă telefonul are rețea și nu permite trimiterea de date, deci promisiunea „fără internet” rămâne adevărată. Dacă rămâne, se menționează în ghid.
+  - `INTERNET` se scoate întotdeauna din manifestul final, cu `tools:node="remove"`. Un test unitar păzește asta. Biblioteca 8.3.0 aduce și telemetrie Google (`com.google.android.datatransport`) și `play-services-base`/`location`; fără `INTERNET` ele nu pot trimite nimic, deci politica poate spune simplu că aplicația tot nu are acces la internet.
+  - `ACCESS_NETWORK_STATE` rămâne (decis). Era deja în 0.2.1, fiindcă o declară WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. Ea doar citește dacă telefonul are rețea și nu permite trimiterea de date, deci promisiunea „fără internet” rămâne adevărată. Se menționează în ghid.
   - Dacă testul pe pista din Play arată că plata cere `INTERNET` chiar în MedPlanner, nu se publică. Se întreabă ownerul.
 - **Backup.** `a_sustinut` nu intră nici în exportul propriu al aplicației (`ModelBackup`). La restaurare, rândul de mulțumire dispare, iar asta e acceptabil.
 - **Plata în așteptare** nu se salvează. Se deduce la fiecare interogare (`PENDING`) și se afișează doar cât timp plata e în starea aceea.
@@ -139,6 +140,7 @@ Alegeri de construcție, nu ale ownerului.
 - `docs/google-play/texte/descriere-completa.txt`: un rând, „Donații opționale prin Google Play; nu deblochează nimic.”
 - `docs/google-play/texte/note-versiune.txt`: notele pentru 0.3.0.
 - `docs/superpowers/specs/2026-08-23-medplanner-design.md`: o secțiune scurtă despre donații, cu trimitere la acest document.
+- `README.md`, `README.ro.md` și `NOTICE` (fișier nou): permisiunea suplimentară de licență.
 
 ## Ordinea lansării
 

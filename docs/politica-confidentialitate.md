@@ -2,7 +2,7 @@
 
 [Română](#română) · [English](#english)
 
-Ultima actualizare: 12 decembrie 2026
+Ultima actualizare: 13 decembrie 2026 · Last updated: December 13, 2026
 
 ## Română
 
@@ -10,7 +10,7 @@ MedPlanner este o aplicație Android gratuită, cu cod deschis, pentru evidența
 
 ### Pe scurt
 
-MedPlanner nu colectează date. Tot ce introduci rămâne pe telefonul tău. Aplicația nu are permisiunea de acces la internet, deci nu poate trimite nimic nicăieri. Nu există cont, reclame, statistici de utilizare sau servicii terțe.
+MedPlanner nu colectează date. Tot ce introduci rămâne pe telefonul tău. Aplicația nu are permisiunea de acces la internet, deci nu poate trimite nimic nicăieri. Nu există cont, reclame sau statistici de utilizare. Singurul serviciu terț este Google Play, prin care poți face o donație opțională (vezi „Donații”).
 
 ### Ce date introduci în aplicație
 
@@ -35,6 +35,15 @@ Doar când o faci tu, explicit:
 - **Acces la „Nu deranjați” și scutirea de optimizarea bateriei:** ca alarma să nu fie oprită de sistem. Le acorzi tu, din ecranul de configurare.
 - **Poze:** aplicația folosește selectorul de poze și camera telefonului doar pentru poza pe care o alegi sau o faci tu. Nu citește restul galeriei.
 
+### Donații
+
+Din Setări poți susține MedPlanner cu o donație de 10, 25 sau 50 de lei. Donația este opțională și nu deblochează nimic.
+
+- Plata trece prin Google Play, după regulile și politica de confidențialitate ale Google. O face aplicația Magazin Play, nu MedPlanner.
+- MedPlanner nu vede datele cardului sau ale contului tău de plată.
+- Aplicația primește doar confirmarea plății și ține pe telefon faptul că ai donat, ca să-ți mulțumească în Setări. Nu trimite această informație nicăieri.
+- MedPlanner nu are acces la internet nici cu donațiile, pentru că plata o face aplicația Magazin Play.
+
 ### Ștergerea datelor
 
 Poți șterge oricând toate datele: dezinstalează aplicația sau mergi la Setări Android > Aplicații > MedPlanner > Stocare > Șterge datele. Backup-urile salvate de tine rămân unde le-ai pus și le ștergi tu.
@@ -55,7 +64,7 @@ MedPlanner is a free, open-source Android app for keeping track of a family's me
 
 ### In short
 
-MedPlanner does not collect any data. Everything you enter stays on your phone. The app does not have the internet permission, so it cannot send anything anywhere. There is no account, no ads, no usage analytics and no third-party services.
+MedPlanner does not collect any data. Everything you enter stays on your phone. The app does not have the internet permission, so it cannot send anything anywhere. There is no account, no ads and no usage analytics. The only third-party service is Google Play, through which you can make an optional donation (see "Donations").
 
 ### Data you enter in the app
 
@@ -79,6 +88,15 @@ Only when you explicitly do it:
 - **Notifications, full screen, vibration, wake lock, foreground service:** so the alarm rings and shows over the lock screen.
 - **Do Not Disturb access and battery optimization exemption:** so the system does not silence or stop the alarm. You grant these yourself, from the setup screen.
 - **Photos:** the app uses the system photo picker and camera only for the photo you choose or take. It does not read the rest of your gallery.
+
+### Donations
+
+In Settings you can support MedPlanner with a donation of 10, 25 or 50 lei. The donation is optional and does not unlock anything.
+
+- The payment goes through Google Play, under Google's rules and privacy policy. It is made by the Play Store app, not by MedPlanner.
+- MedPlanner does not see your card or payment account details.
+- The app receives only the confirmation of the payment and keeps on your phone the fact that you donated, so it can thank you in Settings. It does not send this information anywhere.
+- MedPlanner has no internet access even with donations, because the Play Store app makes the payment.
 
 ### Deleting your data
 

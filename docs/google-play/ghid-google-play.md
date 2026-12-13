@@ -1,6 +1,6 @@
 # Publicarea MedPlanner pe Google Play — ghid pas cu pas
 
-Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`). Google schimbă des numele butoanelor din Play Console; mai jos apar numele în română și, între paranteze, în engleză, ca să le găsești în oricare limbă.
+Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`); completat pe 13 decembrie 2026 cu donațiile din versiunea 0.3.0 (`versionCode 4`), în secțiunea 11. Google schimbă des numele butoanelor din Play Console; mai jos apar numele în română și, între paranteze, în engleză, ca să le găsești în oricare limbă.
 
 ## Ce e în folderul acesta
 
@@ -8,8 +8,8 @@ Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`). Google sch
 |---|---|
 | `texte/titlu.txt` | Numele aplicației în magazin (30/30 caractere) |
 | `texte/descriere-scurta.txt` | Descrierea scurtă (76/80) |
-| `texte/descriere-completa.txt` | Descrierea completă (2455/4000) |
-| `texte/note-versiune.txt` | Ce e nou în versiune (267/500) |
+| `texte/descriere-completa.txt` | Descrierea completă (2514/4000) |
+| `texte/note-versiune.txt` | Ce e nou în versiune: notele 0.3.0 (93/500) deasupra, apoi cele 0.2.1 (267/500), separate printr-un rând gol. La fiecare versiune lipești doar blocul ei |
 | `imagini/iconita-512.png` | Iconița din magazin, 512 x 512 |
 | `imagini/imagine-prezentare-1024x500.png` | Imaginea de prezentare (feature graphic) |
 | `imagini/telefon-1-…` până la `telefon-8-…` | Cele 8 capturi de telefon, 1080 x 1920, în ordinea în care se urcă |
@@ -75,7 +75,7 @@ Play Console > **Toate aplicațiile (All apps) > Creează o aplicație (Create a
 | Numele aplicației | conținutul din `texte/titlu.txt` |
 | Limba prestabilită | **Română – ro-RO** |
 | Aplicație sau joc | **Aplicație (App)** |
-| Gratuită sau contra cost | **Gratuită (Free)** — atenție, o aplicație gratuită nu mai poate deveni cu plată |
+| Gratuită sau contra cost | **Gratuită (Free)** — atenție, o aplicație gratuită nu mai poate deveni cu plată. Donațiile din 0.3.0 sunt achiziții în aplicație (secțiunea 11), nu preț, deci aplicația rămâne gratuită |
 | Declarații | bifezi ambele: respectarea Politicilor programului pentru dezvoltatori și legile SUA privind exportul |
 
 Apeși **Creează aplicația**. Ajungi în tabloul de bord (Dashboard), care are o listă „Configurează aplicația” (Set up your app). Iei pe rând secțiunile de mai jos.
@@ -114,7 +114,7 @@ Pornești chestionarul (Start questionnaire):
    - jocuri de noroc: Nu;
    - utilizatorii pot comunica sau schimba conținut între ei: Nu;
    - aplicația arată locația utilizatorului altor persoane: Nu;
-   - cumpărături digitale în aplicație: Nu;
+   - cumpărături digitale în aplicație: **Nu** la 0.2.1; din 0.3.0 aplicația are donații, deci răspunsul devine **Da**. Reiei chestionarul și verifici rezultatul înainte să urci 0.3.0;
    - acces nerestricționat la internet / browser: Nu.
 4. Salvezi, apoi **Trimite** (Submit). Rezultatul așteptat: PEGI 3, ESRB Everyone, adică pentru toate vârstele.
 
@@ -133,11 +133,14 @@ Prima întrebare: **Aplicația colectează sau trimite vreunul dintre tipurile d
 
 De ce e corect, dacă te întreabă cineva:
 
-- Aplicația nu are permisiunea `INTERNET` (verificat în manifestul final al versiunii release). Datele stau în baza ei de date de pe telefon; Google numește „colectare” doar datele trimise de pe telefon.
+- Aplicația nu are permisiunea `INTERNET` (verificat în manifestul final al versiunii release). Din 0.3.0 biblioteca Google Play Billing aduce ea însăși această permisiune, iar noi o scoatem explicit din manifest (`tools:node="remove"`, cu un test care o păzește). Există `ACCESS_NETWORK_STATE`, venită de la WorkManager: ea doar citește dacă telefonul are rețea și nu poate trimite date. Datele stau în baza ei de date de pe telefon; Google numește „colectare” doar datele trimise de pe telefon.
+- Din 0.3.0, donațiile: plata e între om și aplicația Magazin Play, nu trece prin MedPlanner. Aplicația primește doar confirmarea plății și ține pe telefon faptul că ai donat. Biblioteca Billing aduce și componente de telemetrie Google (`datatransport`, `play-services-base`); fără `INTERNET` în MedPlanner ele nu pot trimite nimic.
 - Raportul PDF pleacă doar când utilizatorul apasă „Raport pentru medic” și alege singur aplicația și destinatarul. Google exceptează explicit transferurile pornite de utilizator, pe care acesta se așteaptă să le facă.
 - Backup-ul e un fișier scris unde alege utilizatorul; aplicația nu-l trimite nicăieri.
 
 Formularul se încheie cu rezumatul „Nu se colectează date” / „Nu se partajează date”. Trimiți.
+
+Răspunsul rămâne „nu colectează date” și după 0.3.0. Dacă Google cere totuși, la verificare, „Istoric achiziții” (Purchase history), se declară: **colectat, nepartajat, opțional, pentru funcționalitatea aplicației**.
 
 ### 4.8 Aplicații guvernamentale (Government apps)
 
@@ -220,7 +223,7 @@ Ce arată capturile, în ordine: alarma pe ecran plin cu poza cutiei; ecranul Az
 - Site web: `https://github.com/Danicode-Solutions/MedPlanner`
 - Telefon: opțional, îl poți lăsa gol.
 
-În Uniunea Europeană, Google cere și declarația de **comerciant** (trader status, Digital Services Act), la nivel de cont. Dacă ești comerciant, adresa și telefonul tău apar public. O aplicație gratuită, fără reclame și fără vânzări, publicată ca proiect personal, nu e de regulă activitate de comerț; dacă publici prin firmă, probabil ești comerciant. Dacă ai dubii, întreabă contabilul.
+În Uniunea Europeană, Google cere și declarația de **comerciant** (trader status, Digital Services Act), la nivel de cont. Contul e pe firma Danicode Solutions, iar răspunsul e **da, sunt comerciant** (decis 12 decembrie 2026). Adresa și telefonul firmei apar public pe pagina aplicației, pe lângă e-mailul de mai sus.
 
 ## 7. Țări și preț
 
@@ -284,3 +287,58 @@ Răspunsul vine de obicei în câteva zile. Dacă e refuzat, testul închis repo
 - **Textul din capturi și descriere spune doar ce face aplicația azi.** Sincronizarea între telefoane nu e activă, deci nu apare nicăieri; dacă o pui în texte înainte să meargă, e „funcție înșelătoare” pentru Google.
 - **Pagini de memorie de 16 KB.** Pachetul conține o bibliotecă nativă mică, venită din Compose (`libandroidx.graphics.path.so`). Versiunea folosită (Compose BOM 2025.06.01) e compatibilă cu cerința Google pentru Android 15+. Dacă la încărcare Play Console afișează totuși un avertisment despre 16 KB, soluția e actualizarea Compose BOM.
 - **Politica de confidențialitate trebuie să fie online** înainte de trimiterea spre recenzie; un link care dă 404 duce la respingere.
+
+## 11. Donații (de la versiunea 0.3.0)
+
+Versiunea 0.3.0 (`versionCode 4`) adaugă în Setări cardul „Susține MedPlanner”, cu trei donații: 10, 25 și 50 de lei. Donația nu deblochează nimic. Trece prin Google Play Billing, fiindcă politica de plăți Google nu lasă aplicația să trimită oamenii la altă metodă de plată. Design: `docs/superpowers/specs/2026-12-12-donatii-google-play-design.md`.
+
+### 11.1 Profilul de plăți
+
+Fără profil de plăți nu poți crea produse cu preț. Îl faci în Play Console, la profilul de plăți (Payments profile), pe firma Danicode Solutions. Ai nevoie de:
+
+- contul bancar în care Google trimite banii;
+- datele fiscale ale firmei.
+
+### 11.2 Ordinea
+
+1. Profilul de plăți și declarația de comerciant (secțiunea 6), în Play Console.
+2. Urci 0.3.0 pe o pistă de testare. Produsele se pot crea abia după ce există o versiune cu Billing (permisiunea `com.android.vending.BILLING` din manifest), fiindcă abia atunci Play Console le activează.
+3. Creezi produsele (11.3).
+4. Testezi cu testerii de licență (11.4).
+5. Promovezi în producție.
+
+### 11.3 Cele trei produse
+
+**Monetizare > Produse > Produse în aplicație** (Monetize > Products > In-app products) > **Creează produs** (Create product). ID-ul se scrie exact așa, fiindcă e fix în cod și nu se mai poate schimba după creare:
+
+| ID produs | Nume | Preț în România |
+|---|---|---|
+| `donatie_10` | Donație 10 lei | 10 RON |
+| `donatie_25` | Donație 25 lei | 25 RON |
+| `donatie_50` | Donație 50 lei | 50 RON |
+
+După creare, fiecare produs trebuie **activat** (Active). Prețurile pentru alte țări le convertește Google; aplicația arată prețul primit de la Google Play, deci apare moneda corectă. Aplicația consumă plata imediat după ce reușește, ca omul să poată dona din nou aceeași sumă; o plată neconsumată e rambursată automat de Google după 3 zile.
+
+### 11.4 Testeri de licență și carduri de test
+
+Adaugi contul tău Google ca **tester de licență** (License testing), în Play Console, la setările contului (Settings > License testing). Plățile lui nu costă nimic. La plată, Google arată cardurile de test:
+
+| Card de test | Ce face | Ce verifici |
+|---|---|---|
+| „aprobă mereu” (always approves) | Plata reușește | „Mulțumim pentru susținere!” și rândul „Ai susținut MedPlanner. Mulțumim!” |
+| „refuză mereu” (always declines) | Plata e refuzată | „Plata nu s-a făcut. Poți încerca din nou.” |
+| cel lent (slow test card) | Plata rămâne în așteptare, apoi se aprobă sau se respinge | „Plata e în așteptare…”, apoi mulțumirea după confirmare |
+
+Testul cu plata adevărată se poate face doar după ce 0.3.0 e urcat în Play și produsele sunt active. Dacă plata nu merge fără `INTERNET` în MedPlanner, nu se publică; se întreabă ownerul.
+
+### 11.5 Eticheta din magazin
+
+Eticheta **Conține achiziții în aplicație** (Contains in-app purchases) apare automat pe pagina din magazin, după ce există produse active. Nu o setezi tu.
+
+### 11.6 Banii
+
+Din 10 lei rămân cam 7, după TVA și comisionul Google. Cifra exactă pentru fiecare sumă o vezi în Play Console, în rapoartele financiare.
+
+### 11.7 Manifestul versiunii 0.3.0
+
+După ce adaugi o bibliotecă, verifici manifestul final al variantei release. Biblioteca Billing aduce `INTERNET`, iar manifestul o scoate explicit (`tools:node="remove"`; un test unitar verifică asta). `ACCESS_NETWORK_STATE` rămâne: era deja în 0.2.1, adusă de WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. Ea doar citește dacă telefonul are rețea și nu poate trimite date.

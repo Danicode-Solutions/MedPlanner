@@ -90,3 +90,15 @@ Copyright (C) 2026 Danicode Solutions
 MedPlanner este software liber: îl poți redistribui și/sau modifica în condițiile [GNU General Public License versiunea 3](LICENSE) sau, la alegerea ta, ale oricărei versiuni ulterioare. Pe scurt: îl poți folosi, studia, modifica și distribui, dar orice aplicație distribuită care pornește de la acest cod trebuie publicată tot sub GPL, cu tot cu codul sursă.
 
 Este distribuit în speranța că va fi util, dar **fără nicio garanție**, nici măcar garanția implicită de vandabilitate sau de potrivire pentru un anumit scop. Textul complet (în engleză, singurul cu valoare legală) este în [LICENSE](LICENSE).
+
+MedPlanner e publicat sub GPLv3, cu o permisiune suplimentară care permite combinarea cu biblioteca de plăți Google Play, folosită pentru donații. Textul permisiunii (în engleză, singurul cu valoare legală) e și în fișierul [NOTICE](NOTICE):
+
+```
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it
+with the Google Play Billing Library and the libraries it depends on (or
+modified versions of those libraries), containing parts covered by the terms
+of the Android Software Development Kit License Agreement, the licensors of
+this Program grant you additional permission to convey the resulting work.
+```
