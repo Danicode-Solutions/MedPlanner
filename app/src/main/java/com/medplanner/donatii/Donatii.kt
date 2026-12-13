@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Singleton
 
 enum class Disponibilitate { SE_VERIFICA, DISPONIBIL, INDISPONIBIL }
@@ -47,6 +48,9 @@ class Donatii @Inject constructor(
 
     private val mutex = Mutex()
     private val consumate = mutableSetOf<String>()
+
+    /** true cat timp fluxul de plata Google e deschis; opreste dublul tap pe un buton. */
+    private val plataInCurs = AtomicBoolean(false)
 
     init {
         scop.launch { client.evenimente.collect { laEveniment(it) } }
@@ -87,9 +91,35 @@ class Donatii @Inject constructor(
         }
     }
 
+    /**
+     * Pregateste donatiile intr-un scop care nu se anuleaza cand omul iese din Setari
+     * sau se roteste ecranul.
+     */
+    fun pregatesteInFundal() {
+        scop.launch { pregateste() }
+    }
+
+    /**
+     * La fiecare revenire in aplicatie: deblocheaza butoanele si, doar pe telefoanele pe
+     * care s-a inceput o donatie, finalizeaza platile ramase neconsumate. Ceilalti nu
+     * contacteaza Google Play decat daca deschid Setarile.
+     */
+    fun laRevenire() {
+        plataInCurs.set(false)
+        if (memorie.aInceputDonatie || memorie.aSustinut) {
+            scop.launch { finalizeazaPlatiExistente() }
+        }
+    }
+
     fun doneaza(activitate: Activity, idProdus: String) {
+        if (plataInCurs.get()) return
         try {
-            if (!client.lanseaza(activitate, idProdus)) {
+            // Inainte de lansare: daca procesul e oprit in timpul platii, la revenire
+            // stim ca trebuie sa cautam plati neconsumate.
+            memorie.aInceputDonatie = true
+            if (client.lanseaza(activitate, idProdus)) {
+                plataInCurs.set(true)
+            } else {
                 _stare.update { it.copy(mesaj = MesajDonatie.EROARE) }
             }
         } catch (e: CancellationException) {
@@ -104,6 +134,7 @@ class Donatii @Inject constructor(
     }
 
     private suspend fun laEveniment(eveniment: EvenimentPlata) {
+        plataInCurs.set(false)
         sigur {
             when (eveniment) {
                 is EvenimentPlata.Plati -> proceseaza(eveniment.plati, listaCompleta = false)
@@ -143,7 +174,8 @@ class Donatii @Inject constructor(
                 RezultatConsumare.ESUAT -> Unit
             }
         }
-        val inAsteptare = aleNoastre.any { it.stare == StarePlata.IN_ASTEPTARE }
+        // O plata deja consumata nu mai e "in asteptare", chiar daca lista veche o arata asa.
+        val inAsteptare = aleNoastre.any { it.stare == StarePlata.IN_ASTEPTARE && it.token !in consumate }
         if (multumim) memorie.aSustinut = true
         _stare.update { s ->
             val mesaj = when {

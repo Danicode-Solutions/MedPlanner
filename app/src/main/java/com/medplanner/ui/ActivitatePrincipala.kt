@@ -110,6 +110,10 @@ class ActivitatePrincipala : ComponentActivity() {
         // anunt. Daca de atunci nimic n-a repus-o, o repunem la deschidere.
         // Altfel `rearmeaza` vede ca e armata si nu face nimic.
         lifecycleScope.launch { runCatching { motor.rearmeaza("revenire in aplicatie") } }
+        // Plata neconsumata e rambursata de Google dupa 3 zile: la fiecare revenire
+        // cautam plati ramase, dar doar pe telefoanele pe care s-a inceput o donatie.
+        // Ceilalti nu contacteaza Google Play decat daca deschid Setarile.
+        donatii.laRevenire()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,10 +130,6 @@ class ActivitatePrincipala : ComponentActivity() {
         // nimic. Curatatorul ar fi fost cod mort, iar capturile brute ale
         // camerei — cate doua megaocteti fiecare — s-ar fi adunat la nesfarsit.
         lifecycleScope.launch { runCatching { curatatorPoze.curata() } }
-
-        // O plata neconsumata e rambursata de Google dupa 3 zile (vezi specul
-        // donatiilor), deci la deschidere consumam ce a ramas confirmat.
-        lifecycleScope.launch { donatii.finalizeazaPlatiExistente() }
 
         // Bara de stare transparenta, cu pictograme deschise: antetul teal al
         // fiecarui ecran se intinde pana sus, ca in eGestiune3. Pe Android 15+

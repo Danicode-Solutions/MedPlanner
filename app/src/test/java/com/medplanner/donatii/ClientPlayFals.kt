@@ -1,6 +1,7 @@
 package com.medplanner.donatii
 
 import android.app.Activity
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 /** Client Play fals pentru teste: raspunsurile si inregistrarile sunt campuri publice. */
@@ -21,12 +22,25 @@ class ClientPlayFals : ClientPlay {
     var rezultatConsumare = RezultatConsumare.REUSIT
     var lansareReusita = true
 
+    /** Daca e setat, consuma() ramane suspendat pana se completeaza (pentru apeluri suprapuse). */
+    var portaConsumare: CompletableDeferred<Unit>? = null
+
+    /** Daca e setat, platiExistente() intoarce lista de la apel, dar dupa ce poarta se deschide. */
+    var portaPlatiExistente: CompletableDeferred<Unit>? = null
+
+    /** Executat in lanseaza(), inainte sa intoarca rezultatul. */
+    var laLansare: (() -> Unit)? = null
+
+    var conectari = 0
+        private set
+
     val consumari = mutableListOf<String>()
     val lansari = mutableListOf<String>()
 
     suspend fun emite(e: EvenimentPlata) = flux.emit(e)
 
     override suspend fun conecteaza(): Boolean {
+        conectari++
         exceptieLaConectare?.let { throw it }
         return conectat
     }
@@ -38,15 +52,19 @@ class ClientPlayFals : ClientPlay {
 
     override suspend fun platiExistente(): List<PlataPlay>? {
         exceptieLaPlatiExistente?.let { throw it }
-        return platiExistenteRaspuns
+        val raspuns = platiExistenteRaspuns
+        portaPlatiExistente?.await()
+        return raspuns
     }
 
     override suspend fun consuma(token: String): RezultatConsumare {
         consumari += token
+        portaConsumare?.await()
         return rezultatConsumare
     }
 
     override fun lanseaza(activitate: Activity, idProdus: String): Boolean {
+        laLansare?.invoke()
         lansari += idProdus
         return lansareReusita
     }

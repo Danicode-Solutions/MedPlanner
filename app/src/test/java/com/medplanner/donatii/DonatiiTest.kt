@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -241,6 +243,106 @@ class DonatiiTest {
         assertThat(d.stare.value.mesaj).isEqualTo(MesajDonatie.MULTUMIM)
         d.inchideMesajul()
         assertThat(d.stare.value.mesaj).isNull()
+    }
+
+    @Test
+    fun `revenirea fara donatie inceputa nu contacteaza Google Play`() = runTest {
+        val d = donatii()
+        d.laRevenire()
+        runCurrent()
+        assertThat(client.conectari).isEqualTo(0)
+    }
+
+    @Test
+    fun `revenirea dupa o donatie inceputa finalizeaza platile ramase`() = runTest {
+        MemorieDonatii(context).aInceputDonatie = true
+        client.platiExistenteRaspuns = listOf(plata(StarePlata.PLATITA))
+        val d = donatii()
+        d.laRevenire()
+        runCurrent()
+        assertThat(client.consumari).containsExactly("t1")
+        assertThat(d.stare.value.aSustinut).isTrue()
+    }
+
+    @Test
+    fun `revenirea la cine a sustinut deja cauta plati ramase`() = runTest {
+        MemorieDonatii(context).aSustinut = true
+        val d = donatii()
+        d.laRevenire()
+        runCurrent()
+        assertThat(client.conectari).isEqualTo(1)
+    }
+
+    @Test
+    fun `doneaza noteaza inceperea donatiei inainte de lansare`() = runTest {
+        val d = donatii()
+        var inMomentulLansarii: Boolean? = null
+        client.laLansare = { inMomentulLansarii = MemorieDonatii(context).aInceputDonatie }
+        val activitate = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        d.doneaza(activitate, "donatie_10")
+        assertThat(inMomentulLansarii).isTrue()
+    }
+
+    @Test
+    fun `plata veche in asteptare nu strica multumirea`() = runTest {
+        val d = donatii()
+        val poarta = CompletableDeferred<Unit>()
+        client.platiExistenteRaspuns = listOf(plata(StarePlata.IN_ASTEPTARE))
+        client.portaPlatiExistente = poarta
+        launch { d.finalizeazaPlatiExistente() }
+        runCurrent()
+
+        // Intre timp plata a fost confirmata si consumata prin ascultator.
+        client.emite(EvenimentPlata.Plati(listOf(plata(StarePlata.PLATITA))))
+        runCurrent()
+        assertThat(d.stare.value.mesaj).isEqualTo(MesajDonatie.MULTUMIM)
+
+        poarta.complete(Unit)
+        runCurrent()
+        assertThat(d.stare.value.mesaj).isEqualTo(MesajDonatie.MULTUMIM)
+    }
+
+    @Test
+    fun `doua procesari simultane ale aceleiasi plati consuma o singura data`() = runTest {
+        val p = plata(StarePlata.PLATITA)
+        val poarta = CompletableDeferred<Unit>()
+        client.portaConsumare = poarta
+        client.platiExistenteRaspuns = listOf(p)
+        val d = donatii()
+        client.emite(EvenimentPlata.Plati(listOf(p)))
+        runCurrent()
+        launch { d.finalizeazaPlatiExistente() }
+        runCurrent()
+
+        poarta.complete(Unit)
+        runCurrent()
+        assertThat(client.consumari).containsExactly("t1")
+        assertThat(d.stare.value.aSustinut).isTrue()
+    }
+
+    @Test
+    fun `al doilea tap pe donatie e ignorat pana vine un eveniment`() = runTest {
+        val d = donatii()
+        val activitate = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        d.doneaza(activitate, "donatie_10")
+        d.doneaza(activitate, "donatie_10")
+        assertThat(client.lansari).hasSize(1)
+
+        client.emite(EvenimentPlata.Anulata)
+        runCurrent()
+        d.doneaza(activitate, "donatie_10")
+        assertThat(client.lansari).hasSize(2)
+    }
+
+    @Test
+    fun `revenirea in aplicatie deblocheaza donatia`() = runTest {
+        val d = donatii()
+        val activitate = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        d.doneaza(activitate, "donatie_10")
+        d.laRevenire()
+        runCurrent()
+        d.doneaza(activitate, "donatie_10")
+        assertThat(client.lansari).hasSize(2)
     }
 
     @Test
