@@ -3,11 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Aplicatia promite public „fara internet". Biblioteca de plati vorbeste cu
-         Magazinul Play prin IPC, nu prin retea; permisiunile de retea vin din
-         dependentele ei de telemetrie si nu-i trebuie. Le scoatem din manifestul
-         combinat (vezi specul donatiilor). -->
+         Magazinul Play prin IPC, nu prin retea; INTERNET vine din dependentele ei
+         de telemetrie si nu-i trebuie, deci o scoatem din manifestul combinat
+         (vezi specul donatiilor). ACCESS_NETWORK_STATE ramane: o aduce WorkManager,
+         care o cere pentru lucrul cu constrangere de retea (pe Android 14+ JobScheduler
+         o cere), si nu poate trimite date. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <!-- Alarme exacte. Doar SCHEDULE_EXACT_ALARM, fara USE_EXACT_ALARM: Google Play
          o permite pe a doua numai ceasurilor desteptatoare si calendarelor
