@@ -48,6 +48,7 @@ import com.medplanner.alarm.MotorAlarme
 import com.medplanner.alarm.Paza
 import androidx.lifecycle.lifecycleScope
 import com.medplanner.data.poze.CuratatorPoze
+import com.medplanner.donatii.Donatii
 import com.medplanner.data.sincronizare.Sincronizare
 import javax.inject.Inject
 import com.medplanner.ui.azi.RutaAzi
@@ -64,10 +65,12 @@ import com.medplanner.ui.istoric.numeRaport
 import com.medplanner.ui.istoric.trimitePdf
 import com.medplanner.ui.setari.EcranSetari
 import com.medplanner.ui.setari.ModelBackup
+import com.medplanner.ui.setari.ModelDonatii
 import com.medplanner.ui.setari.ModelSetari
 import com.medplanner.ui.setari.ModelSincronizare
 import com.medplanner.ui.setari.SectiuneAcestTelefon
 import com.medplanner.ui.setari.SectiuneBackup
+import com.medplanner.ui.setari.SectiuneDonatii
 import com.medplanner.ui.setari.SectiuneSincronizare
 import com.medplanner.ui.setari.numeArhiva
 import androidx.compose.ui.platform.LocalContext
@@ -91,6 +94,7 @@ class ActivitatePrincipala : ComponentActivity() {
 
     @Inject lateinit var curatatorPoze: CuratatorPoze
     @Inject lateinit var motor: MotorAlarme
+    @Inject lateinit var donatii: Donatii
 
     /**
      * Se reciteste la fiecare revenire in fata (vezi [onResume]): cine se intoarce
@@ -122,6 +126,10 @@ class ActivitatePrincipala : ComponentActivity() {
         // nimic. Curatatorul ar fi fost cod mort, iar capturile brute ale
         // camerei — cate doua megaocteti fiecare — s-ar fi adunat la nesfarsit.
         lifecycleScope.launch { runCatching { curatatorPoze.curata() } }
+
+        // O plata neconsumata e rambursata de Google dupa 3 zile (vezi specul
+        // donatiilor), deci la deschidere consumam ce a ramas confirmat.
+        lifecycleScope.launch { donatii.finalizeazaPlatiExistente() }
 
         // Bara de stare transparenta, cu pictograme deschise: antetul teal al
         // fiecarui ecran se intinde pana sus, ca in eGestiune3. Pe Android 15+
@@ -255,6 +263,17 @@ class ActivitatePrincipala : ComponentActivity() {
                                                 ?.let(modelBackup::restaureaza)
                                         },
                                         laInchidereMesaj = modelBackup::inchideMesajul,
+                                    )
+                                },
+                                sectiuneDonatii = {
+                                    val modelDonatii: ModelDonatii = hiltViewModel()
+                                    val stareDonatii by modelDonatii.stare.collectAsState()
+                                    SectiuneDonatii(
+                                        stare = stareDonatii,
+                                        laDonatie = { id ->
+                                            modelDonatii.doneaza(this@ActivitatePrincipala, id)
+                                        },
+                                        laInchidereMesaj = modelDonatii::inchideMesajul,
                                     )
                                 },
                                 sectiuneSincronizare = {

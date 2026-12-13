@@ -48,6 +48,7 @@ fun EcranSetari(
     // Sectiunea intra ca lambda, nu desfacuta in parametri: asa `EcranSetari`
     // ramane fara dependente de `Uri` sau de lansatoare de activitati.
     sectiuneBackup: @Composable () -> Unit,
+    sectiuneDonatii: @Composable () -> Unit,
     sectiuneSincronizare: @Composable () -> Unit,
     sectiuneAcestTelefon: @Composable () -> Unit,
 ) {
@@ -154,6 +155,8 @@ fun EcranSetari(
                     }
                 }
             }
+
+            sectiuneDonatii()
 
             TitluSectiune("Despre")
             CardMp {
