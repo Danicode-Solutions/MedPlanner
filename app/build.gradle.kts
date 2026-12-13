@@ -37,8 +37,8 @@ android {
         applicationId = "com.medplanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -120,6 +120,9 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    // Donatiile prin Google Play (vezi specul donatiilor).
+    implementation(libs.billing.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.truth)

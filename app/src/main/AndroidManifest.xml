@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Aplicatia promite public „fara internet". Biblioteca de plati vorbeste cu
+         Magazinul Play prin IPC, nu prin retea; permisiunile de retea vin din
+         dependentele ei de telemetrie si nu-i trebuie. Le scoatem din manifestul
+         combinat (vezi specul donatiilor). -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <!-- Alarme exacte. Doar SCHEDULE_EXACT_ALARM, fara USE_EXACT_ALARM: Google Play
          o permite pe a doua numai ceasurilor desteptatoare si calendarelor
