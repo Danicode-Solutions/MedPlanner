@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,9 +19,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
@@ -61,10 +65,14 @@ fun EcranSetari(
     deruleazaLaDonatii: Boolean = false,
     laDerulareFacuta: () -> Unit = {},
 ) {
-    val cerereDonatii = remember { BringIntoViewRequester() }
-    LaunchedEffect(deruleazaLaDonatii) {
-        if (deruleazaLaDonatii) {
-            cerereDonatii.bringIntoView()
+    // Titlul sectiunii ajunge sus, nu doar „in vizor": cu bringIntoView cardul
+    // se oprea la marginea de jos, iar butoanele de pret, venite dupa raspunsul
+    // Google Play, ramaneau sub ecran.
+    val derulare = rememberScrollState()
+    var yDonatii by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(deruleazaLaDonatii, yDonatii) {
+        if (deruleazaLaDonatii && yDonatii >= 0) {
+            derulare.animateScrollTo(yDonatii)
             laDerulareFacuta()
         }
     }
@@ -76,7 +84,7 @@ fun EcranSetari(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(derulare)
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -173,7 +181,11 @@ fun EcranSetari(
                 }
             }
 
-            Box(modifier = Modifier.bringIntoViewRequester(cerereDonatii)) {
+            Box(
+                modifier = Modifier.onGloballyPositioned {
+                    yDonatii = it.positionInParent().y.roundToInt()
+                },
+            ) {
                 sectiuneDonatii()
             }
 
