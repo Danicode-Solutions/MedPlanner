@@ -52,7 +52,7 @@ class SectiuneDonatiiTest {
 
         compose.onNodeWithText("Susține MedPlanner").assertIsDisplayed()
         compose.onNodeWithText("Se verifică Google Play…").assertIsDisplayed()
-        compose.onNodeWithText("10,00 lei").assertDoesNotExist()
+        compose.onNodeWithText("Donează 10,00 lei").assertDoesNotExist()
     }
 
     @Test
@@ -63,10 +63,10 @@ class SectiuneDonatiiTest {
             laDonatie = { ales = it },
         )
 
-        compose.onNodeWithText("10,00 lei").assertIsDisplayed()
-        compose.onNodeWithText("25,00 lei").assertIsDisplayed()
-        compose.onNodeWithText("50,00 lei").assertIsDisplayed()
-        compose.onNodeWithText("25,00 lei").performClick()
+        compose.onNodeWithText("Donează 10,00 lei").assertIsDisplayed()
+        compose.onNodeWithText("Donează 25,00 lei").assertIsDisplayed()
+        compose.onNodeWithText("Donează 50,00 lei").assertIsDisplayed()
+        compose.onNodeWithText("Donează 25,00 lei").performClick()
         assertThat(ales).isEqualTo("donatie_25")
     }
 
@@ -77,7 +77,7 @@ class SectiuneDonatiiTest {
         compose.onNodeWithText(
             "Donațiile merg doar prin Google Play, care nu e disponibil acum pe acest telefon."
         ).assertIsDisplayed()
-        compose.onNodeWithText("10,00 lei").assertDoesNotExist()
+        compose.onNodeWithText("Donează 10,00 lei").assertDoesNotExist()
     }
 
     @Test

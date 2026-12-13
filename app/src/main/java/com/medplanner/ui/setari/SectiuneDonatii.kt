@@ -9,6 +9,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.medplanner.donatii.Disponibilitate
 import com.medplanner.donatii.MesajDonatie
@@ -29,8 +32,9 @@ fun SectiuneDonatii(
     stare: StareDonatii,
     laDonatie: (String) -> Unit,
     laInchidereMesaj: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TitluSectiune("Susține MedPlanner")
         CardMp {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -59,15 +63,12 @@ fun SectiuneDonatii(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Disponibilitate.DISPONIBIL -> Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                    Disponibilitate.DISPONIBIL -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         stare.produse.forEach { produs ->
                             ButonSecundar(
-                                text = produs.pret,
+                                text = "Donează ${produs.pret}",
                                 laApasare = { laDonatie(produs.id) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
@@ -86,7 +87,10 @@ fun SectiuneDonatii(
                                 MesajDonatie.EROARE -> "Plata nu s-a făcut. Poți încerca din nou."
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
+                            // TalkBack anunta mesajul cand apare, fara sa-l caute omul.
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                         if (mesaj != MesajDonatie.IN_ASTEPTARE) {
                             ButonText(text = "Închide", laApasare = laInchidereMesaj)
