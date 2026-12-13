@@ -462,6 +462,8 @@ Din Setări, omul poate susține aplicația cu o donație de 10, 25 sau 50 de le
 
 Aplicația declară permisiunea `INTERNET` de la început, pentru că sincronizarea între telefoane este planificată pe termen scurt (vezi secțiunea 15) și retragerea ulterioară a unei restricții auto-impuse ar însemna oricum o modificare de manifest.
 
+Notă: de la 0.3.0 `INTERNET` este scoasă din manifest (vezi §9.5) și nu se mai repune.
+
 Angajamente concrete, în locul absenței permisiunii:
 
 - **În faza 1 aplicația nu efectuează niciun apel de rețea.** Permisiunea există, traficul nu. Verificabil prin inspecția codului și prin monitorizarea traficului la testare.

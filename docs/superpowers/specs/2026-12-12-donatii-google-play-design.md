@@ -20,11 +20,11 @@ Linkul Ko-fi pe GitHub (README + `.github/FUNDING.yml`) e decis tot de owner, da
 - Un card „Susține MedPlanner” în Setări, cu trei butoane de sumă.
 - Donația nu deblochează nimic și se poate face de oricâte ori.
 - După plată: „Mulțumim!” pe loc și un rând permanent în card, „Ai susținut MedPlanner. Mulțumim!”.
-- Un om care nu donează nu vede nicio diferență în restul aplicației.
+- Un om care nu donează nu vede nicio diferență în restul aplicației, cu o singură excepție (decizia ownerului, 13 decembrie 2026): un link mic „Susține MedPlanner cu o donație”, cu o inimioară, la sfârșitul listei din Azi.
 
 ## Ce NU facem
 
-- Nicio fereastră, notificare sau banner care cere bani. Cardul stă doar în Setări.
+- Nicio fereastră, notificare sau banner care cere bani. Cardul stă în Setări. Singura excepție, decisă de owner pe 13 decembrie 2026: un link mic „Susține MedPlanner cu o donație”, cu o inimioară, la sfârșitul listei din Azi. Apare doar la cine nu a donat, nu apare cât se vede „Primii pași” și duce în Setări, la card. Nu e fereastră, notificare sau banner.
 - Nimic blocat sau „premium”.
 - Fără abonamente.
 - Fără server, fără verificarea plății pe server. Donația nu deblochează nimic, deci o plată falsificată nu câștigă nimic.
@@ -67,8 +67,8 @@ Stări:
 
 | Stare | Ce vede omul |
 |---|---|
-| Se verifică | Textul fix, cele trei butoane inactive, „Se verifică Google Play…” |
-| Disponibil | Trei butoane cu prețul de la Google Play (ex. „10,00 lei”) |
+| Se verifică | Textul fix și „Se verifică Google Play…”; fără butoane |
+| Disponibil | Trei butoane unul sub altul, pe toată lățimea, cu prețul de la Google Play (ex. „Donează 10,00 lei”) |
 | Indisponibil | Fără butoane. Explicația pe loc: „Donațiile merg doar prin Google Play, care nu e disponibil acum pe acest telefon.” Acoperă: telefon fără Magazin Play, produse negăsite, serviciu indisponibil, eroare de conectare |
 | Plată în așteptare | „Plata e în așteptare. Când se confirmă, îți mulțumim aici.” (plăți amânate, ex. numerar în unele țări). Dispare singură când plata se rezolvă; nu are buton „Închide” |
 | Mulțumim | „Mulțumim pentru susținere!” pe loc, cu buton „Închide”. Rămâne în starea comună a aplicației până apeși „Închide” sau până se oprește procesul, deci apare și la o deschidere ulterioară a Setărilor în aceeași rulare |
@@ -83,10 +83,10 @@ Rândul permanent „Ai susținut MedPlanner. Mulțumim!” apare sub textul fix
 - **Separare pentru teste:** o interfață subțire peste `BillingClient` (conectare, încărcarea produselor, lansarea plății, consumare, interogarea plăților existente) și o logică separată care se poate testa cu o implementare falsă. Logica nu depinde de clase Android greu de construit în teste.
 - **Configurarea clientului:** plăți în așteptare activate pentru produse unice (`PendingPurchasesParams ... enableOneTimeProducts()`), reconectare automată dacă versiunea bibliotecii o are.
 - **Consumarea:** fiecare plată în starea `PURCHASED` pentru unul din cele trei ID-uri se consumă imediat. Abia după consumare reușită se salvează `a_sustinut = true` și se afișează „Mulțumim”. O plată `PENDING` nu se consumă.
-- **Plăți rămase neconsumate:** la fiecare deschidere a aplicației (`ActivitatePrincipala`), în fundal, se interoghează plățile existente și se consumă ce a rămas: aplicație închisă în timpul plății, plată în așteptare confirmată ulterior. Erorile de aici se ignoră în tăcere. Așa nu depinde de deschiderea Setărilor în cele 3 zile.
+- **Plăți rămase neconsumate:** la fiecare revenire în aplicație (`onResume` din `ActivitatePrincipala`), în fundal, dar doar pe telefoanele pe care s-a început o donație (`a_inceput_donatie`, scris sincron înainte de lansarea plății, sau `a_sustinut`), se interoghează plățile existente și se consumă ce a rămas: aplicație închisă în timpul plății, plată în așteptare confirmată ulterior. Cine nu a început niciodată o donație nu contactează Google Play decât dacă deschide Setările (cardul face și el verificarea). Erorile de aici se ignoră în tăcere. Așa nu depinde de deschiderea Setărilor în cele 3 zile.
 - **Legătura cu ecranul:** un `ModelDonatii` (`@HiltViewModel`) și o `SectiuneDonatii` compozabilă, trimisă în `EcranSetari` ca lambda, ca `sectiuneBackup` și `sectiuneSincronizare`. Plata are nevoie de `Activity`, deci lansarea se face din `ActivitatePrincipala`.
 - **Hilt:** implementarea e `@Singleton`; legătura interfață–implementare în `ModulLegaturi`.
-- **Manifestul:** după adăugarea bibliotecii se verifică manifestul final al variantei release. Se așteaptă `com.android.vending.BILLING`. Biblioteca și dependențele ei de telemetrie aduc `INTERNET`; se scoate cu `tools:node="remove"`, iar un test unitar păzește asta. `ACCESS_NETWORK_STATE` rămâne: era deja în 0.2.1, fiindcă o declară WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. La testul pe pista de testare din Play se confirmă că plata merge fără `INTERNET`.
+- **Manifestul:** după adăugarea bibliotecii se verifică manifestul final al variantei release. Se așteaptă `com.android.vending.BILLING`. Biblioteca și dependențele ei de telemetrie aduc `INTERNET`; se scoate cu `tools:node="remove"`, iar un test unitar păzește asta. Tot în manifest se scoate canalul de trimitere al jurnalului de diagnostic Google (`datatransport`): înregistrarea backend-ului CCT din `TransportBackendDiscovery`, cu `tools:node="remove"`, păzită de un test; fără ea, biblioteca renunță la evenimente la prima încercare, în loc să le țină și să reîncerce în fundal. `ACCESS_NETWORK_STATE` rămâne: era deja în 0.2.1, fiindcă o declară WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. La testul pe pista de testare din Play se confirmă că plata merge fără `INTERNET`.
 - **Versiunea:** `versionCode 4`, `versionName "0.3.0"`.
 
 ### Detalii stabilite la verificarea designului
