@@ -134,13 +134,13 @@ Prima întrebare: **Aplicația colectează sau trimite vreunul dintre tipurile d
 De ce e corect, dacă te întreabă cineva:
 
 - Aplicația nu are permisiunea `INTERNET` (verificat în manifestul final al versiunii release). Din 0.3.0 biblioteca Google Play Billing aduce ea însăși această permisiune, iar noi o scoatem explicit din manifest (`tools:node="remove"`, cu un test care o păzește). Există `ACCESS_NETWORK_STATE`, venită de la WorkManager: ea doar citește dacă telefonul are rețea și nu poate trimite date. Datele stau în baza ei de date de pe telefon; Google numește „colectare” doar datele trimise de pe telefon.
-- Din 0.3.0, donațiile: plata e între om și aplicația Magazin Play, nu trece prin MedPlanner. Aplicația primește doar confirmarea plății și ține pe telefon faptul că ai donat. Biblioteca Billing aduce și componente de telemetrie Google (`datatransport`, `play-services-base`); fără `INTERNET` în MedPlanner ele nu pot trimite nimic.
+- Din 0.3.0, donațiile: plata e între om și aplicația Magazin Play, nu trece prin MedPlanner. Aplicația primește doar confirmarea plății și ține pe telefon faptul că ai donat. Biblioteca Billing aduce și componente de telemetrie Google (`datatransport`, `play-services-base`); fără `INTERNET` în MedPlanner ele nu pot trimite nimic. În plus, canalul de trimitere al jurnalului `datatransport` este scos din manifest (înregistrarea backend-ului CCT, cu `tools:node="remove"`, păzită de un test), ca să nu mai păstreze evenimente și să reîncerce în fundal.
 - Raportul PDF pleacă doar când utilizatorul apasă „Raport pentru medic” și alege singur aplicația și destinatarul. Google exceptează explicit transferurile pornite de utilizator, pe care acesta se așteaptă să le facă.
 - Backup-ul e un fișier scris unde alege utilizatorul; aplicația nu-l trimite nicăieri.
 
 Formularul se încheie cu rezumatul „Nu se colectează date” / „Nu se partajează date”. Trimiți.
 
-Răspunsul rămâne „nu colectează date” și după 0.3.0. Dacă Google cere totuși, la verificare, „Istoric achiziții” (Purchase history), se declară: **colectat, nepartajat, opțional, pentru funcționalitatea aplicației**.
+Răspunsul rămâne „nu colectează date” și după 0.3.0. Dacă Google cere totuși, la verificare, „Istoric achiziții” (Purchase history), se declară: **colectat, nepartajat, opțional, pentru funcționalitatea aplicației**. În acest caz trebuie actualizată și politica de confidențialitate (`docs/politica-confidentialitate.md`), care acum spune că nu se colectează date; altfel declarația și politica s-ar contrazice.
 
 ### 4.8 Aplicații guvernamentale (Government apps)
 
@@ -221,7 +221,7 @@ Ce arată capturile, în ordine: alarma pe ecran plin cu poza cutiei; ecranul Az
 - Etichete (Tags): alegi din lista Google până la 5 dintre cele mai apropiate de mementouri pentru medicamente și urmărirea tratamentului.
 - Adresa de e-mail: `contact@danicode.com` (obligatorie, **apare public** pe pagina aplicației; e aceeași din politica de confidențialitate).
 - Site web: `https://github.com/Danicode-Solutions/MedPlanner`
-- Telefon: opțional, îl poți lăsa gol.
+- Telefon: opțional în această pagină a setărilor magazinului, dar **nu și pentru declarația de comerciant de mai jos**: cu răspunsul „da, sunt comerciant”, telefonul firmei se arată public oricum.
 
 În Uniunea Europeană, Google cere și declarația de **comerciant** (trader status, Digital Services Act), la nivel de cont. Contul e pe firma Danicode Solutions, iar răspunsul e **da, sunt comerciant** (decis 12 decembrie 2026). Adresa și telefonul firmei apar public pe pagina aplicației, pe lângă e-mailul de mai sus.
 
@@ -316,6 +316,8 @@ Fără profil de plăți nu poți crea produse cu preț. Îl faci în Play Conso
 | `donatie_10` | Donație 10 lei | 10 RON |
 | `donatie_25` | Donație 25 lei | 25 RON |
 | `donatie_50` | Donație 50 lei | 50 RON |
+
+Pentru fiecare produs alegi **o singură opțiune de cumpărare, fără oferte** (un singur buy option, fără offers): aplicația ia prețul din prima opțiune de cumpărare a produsului.
 
 După creare, fiecare produs trebuie **activat** (Active). Prețurile pentru alte țări le convertește Google; aplicația arată prețul primit de la Google Play, deci apare moneda corectă. Aplicația consumă plata imediat după ce reușește, ca omul să poată dona din nou aceeași sumă; o plată neconsumată e rambursată automat de Google după 3 zile.
 

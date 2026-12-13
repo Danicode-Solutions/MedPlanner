@@ -27,7 +27,7 @@ ISTORIC ȘI RAPORT PENTRU MEDIC
 DATELE TALE RĂMÂN PE TELEFON
 • Fără cont, fără reclame, fără abonament.
 • Donații opționale prin Google Play; nu deblochează nimic.
-• Aplicația nu are acces la internet. Nimic nu pleacă de pe telefon decât dacă trimiți tu un raport sau salvezi un backup.
+• Aplicația nu are acces la internet. Nimic nu pleacă de pe telefon decât dacă trimiți tu un raport, salvezi un backup sau folosești donațiile prin Google Play.
 • Backup cu toate datele, inclusiv pozele, într-un fișier ales de tine, și restaurare din el.
 
 GRATUIT, CU COD DESCHIS

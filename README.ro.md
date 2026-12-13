@@ -91,7 +91,7 @@ MedPlanner este software liber: îl poți redistribui și/sau modifica în condi
 
 Este distribuit în speranța că va fi util, dar **fără nicio garanție**, nici măcar garanția implicită de vandabilitate sau de potrivire pentru un anumit scop. Textul complet (în engleză, singurul cu valoare legală) este în [LICENSE](LICENSE).
 
-MedPlanner e publicat sub GPLv3, cu o permisiune suplimentară care permite combinarea cu biblioteca de plăți Google Play, folosită pentru donații. Textul permisiunii (în engleză, singurul cu valoare legală) e și în fișierul [NOTICE](NOTICE):
+MedPlanner e publicat sub GPLv3 sau ulterioară, cu o permisiune suplimentară care permite combinarea cu biblioteca de plăți Google Play, folosită pentru donații. Textul permisiunii (în engleză, singurul cu valoare legală) e și în fișierul [NOTICE](NOTICE):
 
 ```
 Additional permission under GNU GPL version 3 section 7
@@ -102,3 +102,5 @@ modified versions of those libraries), containing parts covered by the terms
 of the Android Software Development Kit License Agreement, the licensors of
 this Program grant you additional permission to convey the resulting work.
 ```
+
+Contribuțiile se acceptă sub aceeași licență, inclusiv cu această permisiune suplimentară.
