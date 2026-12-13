@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Singurul loc care atinge BillingClient. Restul aplicatiei vede doar [ClientPlay],
@@ -92,27 +93,36 @@ class ClientPlayGoogle @Inject constructor(
         return try {
             mutexConectare.withLock {
                 if (client.isReady) return@withLock true
-                suspendCancellableCoroutine { continuare ->
-                    client.startConnection(object : BillingClientStateListener {
-                        override fun onBillingSetupFinished(rezultat: BillingResult) {
-                            // isActive protejeaza de reluare dubla
-                            if (continuare.isActive) {
-                                continuare.resume(rezultat.responseCode == BillingResponseCode.OK)
+                // Fara timp limita, un serviciu Play care nu raspunde ar bloca cardul la
+                // "Se verifica" si mutexul pentru totdeauna. Un apel tarziu al ascultatorului
+                // e inofensiv: isActive e fals dupa expirare.
+                withTimeoutOrNull(TIMP_LIMITA_CONECTARE_MS) {
+                    suspendCancellableCoroutine { continuare ->
+                        client.startConnection(object : BillingClientStateListener {
+                            override fun onBillingSetupFinished(rezultat: BillingResult) {
+                                // isActive protejeaza de reluare dubla
+                                if (continuare.isActive) {
+                                    continuare.resume(rezultat.responseCode == BillingResponseCode.OK)
+                                }
                             }
-                        }
 
-                        override fun onBillingServiceDisconnected() {
-                            // poate veni dupa onBillingSetupFinished; reluam doar o data
-                            if (continuare.isActive) continuare.resume(false)
-                        }
-                    })
-                }
+                            override fun onBillingServiceDisconnected() {
+                                // poate veni dupa onBillingSetupFinished; reluam doar o data
+                                if (continuare.isActive) continuare.resume(false)
+                            }
+                        })
+                    }
+                } ?: false
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             false
         }
+    }
+
+    private companion object {
+        const val TIMP_LIMITA_CONECTARE_MS = 15_000L
     }
 
     override suspend fun produse(iduri: List<String>): List<ProdusDonatie> {
