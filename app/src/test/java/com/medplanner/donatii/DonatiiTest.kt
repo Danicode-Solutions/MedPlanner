@@ -53,6 +53,22 @@ class DonatiiTest {
     }
 
     @Test
+    fun `o exceptie la conectare duce la indisponibil`() = runTest {
+        client.exceptieLaConectare = IllegalStateException("gresit")
+        val d = donatii()
+        d.pregateste()
+        assertThat(d.stare.value.disponibilitate).isEqualTo(Disponibilitate.INDISPONIBIL)
+    }
+
+    @Test
+    fun `o exceptie la incarcarea produselor duce la indisponibil`() = runTest {
+        client.exceptieLaProduse = IllegalStateException("gresit")
+        val d = donatii()
+        d.pregateste()
+        assertThat(d.stare.value.disponibilitate).isEqualTo(Disponibilitate.INDISPONIBIL)
+    }
+
+    @Test
     fun `produsele apar in ordinea 10 25 50 cu pretul de la Play`() = runTest {
         client.produseDisponibile = listOf(
             ProdusDonatie("donatie_50", "50,00 lei"),

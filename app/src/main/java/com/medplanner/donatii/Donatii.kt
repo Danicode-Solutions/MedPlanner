@@ -54,10 +54,10 @@ class Donatii @Inject constructor(
 
     /** Verifica Google Play, incarca produsele si finalizeaza platile ramase neconsumate. */
     suspend fun pregateste() {
-        sigur {
+        try {
             if (!client.conecteaza()) {
                 _stare.update { it.copy(disponibilitate = Disponibilitate.INDISPONIBIL) }
-                return@sigur
+                return
             }
             val aduse = client.produse(ID_URI)
             val ordonate = ID_URI.mapNotNull { id -> aduse.firstOrNull { it.id == id } }
@@ -68,8 +68,14 @@ class Donatii @Inject constructor(
                     else Disponibilitate.DISPONIBIL,
                 )
             }
-            finalizeazaPlatiExistente()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Cardul nu trebuie sa ramana la "Se verifica" pentru totdeauna.
+            _stare.update { it.copy(disponibilitate = Disponibilitate.INDISPONIBIL) }
+            return
         }
+        finalizeazaPlatiExistente()
     }
 
     /** Consuma platile confirmate dar neconsumate si actualizeaza starea platilor in asteptare. */

@@ -16,6 +16,8 @@ class ClientPlayFals : ClientPlay {
     )
     var platiExistenteRaspuns: List<PlataPlay>? = emptyList()
     var exceptieLaPlatiExistente: Exception? = null
+    var exceptieLaConectare: Exception? = null
+    var exceptieLaProduse: Exception? = null
     var rezultatConsumare = RezultatConsumare.REUSIT
     var lansareReusita = true
 
@@ -24,9 +26,15 @@ class ClientPlayFals : ClientPlay {
 
     suspend fun emite(e: EvenimentPlata) = flux.emit(e)
 
-    override suspend fun conecteaza() = conectat
+    override suspend fun conecteaza(): Boolean {
+        exceptieLaConectare?.let { throw it }
+        return conectat
+    }
 
-    override suspend fun produse(iduri: List<String>) = produseDisponibile
+    override suspend fun produse(iduri: List<String>): List<ProdusDonatie> {
+        exceptieLaProduse?.let { throw it }
+        return produseDisponibile
+    }
 
     override suspend fun platiExistente(): List<PlataPlay>? {
         exceptieLaPlatiExistente?.let { throw it }
