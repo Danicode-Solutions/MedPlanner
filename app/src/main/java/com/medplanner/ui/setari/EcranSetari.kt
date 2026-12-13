@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.isActive
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.medplanner.R
@@ -72,8 +74,17 @@ fun EcranSetari(
     var yDonatii by remember { mutableIntStateOf(-1) }
     LaunchedEffect(deruleazaLaDonatii, yDonatii) {
         if (deruleazaLaDonatii && yDonatii >= 0) {
-            derulare.animateScrollTo(yDonatii)
-            laDerulareFacuta()
+            // Cand omul trage de ecran in timpul animatiei, derularea e anulata, dar
+            // efectul ramane activ: cererea se socoteste facuta, altfel ecranul ar
+            // sari iar la card la urmatoarea vizita. Cand se schimba pozitia
+            // sectiunii (sectiunile de sus se incarca pe rand), efectul insusi e
+            // anulat si reluat cu noua pozitie: atunci cererea ramane.
+            try {
+                derulare.animateScrollTo(yDonatii)
+                laDerulareFacuta()
+            } catch (e: CancellationException) {
+                if (isActive) laDerulareFacuta() else throw e
+            }
         }
     }
 

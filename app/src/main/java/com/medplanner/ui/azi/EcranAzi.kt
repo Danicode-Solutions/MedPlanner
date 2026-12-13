@@ -249,7 +249,9 @@ fun EcranAzi(
 
             // Doar pentru cine nu a donat si nu e la „Primii pasi": un nou venit
             // vede numai primii pasi. Link mic, nu banner; duce in Setari la card.
-            if (aratSustinere && !stare.arataPrimiiPasi()) {
+            // `incarcat`: pana la prima citire din baza „Primii pasi" nu se stie
+            // inca, iar linkul ar clipi la o instalare noua.
+            if (aratSustinere && stare.incarcat && !stare.arataPrimiiPasi()) {
                 item(key = "sustinere") {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         TextButton(onClick = laSustinere) {

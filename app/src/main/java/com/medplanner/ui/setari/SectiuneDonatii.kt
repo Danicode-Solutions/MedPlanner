@@ -1,6 +1,7 @@
 package com.medplanner.ui.setari
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,26 +75,32 @@ fun SectiuneDonatii(
                     }
                 }
 
-                stare.mesaj?.let { mesaj ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = when (mesaj) {
-                                MesajDonatie.MULTUMIM -> "Mulțumim pentru susținere!"
-                                MesajDonatie.IN_ASTEPTARE ->
-                                    "Plata e în așteptare. Când se confirmă, îți mulțumim aici."
-                                MesajDonatie.EROARE -> "Plata nu s-a făcut. Poți încerca din nou."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            // TalkBack anunta mesajul cand apare, fara sa-l caute omul.
-                            modifier = Modifier
-                                .weight(1f)
-                                .semantics { liveRegion = LiveRegionMode.Polite },
-                        )
-                        if (mesaj != MesajDonatie.IN_ASTEPTARE) {
-                            ButonText(text = "Închide", laApasare = laInchidereMesaj)
+                // TalkBack anunta mesajul cand apare, fara sa-l caute omul. Zona
+                // anuntata exista mereu (goala fara mesaj): un nod care abia apare
+                // nu e anuntat, doar schimbarile dintr-o zona deja existenta.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    stare.mesaj?.let { mesaj ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = when (mesaj) {
+                                    MesajDonatie.MULTUMIM -> "Mulțumim pentru susținere!"
+                                    MesajDonatie.IN_ASTEPTARE ->
+                                        "Plata e în așteptare. Când se confirmă, îți mulțumim aici."
+                                    MesajDonatie.EROARE -> "Plata nu s-a făcut. Poți încerca din nou."
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (mesaj != MesajDonatie.IN_ASTEPTARE) {
+                                ButonText(text = "Închide", laApasare = laInchidereMesaj)
+                            }
                         }
                     }
                 }

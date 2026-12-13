@@ -69,6 +69,13 @@ class SustinereAziTest {
     }
 
     @Test
+    fun `linkul nu apare cat timp ziua se incarca`() {
+        randeaza(StareAzi(incarcat = false), aratSustinere = true)
+
+        compose.onNodeWithText(text).assertDoesNotExist()
+    }
+
+    @Test
     fun `atingerea linkului cere sustinerea`() {
         var cereri = 0
         randeaza(cuPersoane, aratSustinere = true, laSustinere = { cereri++ })
