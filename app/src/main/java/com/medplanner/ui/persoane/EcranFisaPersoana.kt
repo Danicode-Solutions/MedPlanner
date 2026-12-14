@@ -337,9 +337,14 @@ fun EcranFisaPersoana(
                 dataNasterii = it
                 alegeData = false
             },
-            laStergere = {
-                dataNasterii = null
-                alegeData = false
+            // „Șterge data" doar cand exista o data; la prima alegere, „Renunță".
+            laStergere = if (dataNasterii != null) {
+                {
+                    dataNasterii = null
+                    alegeData = false
+                }
+            } else {
+                null
             },
         )
     }
