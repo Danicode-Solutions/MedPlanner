@@ -137,8 +137,10 @@ Alegeri de construcție, nu ale ownerului.
   - Data safety reevaluat: se verifică ghidul Google despre datele de plată prin Billing și se scrie răspunsul concret;
   - eticheta „Conține achiziții în aplicație” apare automat;
   - paragraful despre comerciant și rândul „fără `INTERNET`” se actualizează.
-- `docs/google-play/texte/descriere-completa.txt`: un rând, „Donații opționale prin Google Play; nu deblochează nimic.”
-- `docs/google-play/texte/note-versiune.txt`: notele pentru 0.3.0.
+- Descrierea completă din magazin: un rând, „Donații opționale prin Google Play; nu deblochează nimic.”
+- Notele versiunii 0.3.0.
+
+(Din 14 decembrie 2026 textele magazinului nu mai stau în `docs/google-play/texte/`, ci direct în pașii din `docs/google-play/ghid-google-play.md`.)
 - `docs/superpowers/specs/2026-08-23-medplanner-design.md`: o secțiune scurtă despre donații, cu trimitere la acest document.
 - `README.md`, `README.ro.md` și `NOTICE` (fișier nou): permisiunea suplimentară de licență.
 
