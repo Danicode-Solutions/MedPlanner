@@ -4,7 +4,7 @@ Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`); completat 
 
 ## 0. Toți pașii, în ordine (de la zero la publicare, cu versiunea 0.3.0)
 
-Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicată. Dacă nu ai urcat încă 0.2.1, urci direct 0.3.0: are tot ce avea 0.2.1, plus donațiile. Toate textele de copiat sunt în `texte/` (vezi tabelul de mai jos); nimic nu se scrie din memorie.
+Lista de mai jos e ordinea. **Cifra din paranteză de la capătul fiecărui pas, de exemplu (3) sau (4.4), este secțiunea din acest fișier, mai jos, unde găsești răspunsul exact la fiecare câmp și textele de lipit.** Lista singură nu ajunge: pentru fiecare pas deschizi secțiunea lui. Dacă nu ai urcat încă 0.2.1, urci direct 0.3.0: are tot ce avea 0.2.1, plus donațiile. Toate textele de copiat sunt în `texte/` (vezi tabelul de mai jos); nimic nu se scrie din memorie.
 
 **Ce ai nevoie la îndemână înainte să începi**
 
@@ -28,9 +28,9 @@ Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicat�
 
 **C. Aplicația și paginile ei**
 
-6. Creezi aplicația: română, Aplicație, **Gratuită** (3).
-7. Completezi Conținutul aplicației, 4.1–4.11, plus confirmarea statutului de comerciant pentru aplicație (6). La evaluarea conținutului (4.4), „cumpărături digitale în aplicație” = **Da**. La Siguranța datelor (4.7) răspunsul rămâne **Nu**.
-8. Completezi pagina din magazin (5), setările magazinului (6) și țările (7).
+6. Creezi aplicația: numele din `texte/titlu.txt`, română, Aplicație, **Gratuită**, cele două bife (secțiunea 3, „Creezi aplicația”).
+7. Completezi Conținutul aplicației: 11 formulare, fiecare cu răspunsul scris în secțiunile 4.1–4.11, plus confirmarea statutului de comerciant pentru aplicație (secțiunea 6). Aici nu se lipesc texte lungi, doar se aleg răspunsuri; singurul text e URL-ul politicii, din 4.1. La evaluarea conținutului (4.4), „cumpărături digitale în aplicație” = **Da**. La Siguranța datelor (4.7) răspunsul rămâne **Nu**.
+8. Completezi pagina din magazin (secțiunea 5): numele din `texte/titlu.txt`, descrierea scurtă din `texte/descriere-scurta.txt`, descrierea completă din `texte/descriere-completa.txt`, iconița, imaginea de prezentare și cele 8 capturi din `imagini/`. Apoi setările magazinului (secțiunea 6: categoria Medicină, e-mailul `contact@danicode.com`, site-ul) și țările (secțiunea 7: toate).
 
 **D. Prima versiune, pe testare internă**
 
