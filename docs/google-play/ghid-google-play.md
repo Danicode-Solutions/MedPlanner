@@ -2,13 +2,66 @@
 
 Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`); completat pe 13 decembrie 2026 cu donațiile din versiunea 0.3.0 (`versionCode 4`), în secțiunea 11. Google schimbă des numele butoanelor din Play Console; mai jos apar numele în română și, între paranteze, în engleză, ca să le găsești în oricare limbă.
 
+## 0. Toți pașii, în ordine (de la zero la publicare, cu versiunea 0.3.0)
+
+Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicată. Dacă nu ai urcat încă 0.2.1, urci direct 0.3.0: are tot ce avea 0.2.1, plus donațiile.
+
+**A. Pregătiri în cont (o singură dată)**
+
+1. Verifici tipul contului: Play Console > Setări > Detaliile contului de dezvoltator. Cont de organizație: sari peste etapa F (testul închis cu 12 testeri). Cont personal creat după 13 noiembrie 2023: etapa F e obligatorie (1.3).
+2. Faci profilul de plăți pe firma Danicode Solutions: contul bancar și datele fiscale (11.1).
+3. Completezi declarația de comerciant: **da, sunt comerciant**; adresa și telefonul firmei devin publice (6).
+4. Deschizi linkul politicii de confidențialitate într-o fereastră privată și verifici că se vede fără cont GitHub (4.1).
+
+**B. Pachetul**
+
+5. Construiești AAB-ul 0.3.0 (`versionCode 4`) cu `bundleRelease` și îl găsești în `app\build\outputs\bundle\release\app-release.aab` (2).
+
+**C. Aplicația și paginile ei**
+
+6. Creezi aplicația: română, Aplicație, **Gratuită** (3).
+7. Completezi Conținutul aplicației, 4.1–4.11. La evaluarea conținutului (4.4), „cumpărături digitale în aplicație” = **Da**. La Siguranța datelor (4.7) răspunsul rămâne **Nu**.
+8. Completezi pagina din magazin (5), setările magazinului (6) și țările (7).
+
+**D. Prima versiune, pe testare internă**
+
+9. Testare internă > Creează o versiune (8.1). La prima versiune: întâi cheia de semnare cu PEPK (1.1), apoi încarci AAB-ul. Notele: dacă 0.3.0 e prima versiune urcată, lipești ambele blocuri din `texte/note-versiune.txt` (rândul despre donație și blocul „Prima versiune pe Google Play”); altfel doar primul rând.
+10. Completezi declarațiile de permisiuni care apar după încărcare: serviciul în prim-plan, cu linkul YouTube nelistat al clipului, și intențiile pe tot ecranul (4.12).
+11. Adaugi testerii interni (contul tău și al cui vrei) și trimiți versiunea. Ajunge la testeri în câteva minute.
+
+**E. Donațiile, testate pe telefonul tău**
+
+12. Creezi și activezi produsele `donatie_10`, `donatie_25`, `donatie_50`, fiecare cu o singură opțiune de cumpărare, fără oferte (11.3).
+13. Adaugi contul tău Google ca tester de licență (11.4).
+14. Pe telefon, instalezi MedPlanner **din Play**, prin linkul de testare internă (un APK instalat de mână nu poate face plăți), cu contul de tester de licență. Verifici, în ordine:
+    - pe Azi apare la capătul listei „Susține MedPlanner cu o donație”; atingerea duce în Setări, la card, cu trei butoane „Donează …”;
+    - cardul de test „aprobă mereu”: apare „Mulțumim pentru susținere!” și rândul „Ai susținut MedPlanner. Mulțumim!”; linkul de pe Azi dispare;
+    - aceeași sumă se poate dona imediat din nou;
+    - cardul „refuză mereu”: „Plata nu s-a făcut. Poți încerca din nou.”;
+    - cardul lent: „Plata e în așteptare…”, apoi mulțumirea după confirmare, chiar dacă între timp închizi aplicația și o redeschizi din iconiță;
+    - aprobi o plată și imediat închizi aplicația din lista de aplicații recente, înainte să apară mulțumirea; o redeschizi: apare mulțumirea;
+    - cu TalkBack pornit, mesajul „Mulțumim” e citit singur;
+    - alarmele sună în continuare normal (o doză de probă peste câteva minute).
+
+    Dacă plata nu merge din cauză că MedPlanner nu are internet, nu publici: îmi spui și decidem.
+
+**F. Testul închis (doar pentru cont personal, vezi pasul 1)**
+
+15. Promovezi aceeași versiune în Testare închisă, cu cel puțin 12 testeri (ideal 14–15), înscriși continuu 14 zile (8.2).
+16. După cele 14 zile, ceri accesul la producție (8.3).
+
+**G. Producția**
+
+17. Producție > Creează o versiune nouă, cu același AAB din bibliotecă, apoi trimiți spre examinare; poți alege publicarea gestionată (8.4).
+18. După aprobare: actualizez în README rândurile care spun că nu există versiune pe Google Play și, când îmi dai adresa, pun linkul Ko-fi pe GitHub.
+
 ## Ce e în folderul acesta
 
 | Fișier | La ce folosește |
 |---|---|
 | `texte/titlu.txt` | Numele aplicației în magazin (30/30 caractere) |
 | `texte/descriere-scurta.txt` | Descrierea scurtă (76/80) |
-| `texte/descriere-completa.txt` | Descrierea completă (2514/4000) |
+| `texte/descriere-completa.txt` | Descrierea completă (2636/4000) |
 | `texte/note-versiune.txt` | Ce e nou în versiune: notele 0.3.0 (93/500) deasupra, apoi cele 0.2.1 (267/500), separate printr-un rând gol. La fiecare versiune lipești doar blocul ei |
 | `imagini/iconita-512.png` | Iconița din magazin, 512 x 512 |
 | `imagini/imagine-prezentare-1024x500.png` | Imaginea de prezentare (feature graphic) |
