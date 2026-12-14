@@ -1,16 +1,25 @@
 # Publicarea MedPlanner pe Google Play — ghid pas cu pas
 
-Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`); completat pe 13 decembrie 2026 cu donațiile din versiunea 0.3.0 (`versionCode 4`), în secțiunea 11. Google schimbă des numele butoanelor din Play Console; mai jos apar numele în română și, între paranteze, în engleză, ca să le găsești în oricare limbă.
+Scris pe 12 decembrie 2026, pentru versiunea 0.2.1 (`versionCode 3`); completat pe 13 decembrie 2026 cu donațiile din versiunea 0.3.0 (`versionCode 4`), în secțiunea 11, și pe 14 decembrie 2026 cu ordinea tuturor pașilor (secțiunea 0), textele produselor, mesajul pentru testeri, depanarea (12) și banii (13). Google schimbă des numele butoanelor din Play Console; mai jos apar numele în română și, între paranteze, în engleză, ca să le găsești în oricare limbă.
 
 ## 0. Toți pașii, în ordine (de la zero la publicare, cu versiunea 0.3.0)
 
-Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicată. Dacă nu ai urcat încă 0.2.1, urci direct 0.3.0: are tot ce avea 0.2.1, plus donațiile.
+Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicată. Dacă nu ai urcat încă 0.2.1, urci direct 0.3.0: are tot ce avea 0.2.1, plus donațiile. Toate textele de copiat sunt în `texte/` (vezi tabelul de mai jos); nimic nu se scrie din memorie.
+
+**Ce ai nevoie la îndemână înainte să începi**
+
+- Datele firmei Danicode Solutions: denumirea exactă, CUI (și codul de TVA, dacă firma e plătitoare), adresa sediului (nu căsuță poștală), un telefon pe care îl poți face public.
+- IBAN-ul și codul BIC/SWIFT al contului firmei, cu titularul scris exact ca la bancă. Contul trebuie să fie în România, ca țara din profilul de plăți.
+- Fișierul cheii de semnare (`.jks`) și cele două parole ale lui. Calea și aliasul sunt în `keystore.properties` (rândurile `storeFile` și `keyAlias`).
+- Un cont YouTube, pentru clipul declarației de alarmă (`D:\Proiecte\MedPlannerVideo\out\declaratie-alarma.mp4`).
+- Un telefon Android cu Magazin Play, logat cu contul tău Google, pentru testul donațiilor.
+- Doar pentru cont personal: adresele de Gmail a 14–15 testeri care au telefon Android.
 
 **A. Pregătiri în cont (o singură dată)**
 
 1. Verifici tipul contului: Play Console > Setări > Detaliile contului de dezvoltator. Cont de organizație: sari peste etapa F (testul închis cu 12 testeri). Cont personal creat după 13 noiembrie 2023: etapa F e obligatorie (1.3).
-2. Faci profilul de plăți pe firma Danicode Solutions: contul bancar și datele fiscale (11.1).
-3. Completezi declarația de comerciant: **da, sunt comerciant**; adresa și telefonul firmei devin publice (6).
+2. Faci profilul de plăți pe firma Danicode Solutions și adaugi contul bancar; verificarea contului bancar durează câteva zile, deci începe cu el (11.1).
+3. Completezi declarația de comerciant la nivel de cont: **da, sunt comerciant**; adresa și telefonul firmei devin publice. Mai târziu o confirmi și pentru aplicație (6).
 4. Deschizi linkul politicii de confidențialitate într-o fereastră privată și verifici că se vede fără cont GitHub (4.1).
 
 **B. Pachetul**
@@ -20,7 +29,7 @@ Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicat�
 **C. Aplicația și paginile ei**
 
 6. Creezi aplicația: română, Aplicație, **Gratuită** (3).
-7. Completezi Conținutul aplicației, 4.1–4.11. La evaluarea conținutului (4.4), „cumpărături digitale în aplicație” = **Da**. La Siguranța datelor (4.7) răspunsul rămâne **Nu**.
+7. Completezi Conținutul aplicației, 4.1–4.11, plus confirmarea statutului de comerciant pentru aplicație (6). La evaluarea conținutului (4.4), „cumpărături digitale în aplicație” = **Da**. La Siguranța datelor (4.7) răspunsul rămâne **Nu**.
 8. Completezi pagina din magazin (5), setările magazinului (6) și țările (7).
 
 **D. Prima versiune, pe testare internă**
@@ -31,8 +40,8 @@ Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicat�
 
 **E. Donațiile, testate pe telefonul tău**
 
-12. Creezi și activezi produsele `donatie_10`, `donatie_25`, `donatie_50`, fiecare cu o singură opțiune de cumpărare, fără oferte (11.3).
-13. Adaugi contul tău Google ca tester de licență (11.4).
+12. Creezi și activezi produsele `donatie_10`, `donatie_25`, `donatie_50`, cu textele din `texte/produse.txt` (11.3).
+13. Verifici că ești tester de licență; contul proprietar este din oficiu, alte conturi le adaugi tu (11.4).
 14. Pe telefon, instalezi MedPlanner **din Play**, prin linkul de testare internă (un APK instalat de mână nu poate face plăți), cu contul de tester de licență. Verifici, în ordine:
     - pe Azi apare la capătul listei „Susține MedPlanner cu o donație”; atingerea duce în Setări, la card, cu trei butoane „Donează …”;
     - cardul de test „aprobă mereu”: apare „Mulțumim pentru susținere!” și rândul „Ai susținut MedPlanner. Mulțumim!”; linkul de pe Azi dispare;
@@ -43,17 +52,27 @@ Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicat�
     - cu TalkBack pornit, mesajul „Mulțumim” e citit singur;
     - alarmele sună în continuare normal (o doză de probă peste câteva minute).
 
-    Dacă plata nu merge din cauză că MedPlanner nu are internet, nu publici: îmi spui și decidem.
+    Dacă ceva nu merge, întâi secțiunea 12 (depanare). Dacă plata nu merge din cauză că MedPlanner nu are internet, nu publici: îmi spui și decidem.
 
 **F. Testul închis (doar pentru cont personal, vezi pasul 1)**
 
-15. Promovezi aceeași versiune în Testare închisă, cu cel puțin 12 testeri (ideal 14–15), înscriși continuu 14 zile (8.2).
+15. Promovezi aceeași versiune în Testare închisă, cu cel puțin 12 testeri (ideal 14–15), înscriși continuu 14 zile. Le trimiți mesajul din `texte/mesaj-testeri.txt` (8.2).
 16. După cele 14 zile, ceri accesul la producție (8.3).
 
 **G. Producția**
 
 17. Producție > Creează o versiune nouă, cu același AAB din bibliotecă, apoi trimiți spre examinare; poți alege publicarea gestionată (8.4).
-18. După aprobare: actualizez în README rândurile care spun că nu există versiune pe Google Play și, când îmi dai adresa, pun linkul Ko-fi pe GitHub.
+18. După aprobare: actualizez în README rândurile care spun că nu există versiune pe Google Play și, când îmi dai adresa, pun linkul Ko-fi pe GitHub. Banii și contabilitatea: secțiunea 13.
+
+**Cât durează, aproximativ**
+
+| Etapă | Durată |
+|---|---|
+| Verificarea contului bancar (depunerea de test) | 2–5 zile lucrătoare |
+| Recenzia primei versiuni pe testare internă | de la câteva minute la 1–2 zile |
+| Produsele, după activare, până apar în aplicație | de la câteva minute la câteva ore |
+| Testul închis (doar cont personal) | 14 zile, plus câteva zile pentru răspunsul la cererea de producție |
+| Recenzia de producție a unei aplicații noi de sănătate | de la câteva zile la peste o săptămână |
 
 ## Ce e în folderul acesta
 
@@ -62,6 +81,8 @@ Lista de mai jos e ordinea; detaliile fiecărui pas sunt în secțiunea indicat�
 | `texte/titlu.txt` | Numele aplicației în magazin (30/30 caractere) |
 | `texte/descriere-scurta.txt` | Descrierea scurtă (76/80) |
 | `texte/descriere-completa.txt` | Descrierea completă (2636/4000) |
+| `texte/produse.txt` | ID-ul, numele, descrierea și opțiunea de cumpărare pentru cele trei donații (11.3) |
+| `texte/mesaj-testeri.txt` | Mesajul de trimis testerilor închiși, cu pașii lor (8.2) |
 | `texte/note-versiune.txt` | Ce e nou în versiune: notele 0.3.0 (93/500) deasupra, apoi cele 0.2.1 (267/500), separate printr-un rând gol. La fiecare versiune lipești doar blocul ei |
 | `imagini/iconita-512.png` | Iconița din magazin, 512 x 512 |
 | `imagini/imagine-prezentare-1024x500.png` | Imaginea de prezentare (feature graphic) |
@@ -276,7 +297,12 @@ Ce arată capturile, în ordine: alarma pe ecran plin cu poza cutiei; ecranul Az
 - Site web: `https://github.com/Danicode-Solutions/MedPlanner`
 - Telefon: opțional în această pagină a setărilor magazinului, dar **nu și pentru declarația de comerciant de mai jos**: cu răspunsul „da, sunt comerciant”, telefonul firmei se arată public oricum.
 
-În Uniunea Europeană, Google cere și declarația de **comerciant** (trader status, Digital Services Act), la nivel de cont. Contul e pe firma Danicode Solutions, iar răspunsul e **da, sunt comerciant** (decis 12 decembrie 2026). Adresa și telefonul firmei apar public pe pagina aplicației, pe lângă e-mailul de mai sus.
+În Uniunea Europeană, Google cere și declarația de **comerciant** (trader status, Digital Services Act). Contul e pe firma Danicode Solutions, iar răspunsul e **da, sunt comerciant** (decis 12 decembrie 2026). Adresa și telefonul firmei apar public pe pagina aplicației, pe lângă e-mailul de mai sus. Se face în două locuri:
+
+1. La nivel de cont: **Gestionează contul > Detaliile contului > Despre tine** (Manage account > Account details > About you). Completezi denumirea firmei, adresa, telefonul și e-mailul publice.
+2. Pentru aplicație: **Politică și programe > Conținutul aplicației** (App content), unde confirmi statutul de comerciant pentru MedPlanner.
+
+Google cere declarația pentru toate conturile active până la 1 februarie 2027; fără ea, actualizările aplicației se blochează.
 
 ## 7. Țări și preț
 
@@ -299,7 +325,7 @@ Testarea internă ajunge la testeri în câteva minute și îți arată pe un te
 
 ### 8.2 Test închis — obligatoriu pentru cont personal nou
 
-**Testare > Testare închisă** (Closed testing): creezi un canal, încarci același AAB, adaugi lista de testeri.
+**Testare > Testare închisă** (Closed testing): creezi un canal, încarci același AAB (sau promovezi versiunea din testarea internă), adaugi lista de testeri. Pe pagina testului, în fila **Testeri**, copiezi linkul de înscriere și îl pui în mesajul din `texte/mesaj-testeri.txt`, pe care îl trimiți fiecărui tester.
 
 - Ai nevoie de **cel puțin 12 testeri**, înscriși **continuu 14 zile** în momentul în care ceri accesul la producție. Ca să ai rezervă, ia 14–15 oameni.
 - Fiecare tester: deschide linkul de înscriere, apasă „Devino tester”, instalează din Play și ține aplicația instalată toată perioada. Cine se retrage înainte de 14 zile nu mai contează.
@@ -347,10 +373,16 @@ Versiunea 0.3.0 (`versionCode 4`) adaugă în Setări cardul „Susține MedPlan
 
 ### 11.1 Profilul de plăți
 
-Fără profil de plăți nu poți crea produse cu preț. Îl faci în Play Console, la profilul de plăți (Payments profile), pe firma Danicode Solutions. Ai nevoie de:
+Fără profil de plăți nu poți crea produse cu preț. Doar proprietarul contului de dezvoltator îl poate face.
 
-- contul bancar în care Google trimite banii;
-- datele fiscale ale firmei.
+1. Play Console > **Gestionează contul > Setările aplicațiilor Play > Setări de monetizare > Profil de plăți** (Manage account > Play apps settings > Monetization settings > Payments profile). În unele conturi apare direct ca **Setări > Profil de plăți**. Apeși **Creează profilul de plăți**.
+2. Tipul: **Companie** (Business). Denumirea legală exactă a firmei, adresa sediului (nu se acceptă căsuță poștală), persoana de contact. **Țara aleasă aici nu se mai poate schimba**: România.
+3. Informațiile publice: site-ul (`https://github.com/Danicode-Solutions/MedPlanner`) și e-mailul de suport (`contact@danicode.com`).
+4. Informațiile fiscale: CUI și, dacă firma e plătitoare de TVA, codul de TVA (cu prefixul RO).
+5. Contul bancar, în același profil, la **Setări de plată** (Payment settings) > **Adaugă metodă de plată**: IBAN, BIC/SWIFT, titularul scris exact ca la bancă. Contul trebuie să fie din România.
+6. Verificarea contului bancar: în câteva zile Google trimite o sumă mică în cont. Când o vezi în extras, introduci suma exactă în Play Console. Dacă Google nu poate face depunerea de test, cere un extras de cont sau o adeverință de la bancă, pe care o încarci.
+
+Profilul se leagă singur de contul de dezvoltator. Până nu e gata profilul, pagina de produse nu te lasă să creezi produse cu preț.
 
 ### 11.2 Ordinea
 
@@ -362,7 +394,7 @@ Fără profil de plăți nu poți crea produse cu preț. Îl faci în Play Conso
 
 ### 11.3 Cele trei produse
 
-**Monetizare > Produse > Produse în aplicație** (Monetize > Products > In-app products) > **Creează produs** (Create product). ID-ul se scrie exact așa, fiindcă e fix în cod și nu se mai poate schimba după creare:
+Textele de copiat, pentru toate trei, sunt în `texte/produse.txt`. ID-ul se scrie exact așa, fiindcă e fix în cod și nu se mai poate schimba sau refolosi după creare:
 
 | ID produs | Nume | Preț în România |
 |---|---|---|
@@ -370,13 +402,25 @@ Fără profil de plăți nu poți crea produse cu preț. Îl faci în Play Conso
 | `donatie_25` | Donație 25 lei | 25 RON |
 | `donatie_50` | Donație 50 lei | 50 RON |
 
-Pentru fiecare produs alegi **o singură opțiune de cumpărare, fără oferte** (un singur buy option, fără offers): aplicația ia prețul din prima opțiune de cumpărare a produsului.
+Pentru fiecare produs, pe rând:
 
-După creare, fiecare produs trebuie **activat** (Active). Prețurile pentru alte țări le convertește Google; aplicația arată prețul primit de la Google Play, deci apare moneda corectă. Aplicația consumă plata imediat după ce reușește, ca omul să poată dona din nou aceeași sumă; o plată neconsumată e rambursată automat de Google după 3 zile.
+1. Play Console, în aplicația MedPlanner > **Monetizare cu Play > Produse > Produse unice** (Monetize with Play > Products > One-time products) > **Creează un produs unic** (Create one-time product). În consolele mai vechi meniul se numește **Produse în aplicație** (In-app products).
+2. **ID produs**, **Nume**, **Descriere**: din `texte/produse.txt`. Etichetele (tags) și iconița sunt opționale; le lași goale.
+3. **Setări de taxe și conformitate** (Tax and compliance): lași valorile implicite.
+4. **Opțiuni de cumpărare** (Purchase options) > **Adaugă opțiune de cumpărare**: ID `cumparare`, tip **Cumpărare** (Buy), nu Închiriere (Rent). O singură opțiune de cumpărare și **nicio ofertă** (offer): aplicația ia prețul din prima opțiune de cumpărare.
+5. **Disponibilitate și prețuri**: toate țările; prețul pentru România (10, 25 sau 50 RON), apoi lași Google să convertească prețurile pentru celelalte țări (Update exchange rates / setezi prețul și aplici conversia pentru toate țările).
+6. Salvezi și apeși **Activează** (Activate), atât la opțiunea de cumpărare, cât și la produs, dacă ți-l cere separat.
+
+La final, cele trei produse apar în listă cu starea **Activ** (Active). Prețurile pentru alte țări le convertește Google; aplicația arată prețul primit de la Google Play, deci apare moneda corectă. Aplicația consumă plata imediat după ce reușește, ca omul să poată dona din nou aceeași sumă; o plată neconsumată e rambursată automat de Google după 3 zile.
 
 ### 11.4 Testeri de licență și carduri de test
 
-Adaugi contul tău Google ca **tester de licență** (License testing), în Play Console, la setările contului (Settings > License testing). Plățile lui nu costă nimic. La plată, Google arată cardurile de test:
+Testerii de licență plătesc cu carduri de test, deci donațiile lor nu costă nimic.
+
+- **Contul proprietar** al contului de dezvoltator este tester de licență din oficiu; nu trebuie adăugat.
+- **Alte conturi** (de exemplu al unui membru al familiei): Play Console > **Gestionează contul > Setările aplicațiilor Play > Setări de monetizare > Testarea licențelor** (Manage account > Play apps settings > Monetization settings > License testing); în consolele mai vechi: **Setări > Testarea licențelor**. Alegi sau creezi o listă de e-mailuri, adaugi contul, salvezi. Contul trebuie să fie și în lista de testeri a pistei pe care e versiunea (testare internă).
+
+Pe telefon, contul de tester trebuie să fie **contul principal din Magazin Play** (cel selectat în colțul din dreapta sus al Magazinului Play), iar MedPlanner trebuie instalat din Play, prin linkul testării interne. La plată, Google arată cardurile de test:
 
 | Card de test | Ce face | Ce verifici |
 |---|---|---|
@@ -397,3 +441,23 @@ Din 10 lei rămân cam 7, după TVA și comisionul Google. Cifra exactă pentru 
 ### 11.7 Manifestul versiunii 0.3.0
 
 După ce adaugi o bibliotecă, verifici manifestul final al variantei release. Biblioteca Billing aduce `INTERNET`, iar manifestul o scoate explicit (`tools:node="remove"`; un test unitar verifică asta). `ACCESS_NETWORK_STATE` rămâne: era deja în 0.2.1, adusă de WorkManager, iar Android 14+ o cere pentru lucrul în fundal cu condiții de rețea. Ea doar citește dacă telefonul are rețea și nu poate trimite date.
+
+## 12. Depanare: când ceva nu merge
+
+| Ce vezi | Ce verifici, în ordine |
+|---|---|
+| Cardul din Setări spune „Donațiile merg doar prin Google Play, care nu e disponibil acum pe acest telefon.” | 1. MedPlanner e instalat din Play, prin linkul de testare, nu ca APK de pe GitHub sau din Android Studio. 2. Cele trei produse sunt **Active**. 3. Au trecut câteva ore de la activare. 4. Versiunea de pe telefon are același `versionCode` ca cea din Play (4). 5. Contul principal din Magazin Play e în lista de testeri a pistei. |
+| La plată, Google spune că articolul nu poate fi cumpărat sau că versiunea nu e configurată pentru facturare | Versiunea de pe telefon nu e cea din Play (alt `versionCode` sau altă semnătură). O dezinstalezi și o instalezi din linkul de testare. |
+| La plată apare cardul tău real, nu cardurile de test | Contul principal din Magazin Play nu e tester de licență. Schimbi contul în Magazin Play sau îl adaugi (11.4). Dacă plătești așa, plata e reală. |
+| „Plata e în așteptare…” nu dispare | Plată cu cardul de test lent sau cu o metodă amânată. Se rezolvă singură când Google o confirmă sau o anulează; apoi deschizi aplicația. |
+| Play Console nu te lasă să creezi produse | Profilul de plăți nu e gata (11.1) sau nu există încă o versiune 0.3.0 trimisă pe o pistă de testare (pasul 9). |
+| Recenzia respinge versiunea | Citești motivul din e-mail și din Inbox-ul Play Console. Motivele cele mai probabile și soluțiile lor sunt la 4.12 (permisiuni) și 10 (capcane). |
+
+## 13. Banii și contabilitatea
+
+- **Cât rămâne:** din fiecare donație Google oprește TVA-ul și comisionul de 15%; din 10 lei rămân cam 7 (11.6).
+- **Când vin banii:** Google plătește lunar, în contul bancar din profilul de plăți (11.1). Încasările unei luni vin în jurul datei de 15 a lunii următoare, dacă suma trece de pragul minim de plată.
+- **TVA-ul cumpărătorilor:** pentru cumpărătorii din UE, Google stabilește, încasează și plătește TVA-ul. Firma primește suma rămasă.
+- **Rapoartele:** Play Console > **Descarcă rapoarte > Financiare** (Download reports > Financial). Lunar descarci raportul de încasări și îl dai contabilului.
+- **Contabilitatea firmei:** cum se înregistrează încasările de la Google și comisionul lui (documente, TVA pentru serviciul Google) hotărăște contabilul; Google nu emite facturi pe numele cumpărătorilor.
+- **Rambursări:** un cumpărător poate cere rambursare de la Google. Donația nu deblochează nimic, deci aplicația nu are nimic de retras.
