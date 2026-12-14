@@ -31,3 +31,8 @@ google-services.json
 
 # Log-uri
 *.log
+
+# Ghidul de publicare pe Google Play si materialele pentru magazin: doar local
+# (decizie owner 2026-12-14). Politica de confidentialitate ramane in git:
+# Play o citeste de pe GitHub.
+docs/google-play/

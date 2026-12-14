@@ -140,7 +140,7 @@ Alegeri de construcție, nu ale ownerului.
 - Descrierea completă din magazin: un rând, „Donații opționale prin Google Play; nu deblochează nimic.”
 - Notele versiunii 0.3.0.
 
-(Din 14 decembrie 2026 textele magazinului nu mai stau în `docs/google-play/texte/`, ci direct în pașii din `docs/google-play/ghid-google-play.md`.)
+(Din 14 decembrie 2026, ghidul de publicare `docs/google-play/` nu mai e în git, iar textele magazinului stau direct în pașii lui. Decizia e a ownerului. Folderul e doar local, în `.gitignore`.)
 - `docs/superpowers/specs/2026-08-23-medplanner-design.md`: o secțiune scurtă despre donații, cu trimitere la acest document.
 - `README.md`, `README.ro.md` și `NOTICE` (fișier nou): permisiunea suplimentară de licență.
 
